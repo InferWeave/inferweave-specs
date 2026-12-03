@@ -1613,3 +1613,14 @@ qualification and privacy gates remain unchanged.
 ## Benchmark trust controls (2026-11-23)
 
 AC-BTRUST-01/02/05/06 in `contracts/benchmark-trust-controls.json` are **owed**: execution-time provenance persistence and strict preflight, mixed-resume/export proof, public strict-settings controls and source-bound UI approval. The operator declined publication alerts; monitoring/delivery are outside this change. Existing published historical metadata cannot be reconstructed. No phase, inference serving or hardware qualification gate is opened.
+
+## Mac Studio on-demand serving — 2026-12-03
+
+**UNSATISFIED / owed (spec68, `IW-MACOD-001`).** Not implemented: Model Manager, Router, node
+profile loader, per-model `resident`/`loadable`/`unavailable` heartbeat states, and the core
+fleet-health rule that accepts `loadable` as routable. Every catalog size/speed figure in spec68
+§3 is community-reported (Reddit thread, 2026-12-02) and unmeasured on this node; Phase 0 must
+measure each one before it becomes a capacity limit. Open conflict recorded in spec68 §12.1: with
+the operator's desktop reserve (28 GB) the Tier 0 artifact (69.2 GiB resident weights, measured)
+exceeds the model pool. The measured baseline is spec68 Appendix A; it opens no serving,
+qualification or production gate.
