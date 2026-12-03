@@ -1,4 +1,4 @@
-# 66 — Mac Studio 96GB on-demand model serving (node profile `mac-studio-m5-ultra-96gb`)
+# 68 — Mac Studio 96GB on-demand model serving (node profile `mac-studio-m5-ultra-96gb`)
 
 ## Status
 
