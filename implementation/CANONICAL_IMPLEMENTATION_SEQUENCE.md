@@ -1935,6 +1935,199 @@ Rules:
 - no baseline job is placed automatically while the Capability Bench gate is BLOCKED
 - heuristic KL thresholds are not used for a verdict until calibrated on known-good local quantizations
 
+### P2-T30 — Bench v3 execution metadata block and frozen execution vocabulary v1
+**Context:** `C75`
+**Depends on:** P2-T25, P2-T26
+**Features:** IW-BENCH-010
+**Read:** specs/69_BENCH_V3_ULTRA96.md, specs/12_MODEL_TUNING_BENCHMARKS.md, specs/23_GLOBAL_TELEMETRY_BENCHMARKS.md, specs/00_INVARIANTS.md, contracts/bench-execution-vocabulary-v1.json
+
+**Outcome:** Add an optional, versioned execution block (`iw.execution-meta/1`) to the benchmark record that carries what actually executed: model revision, ordered hashed artifact parts, tokenizer and chat template, runtime name, version, build hash and launch flags with a comparator-only flag, suite manifest, prompt, grader, reference and fixture hashes and seeds, sandbox and agent identity, reasoning effort, retry policy, context semantics, cache mode and environment, each value marked verified, configured or unknown, plus a versioned complete fingerprint (`iw.exec-fp/1`) beside the unchanged legacy task fingerprint. The executor hashes actual bytes, compares them with the plan before and after each cell and fails closed on drift. `contracts/bench-execution-vocabulary-v1.json` is the byte-identical mirror of the implementation's `crates/iw-bench-record/vocabulary/execution-v1.json`. A record without the block keeps its historical bytes, hash and comparison keys; readers deploy before writers.
+
+**Required tests:**
+- the execution vocabulary JSON and the compiled enums agree value for value, in order, and removing a value from the JSON fails the reconciliation test
+- the specs-repo `contracts/bench-execution-vocabulary-v1.json` is byte-identical to the implementation file at the pinned commit
+- a record without the execution block keeps its historical content hash, comparison key and series key
+- a changed grader, seed, chat template or artifact part changes the complete fingerprint while the legacy fingerprint is unchanged
+- an executed artifact or runtime whose hash differs from the plan fails the cell closed before and after execution
+- a record whose stored complete fingerprint does not match its recomputed identity is refused on load
+- a resumed campaign cannot relabel or overwrite a prior attempt record
+- a configured or unknown value is never reported as verified
+
+### P2-T31 — Darwin unified-memory host inventory, telemetry and benchmark safety monitor
+**Context:** `C80`
+**Depends on:** P2-T30, P2-T11
+**Features:** IW-BENCH-009
+**Read:** specs/69_BENCH_V3_ULTRA96.md, specs/23_GLOBAL_TELEMETRY_BENCHMARKS.md, specs/46_GPU_MEMORY_INTELLIGENCE.md, contracts/bench-execution-vocabulary-v1.json
+
+**Outcome:** Detect a Darwin host and record exact chip, GPU and CPU core counts, OS build, total memory counted once, topology `unified-memory`, a stable node-scoped accelerator id and no PCI id, using supported OS interfaces whose availability and units are validated at start. Physical footprint, runtime allocator, mapped and resident, compressed, wired, swap baseline and delta, disk free, thermal and energy are recorded separately with their source; GPU and CPU memory are never summed, and an unavailable figure is null with a reason. A monitor with a 1 s sampling target and measured overhead writes timestamped samples, stops new admission or drains benchmark-owned work with a stop reason from the frozen vocabulary, and blocks stress cells when a safety-critical signal is missing. Owner stop terminates only the benchmark-owned process tree, with no privilege prompts, no termination of unrelated processes and no change to system power settings. A target guard refuses any host other than the verified campaign node.
+
+**Required tests:**
+- a captured Darwin fixture yields the exact chip and total memory once, topology unified-memory and a null PCI id
+- a unified-memory host record carrying a PCI id is rejected
+- a captured fixture with invalid units is rejected rather than converted
+- shared GPU and CPU memory are never added into one figure
+- a missing safety-critical sensor blocks stress cells and records sensor-missing
+- benchmark-attributable swap growth and the disk floor each stop admission with their stop reason
+- owner stop terminates the owned process tree, releases its resources and leaves an unrelated process running
+- the target guard refuses a host whose node identity or memory size does not match the campaign target
+
+### P2-T32 — Per-attempt outcomes, evidence-backed causal labels and seeded adaptive frontier
+**Context:** `C80`
+**Depends on:** P2-T30, P2-T05
+**Features:** IW-BENCH-011
+**Read:** specs/69_BENCH_V3_ULTRA96.md, specs/24_MODEL_RECOMMENDATION_BENCHMARK_SUITE.md, specs/12_MODEL_TUNING_BENCHMARKS.md, contracts/bench-execution-vocabulary-v1.json
+
+**Outcome:** Record every attempt with one outcome from the frozen vocabulary, secondary causal labels only with evidence references, first-attempt versus eventual success, a case cluster id and a discovery, canonical or holdout split. Keep the fixed suites and the five 8-rung ladders with their legacy scores unchanged; new estimates exclude unattempted rungs from the observed denominator and report planned, attempted, graded, skipped, stopped, invalid and retry counts separately. Seeded independent generators and oracles are checked with reference passes and plausible decoys; adaptive allocation uses predeclared budgets and stopping rules, confirmation uses a fixed holdout or a valid sequential method, repeated runs of one case are clustered, family-wise comparisons are corrected, and the evaluated model never grades itself.
+
+**Required tests:**
+- a reference solution passes and each plausible decoy fails for every seeded generator
+- a skipped or unattempted rung is not counted as a measured failure in the new estimator
+- the legacy ladder score of a stored run is unchanged
+- repeated attempts of one case are clustered and never treated as independent samples
+- a seeded generator reproduces the same instances for the same seed
+- a holdout instance is never served during discovery or used for selection
+- the adaptive budget cap stops allocation and a non-monotone frontier is reported, not smoothed
+- a harness fault or transport failure is never labelled a model failure, and a causal label without evidence is rejected
+
+### P2-T33 — Workload-class concurrency, goodput and measured context envelope on the existing conductor
+**Context:** `C85`
+**Depends on:** P2-T30, P2-T31, P2-T19
+**Features:** IW-BENCH-012
+**Read:** specs/69_BENCH_V3_ULTRA96.md, specs/33_RESUMABLE_BENCHMARK_DAG.md, specs/46_GPU_MEMORY_INTELLIGENCE.md, specs/12_MODEL_TUNING_BENCHMARKS.md, contracts/bench-execution-vocabulary-v1.json
+
+**Outcome:** Extend the existing sweeps and conductor, with no new scheduler, by the frozen workload classes, cache modes and token-count sources. Record registered sessions, outstanding requests, admitted sequences and actively decoding sequences as four separate counts; queue time, TTFT, prefill and decode independently, inter-token latency, completed tasks per hour, goodput against a declared SLO and per-agent fairness; open-loop arrivals count queueing delay without coordinated omission. Context totals include the output reserve and a deployment whose ceiling is unknown is refused. The context and concurrency grid is a conditional safety search that stops at the monitor's limits and never deliberately reaches OOM; any capacity statement is derived only from observed cells with its workload label, and engine slot settings are recorded as launch parameters, never as scheduling entitlements. No token count is fabricated and no decode time is inferred for a non-streaming endpoint.
+
+**Required tests:**
+- a requested context total includes the output reserve and a cell above the verified ceiling is refused
+- a deployment with an unknown ceiling is inadmissible
+- cold-model, warm-model-cold-prefix and warm-prefix results are stored separately
+- registered, outstanding, admitted and actively decoding counts are never conflated
+- an open-loop burst records queueing delay from the scheduled arrival time
+- cancelling a request releases its lease and its sequence
+- a pressure abort is retained as an outcome and the cell is not retried automatically
+- a fairness test detects a starved session
+- no scheduler path admits or refuses by a fixed slot count
+- a capacity envelope contains only observed cells and never extrapolates
+- a non-streaming endpoint yields no decode-time or inter-token figure and token counts from an unknown source are absent
+
+### P2-T34 — Pinned repository-fixture agent workflows and Darwin seatbelt containment
+**Context:** `C85`
+**Depends on:** P2-T27, P2-T30, P2-T31
+**Features:** IW-BENCH-013
+**Read:** specs/69_BENCH_V3_ULTRA96.md, specs/24_MODEL_RECOMMENDATION_BENCHMARK_SUITE.md, specs/16_SECURITY_PRIVACY_TRUST.md, contracts/bench-execution-vocabulary-v1.json
+
+**Outcome:** Run pinned, sanitized repository fixtures in Rust, Swift, Java, Scala, Python and TypeScript (greenfield, multi-file change, bug diagnosis, no-bug investigation, refactor, test generation, scope, interrupt and resume, contradictory requirements, handoff, tool misuse) in raw-model, standardized-agent and native-local-agent modes recorded separately, from a fixed initial commit with fixed tool permissions, token, time and turn limits, hidden acceptance tests and actual build and regression gates; deleting tests or changing graders earns no credit. Model-generated code runs only with a recorded sandbox identity. On Darwin the substrate is `darwin-baremetal-seatbelt`: an isolated working copy, no personal files or credentials, network denied, bounded CPU, memory, disk and time, symlink and path escape denied; it is owner-approved containment and is never recorded as qualified isolation. The containment and cleanup suite runs on the Darwin host before any generated code executes, and while it has not passed, dynamic cases are blocked and only static graders run. Hidden fixtures never enter model tools or exports.
+
+**Required tests:**
+- a hidden test catches a plausible wrong patch and an out-of-scope change
+- a no-bug fixture penalizes an invented defect
+- a passing claim without an actual build is not credited
+- deleting or editing a test or grader earns no credit
+- generated code under the seatbelt profile cannot read a host file outside the working copy, the hidden truth or a credential, and cannot reach the network
+- a symlink or path escape and a timeout are contained and the working copy is cleaned up on Darwin
+- a sandbox identity with substrate darwin-baremetal-seatbelt marked qualified is rejected
+- when the containment suite has not passed on this host, dynamic cases are recorded blocked and only static graders run
+- raw-model, standardized-agent and native-local-agent records are distinct and never pooled
+
+### P2-T35 — Long-context ladder and domain-quality suites
+**Context:** `C80`
+**Depends on:** P2-T32, P2-T33
+**Features:** IW-BENCH-014
+**Read:** specs/69_BENCH_V3_ULTRA96.md, specs/24_MODEL_RECOMMENDATION_BENCHMARK_SUITE.md, contracts/bench-execution-vocabulary-v1.json
+
+**Outcome:** Measure long-context capability (Bench v3 T11 and T14) with tokenizer-aware actual depth up to the verified total ceiling including output and tool reserve: retrieval, distant multi-hop, conflicting revisions, evidence and citation grounding, instruction retention, repository comprehension, distractors and position effects, compaction and continuation, each with a matched short-context control and multiple seeds and with no silent truncation. Extend the fixed quality and science suites (structured output, multilingual, vision chart and OCR, summarization, abstention, and synthetic LC-MS and GC-MS analysis with no-op controls and numerical edge cases) with deterministic graders first; subjective rubrics are blind and reported separately with judge reliability. Advertised context is never reported as usable context.
+
+**Required tests:**
+- distractor and position variants each have a matched short control
+- a truncated context is recorded as truncation, not as a model answer
+- an evidence-span and cross-file grader fails a wrong answer that cites a plausible span
+- a scientific no-op control, a numerical edge case and a visualization decoy each fail a wrong answer
+- an unsupported vision input is recorded unsupported, distinct from a wrong answer
+- a context above the verified ceiling including the output reserve is not attempted
+
+### P2-T36 — Local paired quantization, runtime and reasoning-budget comparison
+**Context:** `C80`
+**Depends on:** P2-T32, P2-T33, P2-T28
+**Features:** IW-BENCH-015
+**Read:** specs/69_BENCH_V3_ULTRA96.md, specs/12_MODEL_TUNING_BENCHMARKS.md, specs/24_MODEL_RECOMMENDATION_BENCHMARK_SUITE.md, contracts/bench-execution-vocabulary-v1.json
+
+**Outcome:** Compare quantizations, KV precision, embedding precision and placement, MTP and external-draft speculation and runtimes on the verified target only, paired on the exact same base revision, prompts, chat template, sampling and reasoning effort, at a common budget and separately at vendor-recommended settings, across declared output budgets. Record reasoning, visible and tool tokens when reported, stop reason, retries, wall time, and token, energy and cost per successful task including unsuccessful attempts; unknown inputs are null. A missing reference leaves fidelity unscored. Comparator-only runtimes are labelled comparator-only and never become serving candidates. Pareto candidates under declared constraints are selected reproducibly, with no single global winner and no forced full Cartesian sweep. This is distinct from the Slurm baselines of IW-BENCH-008.
+
+**Required tests:**
+- a comparison across different base revisions, tokenizers or chat templates is rejected
+- a comparison without a reference is unscored, not zero
+- changed KV, MTP or embedding settings form separate comparisons
+- reasoning-budget exhaustion is visible as budget-exhausted, not as a wrong answer
+- failed attempts are included in cost per successful task
+- an unavailable energy sensor yields null, never an estimate
+- a comparator-only runtime result cannot appear in a serving candidate or profile
+- Pareto selection is reproducible from the stored records
+
+### P2-T37 — Local model-team and role-swap evaluation
+**Context:** `C80`
+**Depends on:** P2-T32, P2-T34
+**Features:** IW-BENCH-016
+**Read:** specs/69_BENCH_V3_ULTRA96.md, specs/24_MODEL_RECOMMENDATION_BENCHMARK_SUITE.md, contracts/bench-execution-vocabulary-v1.json
+
+**Outcome:** Extend the existing review and agentic suites with sequential planner, implementer and reviewer teams on the target node: same-model baseline, role-swapped pairs, two- and three-reviewer unions and bounded repair iterations, compared on matched tasks and a total budget that includes model load and switch time, with multiple resident models only after co-residency is qualified by measured cells. Report recall, precision, clean-case false alarms, repair success, time and cost; judging is blind against known truth with sampled human adjudication, with no self-grading, no remote inference and no private corpus transfer. Team selection uses discovery data and is confirmed on a holdout. Historical hosted rows are shown separately as non-comparable.
+
+**Required tests:**
+- team roles, handoff order and the aggregate budget are pinned in the identity
+- a clean-case false positive is counted
+- the judge is blind to the model and role and never grades its own output
+- no request leaves the target node
+- a holdout case is not used for team selection
+- model load and switch time are included in the team budget
+
+### P2-T38 — Campaign publication read-back and explorer views
+**Context:** `C80`
+**Depends on:** P2-T30, P2-T03, P2-T18
+**Features:** IW-BENCH-017
+**Read:** specs/69_BENCH_V3_ULTRA96.md, specs/58_MODEL_INTELLIGENCE_UI_COHESION.md, specs/23_GLOBAL_TELEMETRY_BENCHMARKS.md, contracts/bench-execution-vocabulary-v1.json
+
+**Outcome:** Publish campaign records through the existing publisher from local raw evidence first, idempotently, with a per-manifest read-back receipt of expected and received counts and hashes, no duplicate retries and no mixed fingerprints; a publisher outage preserves local results, resumes with backoff and never claims publication. Extend the existing Next.js explorer with coverage (unknown, unsupported, failed and qualified distinct), per-family strengths with denominators and intervals, observed frontier and untested bounds, paired quant and runtime deltas, failure taxonomy, the observed context and concurrency surface, goodput and Pareto views, team matrices, evidence hashes, freshness and environment A or B. Missing values are never zero, no synthetic scores appear in actual views, private text and identifiers stay local, and advisory recommendations cannot change routing eligibility.
+
+**Required tests:**
+- a publisher outage and replay yields exactly one stored record per sample
+- read-back counts and hashes match the manifest or the campaign is not reported published
+- failed, missing and unsupported cells are visible and never rendered as zero
+- an export contains no hidden fixture text, prompt, private host name or address
+- an advisory recommendation cannot change routing eligibility
+- a frontend comparison rejects records with incompatible fingerprints
+
+### P2-T39 — Owner-supervised Ultra 96 GB campaign manifest, benchmark windows and stop rules
+**Context:** `C85`
+**Depends on:** P2-T31, P2-T33, P2-T38, P2-T11
+**Features:** IW-BENCH-018
+**Read:** specs/69_BENCH_V3_ULTRA96.md, specs/68_MAC_STUDIO_ON_DEMAND_SERVING.md, specs/33_RESUMABLE_BENCHMARK_DAG.md, contracts/bench-execution-vocabulary-v1.json
+
+**Outcome:** Translate the declarative v3 campaign proposal into versioned existing sweep and conductor configuration with an immutable, owner-approved campaign manifest naming the single verified target, environment, budgets, artifact inventory with licenses and checksums, runtime builds and stop rules. A benchmark window starts only after the owner opens it: it drains and stops the production node-join process, stops the production MTPLX service, and runs benchmark-owned loopback-bound runtimes that are never registered as production-routable; at close it restores the production service and node-join and is complete only after a real authenticated request has traversed the full authorization and admission path. Every planned cell ends in exactly one frozen cell state with a reason, resume continues only identical fingerprints, and nothing is promoted automatically.
+
+**Required tests:**
+- a campaign manifest naming a second host or hosted inference is refused
+- a cell cannot start outside an open owner-approved window
+- a benchmark runtime bound to a non-loopback address or registered as routable is refused
+- the window does not close until a real authenticated request succeeds through the full production path, and a failed restore is reported, not hidden
+- every planned cell ends in exactly one state with a reason and none is double counted
+- a resume with a changed fingerprint starts a new leaf generation instead of continuing
+- no profile, catalog or router change is applied by the campaign
+
+### P2-T40 — Spec 68 Phase 0 measurement and candidate profile v2 from the Ultra 96 GB campaign
+**Context:** `C90`
+**Depends on:** P2-T34, P2-T35, P2-T36, P2-T37, P2-T39
+**Features:** IW-MACOD-001, IW-BENCH-018
+**Read:** specs/69_BENCH_V3_ULTRA96.md, specs/68_MAC_STUDIO_ON_DEMAND_SERVING.md, contracts/bench-execution-vocabulary-v1.json
+
+**Outcome:** After the Bench v3 work packages are implemented, independently reviewed and removal-tested, run the owner-approved campaign on the verified Mac Studio only, in environment B first and in environment A and the two-hour soak overnight while the owner is idle: every catalog model, media artifact and exclusion candidate gets a disposition with evidence, Bench v3 T1-T18 are executed where eligible or blocked with evidence, and the spec 68 open questions (resident footprint per catalog entry, runtime choice, store volume, and the Tier 0 versus 28 GB reserve conflict) are answered from measured cells and written back into spec 68. The output is a human report, a candidate profile v2 that references measurement IDs and exact deployment fingerprints, a catalog change list and an owner approval checklist; nothing is activated, and no production, qualification or serving gate opens.
+
+**Required tests:**
+- the physical node identity is verified before the first cell and only the target node runs inference
+- every catalog item has a disposition and no unresolved row is omitted
+- environment A and B results are stored and reported separately
+- each Bench v3 test T1-T18 has evidence or an explicit blocker per eligible model
+- every candidate profile v2 value references a measurement ID and an exact deployment fingerprint
+- the candidate profile is not activated and the Phase 0 write-back to spec 68 cites measurement IDs
+
 ### P5-T11 — Federated topology composition
 **Context:** `C85`
 **Depends on:** P2-T23, P5-T04

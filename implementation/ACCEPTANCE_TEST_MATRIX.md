@@ -139,3 +139,28 @@ IW-OBS-001/IW-TEL-001/IW-BENCH-002; P1-T20/P2-T03; spec23;
 | AC-SPEED-06 | Every measured wave overlap | Positive duration at C using half-open intervals; backend concurrency stays unknown |
 | AC-SPEED-07 | Coverage v2 and legacy v1 | Saved-leaf identity, explicit unknown axes, distinct exact match and qualification |
 | AC-SPEED-08 | Observation and production proof | E7–E9 and Slurm attestation remain dependencies; fixture shape is not runtime qualification |
+
+## Bench v3 / Ultra 96 GB campaign (spec 69) — all proof owed
+
+Rows derive from the v3 package's `05-acceptance-matrix.md` (zip sha256 `e7c52b1f…c8650`), reconciled
+with spec 69; rows 14 and 15 derive from the owner decisions of 2026-12-04. Every row is **owed**:
+proven only when its test fails with the control removed, with command, commit, output, mutation
+result, restored pass and independent review recorded. No gate opens through this table.
+
+| ID | Scenario | Expected |
+|---|---|---|
+| AC-BV3-01 | WP0 canonical reconciliation (`P2-T30`..`P2-T40`) | Validator passes; a higher-authority conflict is detected, not overridden; no unapproved gate shown enabled; every WP traceable to feature and task; full suite and independent review; **owed** |
+| AC-BV3-02 | WP1 Darwin probe and safety (`P2-T31`) | Exact chip and unified memory once; no forged PCI id; invalid units rejected; shared memory never counted twice; missing sensor blocks stress; owner stop releases the owned workload only; no unrelated process killed; disk floor and swap delta stop; another machine refused; **owed** |
+| AC-BV3-03 | WP2 execution identity (`P2-T30`) | Legacy records serialize, hash and compare unchanged; changed grader, seed, template or artifact changes the new identity; executor mismatch fails closed; reader-before-writer; resume cannot relabel a record; no secret, private source or hidden fixture in exports; **owed** |
+| AC-BV3-04 | WP3 outcomes and frontier (`P2-T32`) | Reference passes and decoys fail; unattempted not counted as failure in the new estimator; legacy score unchanged; repeated case not independent; seeded generator reproducible; holdout unseen; budget cap and non-monotone frontier; harness faults separate; **owed** |
+| AC-BV3-05 | WP4 concurrency and context (`P2-T33`) | Context total includes output reserve; unknown or exceeded ceiling refused; cache modes separate; four concurrency counts separate; open-loop queue delay counted; cancellation releases leases; pressure abort retained; starvation detected; no fixed-slot scheduler; envelope only from observed cells; **owed** |
+| AC-BV3-06 | WP5 agent workflows and containment (`P2-T34`) | Hidden tests catch wrong patch and scope change; no-bug fixture penalizes invented defect; actual build verified; no host files, hidden truth or network; escape and timeout cleanup tested on Darwin or dynamic execution blocked; harness modes distinct; **owed** |
+| AC-BV3-07 | WP6 long context and quality (`P2-T35`) | Distractor and position variants with matched controls; truncation recorded; evidence-span and cross-file graders fail wrong answers; scientific no-op, numerical edge and visualization decoys fail; unsupported vision distinct; **owed** |
+| AC-BV3-08 | WP7 quant, runtime, reasoning (`P2-T36`) | Exact base revision paired; missing reference unscored; KV, MTP and embedding settings separate; budget exhaustion visible; failed attempts in cost; unknown sensors null; comparator-only runtime never a serving candidate; Pareto reproducible; **owed** |
+| AC-BV3-09 | WP8 model teams (`P2-T37`) | Roles, handoff and aggregate budget pinned; clean-case false positives counted; judge blind and calibrated; no self-grade or remote inference; holdout not used for selection; switch time included; **owed** |
+| AC-BV3-10 | WP9 publication and explorer (`P2-T38`) | Outage and replay leave one record per sample; read-back counts and hashes match; failed, missing and unsupported visible, never zero; no hidden text or private ids; advisory output cannot change eligibility; incompatible records rejected; **owed** |
+| AC-BV3-11 | WP10 campaign (`P2-T39`, `P2-T40`) | Physical node identity verified; only the 96 GB Mac runs inference; every catalog item has a disposition; A and B separate; Bench v3 T1–T18 evidence or explicit blocker; candidate profile references measurement IDs; no automatic promotion; **owed** |
+| AC-BV3-12 | Original Bench v3 T1–T10 gates preserved (`P2-T40`) | T1 fit, footprint, 20-cycle drift; T2 cold/warm phases with repeats; T3 per-stream, aggregate, fairness, goodput; T4 context incl. output; T5 zero dropped streams and idle-only unload; T6 streaming; T7 vision via authorized path; T8 media restoration; T9 soak with no benchmark swap growth, separate from the production gate; T10 benchmark-only authenticated route, loadable distinct from eligible, read-back; **owed** |
+| AC-BV3-13 | Campaign completion checklist (`P2-T40`) | Every checklist item of the package has evidence or an explicit blocker; nothing activated in production; open gates updated; **owed** |
+| AC-BV3-14 | Benchmark window restore (`P2-T39`; owner decision 2026-12-04) | A window drains node-join and stops production MTPLX only after the owner opens it; benchmark runtimes are loopback-only and unregistered; the window closes only after a real authenticated request succeeds through the full production path; a failed restore is reported; **owed** |
+| AC-BV3-15 | Seatbelt containment is never isolation (`P2-T34`; owner decision 2026-12-04) | A `darwin-baremetal-seatbelt` sandbox identity marked qualified is rejected; no record, report or view describes seatbelt results as isolated; the vetted-substrate requirement stays recorded unsatisfied; **owed** |

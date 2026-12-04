@@ -1624,3 +1624,50 @@ measure each one before it becomes a capacity limit. Open conflict recorded in s
 the operator's desktop reserve (28 GB) the Tier 0 artifact (69.2 GiB resident weights, measured)
 exceeds the model pool. The measured baseline is spec68 Appendix A; it opens no serving,
 qualification or production gate.
+
+## Bench v3 / Ultra 96 GB campaign — 2026-12-04
+
+**UNSATISFIED / owed (spec 69; `IW-BENCH-009` to `IW-BENCH-018`, `IW-MACOD-001`; tasks `P2-T30` to
+`P2-T40`; `AC-BV3-01` to `AC-BV3-15`).** This change is specification and traceability only. No
+gate opens: not the autonomous background benchmark gate, not the Capability Bench v1 gate, not the
+spec 68 serving gate, not publication, qualification, production deployment or routing. Nothing has
+run under spec 69 and **no figure is measured**; every threshold in spec 69 §6 and every catalog
+figure in spec 68 is a proposal or community report.
+
+- **Implementation:** the frozen contract (`iw.execution-meta/1`, vocabulary `execution-v1`) exists
+  only on the unmerged implementation branch `feat/bench-v3-contracts` (`2ca0f1c1`). It is not on
+  `main`, not deployed, and no test of it is reproduced here. All eleven tasks are `owed`.
+- **Darwin sandbox: vetted isolation unsatisfied.** The owner chose bare metal (no VM or container).
+  Model-generated code runs under a `sandbox-exec` (Seatbelt) profile recorded as
+  `darwin-baremetal-seatbelt`: owner-approved containment, **not a vetted isolation boundary**
+  (`sandbox-exec` is documented as deprecated by its own manual page; an escape reaches the owner's
+  desktop session). The v3 package's requirement of a vetted isolated execution substrate is
+  **unsatisfied**. The Darwin containment suite has not run. Until it passes on the host, dynamic
+  cases are blocked.
+- **Production substrate on bigmac vs invariant 33 / D-018: unsatisfied.** Spec 68 Appendix A
+  records production QFN served by a LaunchAgent-supervised bare-host MTPLX process
+  (`com.inferweave.mtplx`) and a hand-started `inferweave node join`. The owner decided on
+  2026-12-04 that bigmac keeps serving production QFN. That is an unmanaged bare-host production
+  model server with no accepted ADR. `decisions/2026-12-04-proposed-native-metal-substrate.md` is
+  **Proposed** and authorizes nothing. Benchmark-only processes of spec 69 claim no exception.
+- **Tier 0 vs 28 GB reserve: still open.** The spec 68 §12.1 conflict between the Tier 0 resident
+  footprint and the model pool left by the 28 GB desktop reserve is unresolved. Spec 69 answers it
+  only by measurement written back to spec 68; environment A does not resolve it.
+- **Slot caps (spec 68 §5.4):** reworded as measured resource bounds; the values 4 and 8 are
+  unmeasured, so spec 68 Phase 1 cannot start.
+- **Benchmark windows and availability floors: open question.** A window drains bigmac's node-join
+  and stops production MTPLX (owner reclaim, D-003). If bigmac carries the only healthy QFN
+  instance, QFN is unavailable fleet-wide for the window. Whether invariant 43 floors constrain owner
+  reclaim is not decided here. The verified-real-request restore (invariant 38) is specified, not
+  implemented.
+- **Environment A** is owner-idle overnight with applications open, not a clean or headless
+  desktop; its reserve is the package proposal only if the measured baseline supports it. The
+  Bench v3 T9 two-hour soak is owner-supervised and does **not** satisfy the 24-hour recovery soak
+  of the background benchmark gate.
+- **Unified-memory identity** is a benchmark-record shape only (`HostMeta`, null PCI id). A
+  protocol and schema change for production hardware reports of unified-memory hosts (spec 46
+  `deviceKey`, `schemas/v1/requests/node-hardware-report.json`) is owed and not made.
+- **Traceability still owed:** spec 68 Phases 1–3 have no canonical tasks (`IW-MACOD-001` traces
+  Phase 0 only, via `P2-T40`); Capability Bench v1 P1–P8 registry traceability and the field-by-field
+  reconciliation of specs 12/23/24 remain owed and are not closed by this change.
+- **Review:** authored by an agent; independent review of this specification change is owed.
