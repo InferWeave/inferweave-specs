@@ -4780,7 +4780,7 @@
         "a resumed campaign cannot relabel or overwrite a prior attempt record",
         "a configured or unknown value is never reported as verified"
       ],
-      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2ca0f1c1 (not merged). Not implemented here; benchmark-only; no gate opens. Vocabulary mirror sha256 f3da7d9a6bd79aea126b8a60a8c2fc812e4444ac7bf70a523b1a9d0bb465fd43.",
+      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2b01782c (not merged). Not implemented here; benchmark-only; no gate opens. Vocabulary mirror sha256 cdcc3e35acca11d858bed396fab24e5dd17ff5330aa4a507dbe8978a6523983a.",
       "proof_status": "owed",
       "proof_owed_by": "P2-T30"
     },
@@ -4813,7 +4813,7 @@
         "owner stop terminates the owned process tree, releases its resources and leaves an unrelated process running",
         "the target guard refuses a host whose node identity or memory size does not match the campaign target"
       ],
-      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2ca0f1c1 (not merged). Not implemented here; benchmark-only; no gate opens.",
+      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2b01782c (not merged). Not implemented here; benchmark-only; no gate opens.",
       "proof_status": "owed",
       "proof_owed_by": "P2-T31"
     },
@@ -4845,7 +4845,7 @@
         "the adaptive budget cap stops allocation and a non-monotone frontier is reported, not smoothed",
         "a harness fault or transport failure is never labelled a model failure, and a causal label without evidence is rejected"
       ],
-      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2ca0f1c1 (not merged). Not implemented here; benchmark-only; no gate opens.",
+      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2b01782c (not merged). Not implemented here; benchmark-only; no gate opens.",
       "proof_status": "owed",
       "proof_owed_by": "P2-T32"
     },
@@ -4882,7 +4882,7 @@
         "a capacity envelope contains only observed cells and never extrapolates",
         "a non-streaming endpoint yields no decode-time or inter-token figure and token counts from an unknown source are absent"
       ],
-      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2ca0f1c1 (not merged). Not implemented here; benchmark-only; no gate opens.",
+      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2b01782c (not merged). Not implemented here; benchmark-only; no gate opens.",
       "proof_status": "owed",
       "proof_owed_by": "P2-T33"
     },
@@ -4918,7 +4918,7 @@
         "when the containment suite has not passed on this host, dynamic cases are recorded blocked and only static graders run",
         "raw-model, standardized-agent and native-local-agent records are distinct and never pooled"
       ],
-      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2ca0f1c1 (not merged). Not implemented here; benchmark-only; no gate opens. Seatbelt is not a vetted isolation boundary; the v3 vetted-substrate requirement is unsatisfied (OPEN_GATES.md).",
+      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2b01782c (not merged). Not implemented here; benchmark-only; no gate opens. Seatbelt is not a vetted isolation boundary; the v3 vetted-substrate requirement is unsatisfied (OPEN_GATES.md).",
       "proof_status": "owed",
       "proof_owed_by": "P2-T34"
     },
@@ -4947,7 +4947,7 @@
         "an unsupported vision input is recorded unsupported, distinct from a wrong answer",
         "a context above the verified ceiling including the output reserve is not attempted"
       ],
-      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2ca0f1c1 (not merged). Not implemented here; benchmark-only; no gate opens.",
+      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2b01782c (not merged). Not implemented here; benchmark-only; no gate opens.",
       "proof_status": "owed",
       "proof_owed_by": "P2-T35"
     },
@@ -4980,7 +4980,7 @@
         "a comparator-only runtime result cannot appear in a serving candidate or profile",
         "Pareto selection is reproducible from the stored records"
       ],
-      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2ca0f1c1 (not merged). Not implemented here; benchmark-only; no gate opens.",
+      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2b01782c (not merged). Not implemented here; benchmark-only; no gate opens.",
       "proof_status": "owed",
       "proof_owed_by": "P2-T36"
     },
@@ -5009,7 +5009,7 @@
         "a holdout case is not used for team selection",
         "model load and switch time are included in the team budget"
       ],
-      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2ca0f1c1 (not merged). Not implemented here; benchmark-only; no gate opens.",
+      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2b01782c (not merged). Not implemented here; benchmark-only; no gate opens.",
       "proof_status": "owed",
       "proof_owed_by": "P2-T37"
     },
@@ -5040,7 +5040,7 @@
         "an advisory recommendation cannot change routing eligibility",
         "a frontend comparison rejects records with incompatible fingerprints"
       ],
-      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2ca0f1c1 (not merged). Not implemented here; benchmark-only; no gate opens.",
+      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2b01782c (not merged). Not implemented here; benchmark-only; no gate opens.",
       "proof_status": "owed",
       "proof_owed_by": "P2-T38"
     },
@@ -5079,7 +5079,7 @@
         "a resume with a changed fingerprint starts a new leaf generation instead of continuing",
         "no profile, catalog or router change is applied by the campaign"
       ],
-      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2ca0f1c1 (not merged). Not implemented here; benchmark-only; no gate opens. Availability-floor override by owner priority is open decision D-026.",
+      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2b01782c (not merged). Not implemented here; benchmark-only; no gate opens. Availability-floor override by owner priority is open decision D-026.",
       "proof_status": "owed",
       "proof_owed_by": "P2-T39"
     },
@@ -5112,7 +5112,7 @@
         "every candidate profile v2 value references a measurement ID and an exact deployment fingerprint",
         "the candidate profile is not activated and the Phase 0 write-back to spec 68 cites measurement IDs"
       ],
-      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2ca0f1c1 (not merged). Not implemented here; benchmark-only; no gate opens. Traces spec 68 Phase 0 only; spec 68 Phases 1-3 (Model Manager, Router, adapters) have no canonical tasks.",
+      "notes": "Bench v3 / Ultra 96 GB (spec 69). Frozen implementation contract: InferWeave/inferweave branch feat/bench-v3-contracts commit 2b01782c (not merged). Not implemented here; benchmark-only; no gate opens. Traces spec 68 Phase 0 only; spec 68 Phases 1-3 (Model Manager, Router, adapters) have no canonical tasks.",
       "proof_status": "owed",
       "proof_owed_by": "P2-T40"
     }

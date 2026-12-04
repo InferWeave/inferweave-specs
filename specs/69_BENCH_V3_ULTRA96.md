@@ -14,7 +14,7 @@ benchmark window (§5).
 | Source | Pin | Role |
 |---|---|---|
 | Spec package `inferweave-ultra-bench-v3.zip` (`03-update-spec.md`, `04-campaign.yaml`, `05-acceptance-matrix.md`) | sha256 `e7c52b1febb2d46f34f73ed2eaa5ff849ae406e089090f05ac5e1f82a81c8650` (zip, reproduced by this change) | Input proposal. Below canonical text in the authority order; reconciled in §3. |
-| Implementation contract `InferWeave/inferweave` branch `feat/bench-v3-contracts` | commit `2ca0f1c195bb04b10cc6eadf04943072345e1f47` (not merged to `main`) | `crates/iw-bench-record/src/execution.rs` sha256 `f43e0d677d42c46c22c6b74aaa7788de883de4923df31f7914bb4870c4689243`; `crates/iw-bench-record/vocabulary/execution-v1.json` sha256 `f3da7d9a6bd79aea126b8a60a8c2fc812e4444ac7bf70a523b1a9d0bb465fd43` (both reproduced by this change) |
+| Implementation contract `InferWeave/inferweave` branch `feat/bench-v3-contracts` | commit `2b01782cf4aedde6f129b72a065121f55f26d1e8` (not merged to `main`; amends the first freeze `2ca0f1c1` before any record was published) | `crates/iw-bench-record/src/execution.rs` sha256 `930439d4a76fe9c4e552e4e4b604d225241e65588a29ba61d2f5d9354529cf91`; `crates/iw-bench-record/vocabulary/execution-v1.json` sha256 `cdcc3e35acca11d858bed396fab24e5dd17ff5330aa4a507dbe8978a6523983a` (both reproduced by this change) |
 | Canonical base | `inferweave-specs` `21debbc9` | Spec 68, invariants, decisions, `OPEN_GATES.md` |
 
 **Measured basis.** This change measures nothing. Every figure below that comes from the v3
@@ -103,7 +103,7 @@ contracts > task graph > task cards > notes). The v3 package is a note-level inp
 | C2 | v3 lists `llama.cpp-metal` vs spec 68 "llama.cpp/ollama are not acceptable serving engines" | Not a conflict of authority: spec 68 constrains the serving catalog. llama.cpp v1.0.0 runs **only as a comparator**: records carry `RuntimeIdentity.comparator_only = true`, a comparator result never enters a catalog entry, candidate profile or serving runtime list, and it is never registered or routable (owner decision 4). |
 | C3 | Native runtimes launched directly on the Mac; spec 68 Appendix A LaunchAgent and hand-started `node join` vs D-018 and invariant 33 (no unmanaged bare-host production model servers) | D-018 wins. Benchmark processes are **benchmark-only, owner-launched inside an open window, bound to loopback, never registered as production-routable** (invariants 28, 38); they are not a production deployment and claim no substrate exception. The production QFN service on bigmac (LaunchAgent-supervised bare-host MTPLX and a hand-started `node join`) is a recorded current state, **unsatisfied against invariant 33**, in `OPEN_GATES.md`. A production Mac substrate needs an ADR: `decisions/2026-12-04-proposed-native-metal-substrate.md` is **Proposed** and authorizes nothing. |
 | C4 | v3 Environment A 12 GB reserve vs spec 68 "Decided 2026-12-03: desktop, 28GB" | No conflict: A runs only with owner approval (decision 5). The spec 68 §12.1 conflict (Tier 0 resident footprint vs the 28 GB-reserve model pool) stays **open**; it is answered by measurement and written back to spec 68, never worked around by choosing environment A. |
-| C5 | v3 Darwin sandbox vs `IW-BENCH-006`/`P2-T27` (bubblewrap, Linux-only) | P2-T27 does not cover Darwin. New feature `IW-BENCH-013`/task `P2-T34`. Substrate `darwin-baremetal-seatbelt` can never be recorded `qualified` (implemented in `ExecutionIdentity` validation at `2ca0f1c1`, unmerged; proof owed). Bare-metal seatbelt is a third path the package does not offer (it allows a vetted substrate, or static-only with dynamic cases blocked); a passing self-authored containment suite is not isolation evidence, and that suite is itself owed. The "vetted isolated substrate" requirement is unsatisfied (decision 6). |
+| C5 | v3 Darwin sandbox vs `IW-BENCH-006`/`P2-T27` (bubblewrap, Linux-only) | P2-T27 does not cover Darwin. New feature `IW-BENCH-013`/task `P2-T34`. Substrate `darwin-baremetal-seatbelt` can never be recorded `qualified` (implemented in `ExecutionIdentity` validation at `2b01782c`, unmerged; proof owed). Bare-metal seatbelt is a third path the package does not offer (it allows a vetted substrate, or static-only with dynamic cases blocked); a passing self-authored containment suite is not isolation evidence, and that suite is itself owed. The "vetted isolated substrate" requirement is unsatisfied (decision 6). |
 | C6 | v3 "drain/cancel benchmark-owned operations at warning/critical" vs spec 68 §5 "a busy model is never unloaded, evicted or pre-empted by memory-pressure handling" | Reconcilable. Cancelling **benchmark-owned requests** (invariants 22 and 23, owner priority D-003) is not the eviction of a busy **serving** model. Spec 68's idle-only unload governs the serving Manager; it does not forbid the benchmark monitor from cancelling its own work. Spec 68 §5 amended to say so. |
 | C7 | v3 context ladder to 1024 Ki vs invariants 36 and 42 | Compatible. Totals include the output reserve; a ceiling that is `unknown` makes the cell inadmissible (`ContextSemantics.ceiling_tokens`); configuration is measured on this node, never inherited. |
 | C8 | v3 stable node-scoped accelerator id, unified memory, null PCI id vs spec 46 `deviceKey` (vendor UUID, else PCI bus id) and the hardware-report schema | Chosen: a **benchmark-record shape only** — `HostMeta` in `iw.execution-meta/1` with topology `unified-memory`, `accelerator_id`, and `pci_id` always null for unified memory (validation rejects a PCI id). No protocol, schema or spec 46 change is made here; a Protocol 1.1.x change for production node reports of unified-memory hosts is owed separately. Memory is counted once; GPU and CPU memory are never summed. |
@@ -149,7 +149,8 @@ target with measured overhead, uses whole-machine pressure and baseline deltas, 
 at warning or falling headroom, and drains benchmark-owned work at sustained warning, any critical
 state, benchmark-attributable swap growth, disk floor, thermal, owner stop or unacceptable owner
 latency, with a frozen `stop_reasons` value. It does not wait in a critical state; the original
-document's "red for 60 s" is an outer bound, not permission. A missing safety-critical signal
+document's "red for 60 s" is an outer bound, not permission. A sensor recorded as `unavailable` carries its reason (`sensor_unavailable`); falling headroom stops
+admission with `headroom-low`. A missing safety-critical signal
 blocks stress cells. Owner stop terminates only the benchmark-owned process tree; no privilege
 prompts, no termination of unrelated applications, no power-setting changes. A target guard refuses
 every other machine.
@@ -172,7 +173,11 @@ Extends the existing sweeps and conductor; no new scheduler. Frozen workload cla
 token-count sources. Four separate concurrency counts (registered sessions, outstanding requests,
 admitted sequences, actively decoding). Queue time, TTFT, prefill, decode, inter-token latency,
 tasks per hour, goodput against a declared SLO, fairness. Open-loop arrivals avoid coordinated
-omission. No fabricated token counts; no decode timing inferred for non-streaming endpoints. The
+omission, and arrivals refused at admission are counted (`refused_arrivals`), not dropped. A
+prefill rate carries its basis (`prefill_bases`: engine timings or request-to-first-token) and an
+inter-token latency says whether it was measured at chunk level (`itl_chunk_level`); the record is
+refused without them. No fabricated token counts; no decode timing inferred for non-streaming
+endpoints. The
 context × concurrency grid is a conditional safety search that never deliberately reaches OOM;
 capacity statements come only from observed cells with their workload label; cache growth is
 measured, never borrowed from another model's per-token figure. Tail percentiles carry their sample
@@ -296,10 +301,13 @@ campaign reports curves and **no qualified capacity**.
 ## 7. Frozen vocabulary `execution-v1` (invariant 41)
 
 `contracts/bench-execution-vocabulary-v1.json` is the byte-identical mirror (sha256
-`f3da7d9a6bd79aea126b8a60a8c2fc812e4444ac7bf70a523b1a9d0bb465fd43`) of
-`crates/iw-bench-record/vocabulary/execution-v1.json` at implementation commit `2ca0f1c1`, schema
+`cdcc3e35acca11d858bed396fab24e5dd17ff5330aa4a507dbe8978a6523983a`) of
+`crates/iw-bench-record/vocabulary/execution-v1.json` at implementation commit `2b01782c`, schema
 `iw.execution-vocabulary/1`. The implementation reconciles it with its enums by test (owed here,
-`P2-T30`). Any new value is a new vocabulary version, never an edit.
+`P2-T30`). Any new value is a new vocabulary version, never an edit. The one exception on record:
+`2b01782c` amended `execution-v1` in place (adding stop reason `headroom-low` and key
+`prefill_bases`) **before any record carrying it was published**; after first publication, in-place
+amendment is forbidden.
 
 | Key | Values |
 |---|---|
@@ -318,7 +326,8 @@ campaign reports curves and **no qualified capacity**.
 | `sandbox_substrates` | `linux-bwrap`, `darwin-baremetal-seatbelt`, `darwin-vm`, `static-only`, `none` |
 | `agent_modes` | `raw-model`, `standardized-agent`, `native-local-agent` |
 | `sensor_sources` | `powermetrics`, `ioreport`, `smc`, `runtime-counter`, `os-counter`, `unavailable` |
-| `stop_reasons` | `pressure-warning`, `pressure-critical`, `swap-growth`, `disk-floor`, `thermal`, `owner-stop`, `owner-latency`, `sensor-missing`, `target-mismatch`, `budget-exhausted` |
+| `stop_reasons` | `pressure-warning`, `pressure-critical`, `swap-growth`, `disk-floor`, `thermal`, `owner-stop`, `owner-latency`, `sensor-missing`, `target-mismatch`, `budget-exhausted`, `headroom-low` |
+| `prefill_bases` | `engine-timings`, `request-to-first-token` |
 
 The v3 extension's proposed failure taxonomy maps onto this vocabulary and adds no enum:
 `quality_fail` → `wrong-answer`/`bad-format`; `timeout` and `budget_exhausted` → `budget-exhausted`;

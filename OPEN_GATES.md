@@ -1635,7 +1635,7 @@ run under spec 69 and **no figure is measured**; every threshold in spec 69 §6 
 figure in spec 68 is a proposal or community report.
 
 - **Implementation:** the frozen contract (`iw.execution-meta/1`, vocabulary `execution-v1`) exists
-  only on the unmerged implementation branch `feat/bench-v3-contracts` (`2ca0f1c1`). It is not on
+  only on the unmerged implementation branch `feat/bench-v3-contracts` (`2b01782c`). It is not on
   `main`, not deployed, and no test of it is reproduced here. All eleven tasks are `owed`.
 - **Darwin sandbox: vetted isolation unsatisfied.** The owner chose bare metal (no VM or container).
   Model-generated code runs under a `sandbox-exec` (Seatbelt) profile recorded as

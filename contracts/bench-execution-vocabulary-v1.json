@@ -15,5 +15,6 @@
   "sandbox_substrates": ["linux-bwrap", "darwin-baremetal-seatbelt", "darwin-vm", "static-only", "none"],
   "agent_modes": ["raw-model", "standardized-agent", "native-local-agent"],
   "sensor_sources": ["powermetrics", "ioreport", "smc", "runtime-counter", "os-counter", "unavailable"],
-  "stop_reasons": ["pressure-warning", "pressure-critical", "swap-growth", "disk-floor", "thermal", "owner-stop", "owner-latency", "sensor-missing", "target-mismatch", "budget-exhausted"]
+  "stop_reasons": ["pressure-warning", "pressure-critical", "swap-growth", "disk-floor", "thermal", "owner-stop", "owner-latency", "sensor-missing", "target-mismatch", "budget-exhausted", "headroom-low"],
+  "prefill_bases": ["engine-timings", "request-to-first-token"]
 }
