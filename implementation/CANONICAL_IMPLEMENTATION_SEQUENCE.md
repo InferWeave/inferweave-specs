@@ -1968,6 +1968,7 @@ Rules:
 - shared GPU and CPU memory are never added into one figure
 - a missing safety-critical sensor blocks stress cells and records sensor-missing
 - benchmark-attributable swap growth and the disk floor each stop admission with their stop reason
+- a critical pressure state, a thermal limit and unacceptable owner latency each stop admission or drain benchmark-owned work with their stop reason
 - owner stop terminates the owned process tree, releases its resources and leaves an unrelated process running
 - the target guard refuses a host whose node identity or memory size does not match the campaign target
 
@@ -2016,7 +2017,7 @@ Rules:
 **Features:** IW-BENCH-013
 **Read:** specs/69_BENCH_V3_ULTRA96.md, specs/24_MODEL_RECOMMENDATION_BENCHMARK_SUITE.md, specs/16_SECURITY_PRIVACY_TRUST.md, contracts/bench-execution-vocabulary-v1.json
 
-**Outcome:** Run pinned, sanitized repository fixtures in Rust, Swift, Java, Scala, Python and TypeScript (greenfield, multi-file change, bug diagnosis, no-bug investigation, refactor, test generation, scope, interrupt and resume, contradictory requirements, handoff, tool misuse) in raw-model, standardized-agent and native-local-agent modes recorded separately, from a fixed initial commit with fixed tool permissions, token, time and turn limits, hidden acceptance tests and actual build and regression gates; deleting tests or changing graders earns no credit. Model-generated code runs only with a recorded sandbox identity. On Darwin the substrate is `darwin-baremetal-seatbelt`: an isolated working copy, no personal files or credentials, network denied, bounded CPU, memory, disk and time, symlink and path escape denied; it is owner-approved containment and is never recorded as qualified isolation. The containment and cleanup suite runs on the Darwin host before any generated code executes, and while it has not passed, dynamic cases are blocked and only static graders run. Hidden fixtures never enter model tools or exports.
+**Outcome:** Run pinned, sanitized repository fixtures in Rust, Swift, Java, Scala, Python and TypeScript (greenfield, multi-file change, bug diagnosis, no-bug investigation, refactor, test generation, scope, interrupt and resume, contradictory requirements, handoff, tool misuse) in raw-model, standardized-agent and native-local-agent modes recorded separately, from a fixed initial commit with fixed tool permissions, token, time and turn limits, hidden acceptance tests and actual build and regression gates; deleting tests or changing graders earns no credit. Model-generated code runs only with a recorded sandbox identity. On Darwin the substrate is `darwin-baremetal-seatbelt`: an isolated working copy, no personal files or credentials, network denied, symlink and path escape denied; it is owner-approved containment, a path the v3 package does not offer, and is never recorded as qualified isolation. Seatbelt does not bound resources: CPU, memory, working-copy disk and wall time are bounded by the benchmark supervisor (resource limits, size cap, watchdog). In an unattended window dynamic cases are blocked unless the owner recorded an explicit per-window opt-in. The containment and cleanup suite runs on the Darwin host before any generated code executes, and while it has not passed, dynamic cases are blocked and only static graders run. Hidden fixtures never enter model tools or exports.
 
 **Required tests:**
 - a hidden test catches a plausible wrong patch and an out-of-scope change
@@ -2026,6 +2027,8 @@ Rules:
 - generated code under the seatbelt profile cannot read a host file outside the working copy, the hidden truth or a credential, and cannot reach the network
 - a symlink or path escape and a timeout are contained and the working copy is cleaned up on Darwin
 - a sandbox identity with substrate darwin-baremetal-seatbelt marked qualified is rejected
+- each supervisor limit on CPU, memory, working-copy disk and wall time fails its removal test
+- in an unattended window without a recorded owner opt-in, dynamic cases are blocked
 - when the containment suite has not passed on this host, dynamic cases are recorded blocked and only static graders run
 - raw-model, standardized-agent and native-local-agent records are distinct and never pooled
 
@@ -2095,19 +2098,25 @@ Rules:
 - an advisory recommendation cannot change routing eligibility
 - a frontend comparison rejects records with incompatible fingerprints
 
-### P2-T39 — Owner-supervised Ultra 96 GB campaign manifest, benchmark windows and stop rules
+### P2-T39 — Owner-opened Ultra 96 GB campaign manifest, benchmark windows and stop rules
 **Context:** `C85`
 **Depends on:** P2-T31, P2-T33, P2-T38, P2-T11
 **Features:** IW-BENCH-018
 **Read:** specs/69_BENCH_V3_ULTRA96.md, specs/68_MAC_STUDIO_ON_DEMAND_SERVING.md, specs/33_RESUMABLE_BENCHMARK_DAG.md, contracts/bench-execution-vocabulary-v1.json
 
-**Outcome:** Translate the declarative v3 campaign proposal into versioned existing sweep and conductor configuration with an immutable, owner-approved campaign manifest naming the single verified target, environment, budgets, artifact inventory with licenses and checksums, runtime builds and stop rules. A benchmark window starts only after the owner opens it: it drains and stops the production node-join process, stops the production MTPLX service, and runs benchmark-owned loopback-bound runtimes that are never registered as production-routable; at close it restores the production service and node-join and is complete only after a real authenticated request has traversed the full authorization and admission path. Every planned cell ends in exactly one frozen cell state with a reason, resume continues only identical fingerprints, and nothing is promoted automatically.
+**Outcome:** Translate the declarative v3 campaign proposal into versioned existing sweep and conductor configuration with an immutable, owner-approved campaign manifest naming the single verified target, environment, budgets, artifact inventory with licenses and checksums, runtime builds and stop rules. A benchmark window opens only when the owner opens it and, fail closed, only when a fresh authenticated gateway observation shows the production model at or above its `min_live_instances` availability floor on other nodes or a dated per-window owner floor waiver is recorded, in which case the outage is recorded as below-floor. The window drains and stops the production node-join process without cancelling production requests (drain-bound expiry abandons the window), stops the production MTPLX service, and runs benchmark-owned loopback-bound runtimes that are never registered as production-routable; the Bench v3 T10 canary uses an isolated benchmark principal and route. At close it restores the production service and node-join and is complete only after a real authenticated request has traversed the full authorization and admission path. Unattended windows record the owner-stop and owner-latency rules as unavailable. Every planned cell ends in exactly one frozen cell state with a reason, resume continues only identical fingerprints, and nothing is promoted automatically.
 
 **Required tests:**
 - a campaign manifest naming a second host or hosted inference is refused
 - a cell cannot start outside an open owner-approved window
+- a window does not open without either a fresh gateway observation showing the production model at or above min_live_instances healthy on other nodes or a dated per-window owner floor waiver, and a waived window's outage is recorded as below-floor
+- a stale or unverifiable floor observation keeps the window closed
+- benchmark tooling never cancels a production request during drain
+- expiry of the drain bound abandons the window instead of forcing it open
 - a benchmark runtime bound to a non-loopback address or registered as routable is refused
+- the isolated Bench v3 T10 benchmark principal and route cannot be selected by production routing
 - the window does not close until a real authenticated request succeeds through the full production path, and a failed restore is reported, not hidden
+- an unattended window records the owner-stop and owner-latency stop rules as unavailable
 - every planned cell ends in exactly one state with a reason and none is double counted
 - a resume with a changed fingerprint starts a new leaf generation instead of continuing
 - no profile, catalog or router change is applied by the campaign
@@ -2118,7 +2127,7 @@ Rules:
 **Features:** IW-MACOD-001, IW-BENCH-018
 **Read:** specs/69_BENCH_V3_ULTRA96.md, specs/68_MAC_STUDIO_ON_DEMAND_SERVING.md, contracts/bench-execution-vocabulary-v1.json
 
-**Outcome:** After the Bench v3 work packages are implemented, independently reviewed and removal-tested, run the owner-approved campaign on the verified Mac Studio only, in environment B first and in environment A and the two-hour soak overnight while the owner is idle: every catalog model, media artifact and exclusion candidate gets a disposition with evidence, Bench v3 T1-T18 are executed where eligible or blocked with evidence, and the spec 68 open questions (resident footprint per catalog entry, runtime choice, store volume, and the Tier 0 versus 28 GB reserve conflict) are answered from measured cells and written back into spec 68. The output is a human report, a candidate profile v2 that references measurement IDs and exact deployment fingerprints, a catalog change list and an owner approval checklist; nothing is activated, and no production, qualification or serving gate opens.
+**Outcome:** After the Bench v3 work packages are implemented, independently reviewed and removal-tested, run the owner-approved campaign on the verified Mac Studio only, in environment B first and in environment A and the two-hour soak unattended overnight (where an idle soak cannot evidence the mixed-desktop and no-owner-impact criteria, which stay owed): every catalog model, media artifact and exclusion candidate gets a disposition with evidence, Bench v3 T1-T18 are executed where eligible or blocked with evidence, and the spec 68 open questions (resident footprint per catalog entry, runtime choice, store volume, and the Tier 0 versus 28 GB reserve conflict) are answered from measured cells and written back into spec 68. The output is a human report, a candidate profile v2 that references measurement IDs and exact deployment fingerprints, a catalog change list and an owner approval checklist; nothing is activated, and no production, qualification or serving gate opens.
 
 **Required tests:**
 - the physical node identity is verified before the first cell and only the target node runs inference

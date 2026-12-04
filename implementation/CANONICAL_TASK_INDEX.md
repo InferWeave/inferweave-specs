@@ -147,7 +147,7 @@ Total tasks: **168**
 | `P2-T36` | 2 | C80 | P2-T32, P2-T33, P2-T28 | Local paired quantization, runtime and reasoning-budget comparison |
 | `P2-T37` | 2 | C80 | P2-T32, P2-T34 | Local model-team and role-swap evaluation |
 | `P2-T38` | 2 | C80 | P2-T30, P2-T03, P2-T18 | Campaign publication read-back and explorer views |
-| `P2-T39` | 2 | C85 | P2-T31, P2-T33, P2-T38, P2-T11 | Owner-supervised Ultra 96 GB campaign manifest, benchmark windows and stop rules |
+| `P2-T39` | 2 | C85 | P2-T31, P2-T33, P2-T38, P2-T11 | Owner-opened Ultra 96 GB campaign manifest, benchmark windows and stop rules |
 | `P2-T40` | 2 | C90 | P2-T34, P2-T35, P2-T36, P2-T37, P2-T39 | Spec 68 Phase 0 measurement and candidate profile v2 from the Ultra 96 GB campaign |
 | `P5-T11` | 5 | C85 | P2-T23, P5-T04 | Federated topology composition |
 | `P5-T12` | 5 | C80 | P5-T11 | Topology scale aggregation |

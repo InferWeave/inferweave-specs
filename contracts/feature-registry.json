@@ -1497,7 +1497,7 @@
     },
     {
       "id": "IW-BENCH-018",
-      "name": "Owner-supervised single-node campaign manifest, benchmark windows with verified production restore, cell states and candidate profile v2 never auto-activated (Bench v3, spec 69; new proof owed)",
+      "name": "Owner-opened single-node campaign manifest, benchmark windows with a fail-closed availability-floor precondition, verified production restore, cell states and candidate profile v2 never auto-activated (Bench v3, spec 69; new proof owed)",
       "phase": 2,
       "priority": "P1",
       "status": "required",
@@ -1509,14 +1509,16 @@
     },
     {
       "id": "IW-MACOD-001",
-      "name": "Mac Studio 96GB on-demand model serving, node profile mac-studio-m5-ultra-96gb (spec 68; proposed, not implemented; registered 2026-12-04 with Phase 0 measurement traced to P2-T40 only, Phases 1-3 have no canonical tasks)",
+      "name": "Mac Studio 96GB on-demand model serving, node profile mac-studio-m5-ultra-96gb (PARTIAL TRACE, Phase 0 only; spec 68; proposed, not implemented; registered 2026-12-04 with Phase 0 measurement traced to P2-T40 only, Phases 1-3 have no canonical tasks)",
       "phase": 2,
       "priority": "P1",
       "status": "required_later",
       "owner_component": "node",
       "canonical_tasks": [
         "P2-T40"
-      ]
+      ],
+      "coverage": "partial",
+      "coverage_note": "canonical_tasks trace spec 68 Phase 0 measurement only (P2-T40); spec 68 Phases 1-3 (Model Manager, Router, adapters, fleet-health loadable rule) have no canonical tasks and are not covered"
     }
   ]
 }

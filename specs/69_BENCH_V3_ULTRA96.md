@@ -28,7 +28,7 @@ measurements. Spec 68 Appendix A figures were measured by that spec's author on 
 
 Bench v3 extends the existing benchmark stack (`inferweave bench run`/`bench sweep`,
 `iw-bench-record`, `iw-bench-tasks` and its conductor, `iw-task-bench`, `iw-bench-review`, the
-benchmark warehouse, publisher and Next.js bench views) so that one owner-supervised campaign can
+benchmark warehouse, publisher and Next.js bench views) so that one owner-opened campaign can
 characterise every model in the spec 68 catalog plus the v3 review candidates on **one** physical
 node: the owner's Mac Studio M5 Ultra, profile `mac-studio-m5-ultra-96gb` (`bigmac`).
 
@@ -65,7 +65,9 @@ amend any resolved decision (`decisions/DECISIONS_REQUIRED.md`) or invariant.
    `OPEN_GATES.md`; this decision does not approve that substrate.)
 2. **Benchmark windows.** A benchmark window drains the production `inferweave node join` process,
    then stops the production MTPLX service, runs benchmark work, and afterwards restores both and
-   verifies them with a real request (§5).
+   verifies them with a real request (§5). This is recorded as the **standing owner instruction**;
+   it does not waive the availability floor. Each window still records, before it opens, either a
+   fresh floor observation or a dated per-window owner floor waiver (§5 step 1).
 3. **Model store.** Every resolvable catalog artifact is downloaded to an external 4 TB store; the
    working set for the current phase is copied to the internal SSD. The existing store is reused
    read-only and deduplicated by content; nothing is deleted automatically.
@@ -74,8 +76,8 @@ amend any resolved decision (`decisions/DECISIONS_REQUIRED.md`) or invariant.
    is the existing production runtime and may be launched as a benchmark-owned instance inside a
    window. Installing these runtimes is benchmark tooling, not a production deployment.
 5. **Environments.** Environment B (realistic desktop, 28 GB minimum reserve) runs now.
-   Environment A and the Bench v3 T9 two-hour soak run overnight while the owner is idle,
-   **without closing applications**. Environment A is therefore "owner-idle desktop with
+   Environment A and the Bench v3 T9 two-hour soak run **unattended**, overnight while the owner is
+   idle, **without closing applications**. Environment A is therefore "owner-idle desktop with
    applications open", not the package's "clean/headless-like" desktop; its reserve is the package
    proposal (12 GB) only if the measured baseline supports it, otherwise higher. Every record
    carries its environment and the reserve actually applied.
@@ -83,7 +85,12 @@ amend any resolved decision (`decisions/DECISIONS_REQUIRED.md`) or invariant.
    code runs under a zero-memory-overhead `sandbox-exec` (Seatbelt) profile, recorded as substrate
    `darwin-baremetal-seatbelt`. This is **owner-approved containment and is not a vetted isolation
    boundary.** The v3 package's requirement of a "vetted isolated execution substrate" is therefore
-   **unsatisfied**; it is recorded in `OPEN_GATES.md`, not claimed (§3 C5, §4 WP5).
+   **unsatisfied**; it is recorded in `OPEN_GATES.md`, not claimed (§3 C5, §4 WP5). Bare-metal
+   seatbelt execution is a **third path the package does not offer**: the package allows either a
+   vetted isolated substrate or static-only grading with dynamic cases blocked. Choosing it is an
+   owner risk acceptance, not a way of meeting the package requirement. A passing containment suite
+   written by the same project is **not isolation evidence**; it only shows that the tested escapes
+   are refused. The containment suite itself does not exist yet and is owed (`P2-T34`).
 
 ## 3. Reconciliation with canonical text (C1–C12)
 
@@ -96,7 +103,7 @@ contracts > task graph > task cards > notes). The v3 package is a note-level inp
 | C2 | v3 lists `llama.cpp-metal` vs spec 68 "llama.cpp/ollama are not acceptable serving engines" | Not a conflict of authority: spec 68 constrains the serving catalog. llama.cpp v1.0.0 runs **only as a comparator**: records carry `RuntimeIdentity.comparator_only = true`, a comparator result never enters a catalog entry, candidate profile or serving runtime list, and it is never registered or routable (owner decision 4). |
 | C3 | Native runtimes launched directly on the Mac; spec 68 Appendix A LaunchAgent and hand-started `node join` vs D-018 and invariant 33 (no unmanaged bare-host production model servers) | D-018 wins. Benchmark processes are **benchmark-only, owner-launched inside an open window, bound to loopback, never registered as production-routable** (invariants 28, 38); they are not a production deployment and claim no substrate exception. The production QFN service on bigmac (LaunchAgent-supervised bare-host MTPLX and a hand-started `node join`) is a recorded current state, **unsatisfied against invariant 33**, in `OPEN_GATES.md`. A production Mac substrate needs an ADR: `decisions/2026-12-04-proposed-native-metal-substrate.md` is **Proposed** and authorizes nothing. |
 | C4 | v3 Environment A 12 GB reserve vs spec 68 "Decided 2026-12-03: desktop, 28GB" | No conflict: A runs only with owner approval (decision 5). The spec 68 §12.1 conflict (Tier 0 resident footprint vs the 28 GB-reserve model pool) stays **open**; it is answered by measurement and written back to spec 68, never worked around by choosing environment A. |
-| C5 | v3 Darwin sandbox vs `IW-BENCH-006`/`P2-T27` (bubblewrap, Linux-only) | P2-T27 does not cover Darwin. New feature `IW-BENCH-013`/task `P2-T34`. Substrate `darwin-baremetal-seatbelt` can never be recorded `qualified` (enforced by `ExecutionIdentity` validation at the contract commit). The "vetted isolated substrate" requirement is unsatisfied (decision 6). |
+| C5 | v3 Darwin sandbox vs `IW-BENCH-006`/`P2-T27` (bubblewrap, Linux-only) | P2-T27 does not cover Darwin. New feature `IW-BENCH-013`/task `P2-T34`. Substrate `darwin-baremetal-seatbelt` can never be recorded `qualified` (implemented in `ExecutionIdentity` validation at `2ca0f1c1`, unmerged; proof owed). Bare-metal seatbelt is a third path the package does not offer (it allows a vetted substrate, or static-only with dynamic cases blocked); a passing self-authored containment suite is not isolation evidence, and that suite is itself owed. The "vetted isolated substrate" requirement is unsatisfied (decision 6). |
 | C6 | v3 "drain/cancel benchmark-owned operations at warning/critical" vs spec 68 §5 "a busy model is never unloaded, evicted or pre-empted by memory-pressure handling" | Reconcilable. Cancelling **benchmark-owned requests** (invariants 22 and 23, owner priority D-003) is not the eviction of a busy **serving** model. Spec 68's idle-only unload governs the serving Manager; it does not forbid the benchmark monitor from cancelling its own work. Spec 68 §5 amended to say so. |
 | C7 | v3 context ladder to 1024 Ki vs invariants 36 and 42 | Compatible. Totals include the output reserve; a ceiling that is `unknown` makes the cell inadmissible (`ContextSemantics.ceiling_tokens`); configuration is measured on this node, never inherited. |
 | C8 | v3 stable node-scoped accelerator id, unified memory, null PCI id vs spec 46 `deviceKey` (vendor UUID, else PCI bus id) and the hardware-report schema | Chosen: a **benchmark-record shape only** — `HostMeta` in `iw.execution-meta/1` with topology `unified-memory`, `accelerator_id`, and `pci_id` always null for unified memory (validation rejects a PCI id). No protocol, schema or spec 46 change is made here; a Protocol 1.1.x change for production node reports of unified-memory hosts is owed separately. Memory is counted once; GPU and CPU memory are never summed. |
@@ -183,9 +190,14 @@ graders.
 Containment on Darwin (owner decision 6): every execution of model-generated code carries a
 `SandboxIdentity` with substrate `darwin-baremetal-seatbelt`, the profile hash and
 `qualified = false`. The profile gives an isolated working copy, no personal files or credentials,
-network denied, bounded CPU, memory, disk and wall time, and denies symlink and path escape. The
+network denied, and denies symlink and path escape. Seatbelt does **not** bound CPU, memory, disk or
+wall time: those limits come from the benchmark supervisor (resource limits on the child process
+tree, a working-copy size cap and a wall-clock watchdog that terminates the tree), each with an owed
+removal test (`P2-T34`). The
 containment and cleanup suite runs on the host before any generated code executes; if it has not
-passed, dynamic cases are `blocked` and only static graders run. **Seatbelt is not a vetted
+passed, dynamic cases are `blocked` and only static graders run. In an **unattended** window
+(owner absent) dynamic generated-code cases are also `blocked` unless the owner has recorded an
+explicit, dated opt-in for that window. **Seatbelt is not a vetted
 isolation boundary**: Apple documents `sandbox-exec` as deprecated, the profile runs on the owner's
 desktop session, and a sandbox escape would reach the owner's machine. No record, report or view
 may describe these results as produced in isolation; the v3 package's isolation requirement stays
@@ -237,10 +249,20 @@ activated), a catalog change list and an owner approval checklist.
 
 1. **Open.** Only the owner opens a window. The campaign manifest is immutable and owner-approved
    (target node identity, 96 GB memory, environment, budgets, artifact inventory, runtime builds).
+   **Availability-floor precondition (fail closed).** A window opens only if, at open time, either
+   (a) a fresh authenticated gateway observation shows QFN with at least `min_live_instances`
+   (spec 43) healthy instances on nodes other than bigmac, or (b) a dated owner floor waiver for
+   this window is recorded, and the outage is then recorded as **below the availability floor**.
+   Neither present, stale, or unverifiable means the window does not open. The owner's 2026-12-04
+   decision to drain per window is the standing instruction; it is not a waiver, and each window
+   records its own observation or waiver. Taking bigmac's QFN instance out of service is subject to
+   invariant 43 and spec 43's floor, as spec 33's lease rule rechecks floors for benchmark leases;
+   whether owner priority (D-003) can override the floor for tool-scheduled benchmark windows is an
+   open decision (`decisions/DECISIONS_REQUIRED.md`, D-026), not assumed here.
 2. **Drain.** Stop new production admission on bigmac and let in-flight production requests finish
    up to an owner-set bound. If the bound expires, the window is abandoned; benchmark tooling never
    cancels a production request. Then stop `inferweave node join`, then stop the production MTPLX
-   service. This is owner reclaim under D-003, not a placement decision.
+   service.
 3. **Run.** Benchmark-owned runtimes bind to loopback only, are never registered with a gateway as
    production-routable, and are owned by the campaign process tree. Bench v3 T10 (authenticated
    gateway canary) uses an **isolated benchmark principal and route**, never production routing,
@@ -249,10 +271,14 @@ activated), a catalog change list and an owner approval checklist.
    `node join`. The window is closed only after a **real authenticated request** has traversed the
    full production authorization and admission path and returned a correct response (invariant 38).
    A failed restore is reported to the owner and recorded; it is never hidden.
-5. **Fleet effect.** While a window is open, QFN on bigmac is unavailable to the fleet. If bigmac
-   carries the only healthy QFN instance, this is owner-reclaim unavailability and is reported as
-   such. Whether invariant 43 availability floors constrain owner reclaim is recorded as an open
-   question in `OPEN_GATES.md`; this spec does not decide it.
+5. **Fleet effect.** While a window is open, QFN on bigmac is unavailable to the fleet. If the
+   window opened under a waiver (step 1 b), the outage is reported as below-floor unavailability for
+   its whole duration; it is never reported as healthy capacity or hidden.
+6. **Unattended windows.** Environment A and the Bench v3 T9 soak run unattended. With the owner
+   absent, the `owner-stop` and `owner-latency` stop rules are **unavailable**; each record of such
+   a window says so, and only automatic monitor stops apply. Dynamic generated-code cases are
+   blocked unless opted in (§4 WP5). An idle overnight T9 soak cannot evidence a "mixed desktop"
+   workload or "no owner impact"; those T9 criteria stay owed until an attended run evidences them.
 
 Stop rules (WP1 monitor) apply in every window. Disk floor: the package proposes ≥ 100 GB free
 including projected outputs — a **proposal** pending owner confirmation. Pressure abort is recorded

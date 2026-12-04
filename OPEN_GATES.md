@@ -1642,8 +1642,12 @@ figure in spec 68 is a proposal or community report.
   `darwin-baremetal-seatbelt`: owner-approved containment, **not a vetted isolation boundary**
   (`sandbox-exec` is documented as deprecated by its own manual page; an escape reaches the owner's
   desktop session). The v3 package's requirement of a vetted isolated execution substrate is
-  **unsatisfied**. The Darwin containment suite has not run. Until it passes on the host, dynamic
-  cases are blocked.
+  **unsatisfied**. Bare-metal seatbelt execution is a third path the package does not offer (it
+  allows a vetted substrate, or static-only grading with dynamic cases blocked); choosing it is an
+  owner risk acceptance. A passing self-authored containment suite is **not isolation evidence**.
+  The Darwin containment suite does not exist yet and is owed (`P2-T34`); until it passes on the
+  host, dynamic cases are blocked. Seatbelt does not bound CPU, memory, disk or wall time; those
+  limits are supervisor controls (resource limits, size cap, watchdog), also owed.
 - **Production substrate on bigmac vs invariant 33 / D-018: unsatisfied.** Spec 68 Appendix A
   records production QFN served by a LaunchAgent-supervised bare-host MTPLX process
   (`com.inferweave.mtplx`) and a hand-started `inferweave node join`. The owner decided on
@@ -1655,15 +1659,21 @@ figure in spec 68 is a proposal or community report.
   only by measurement written back to spec 68; environment A does not resolve it.
 - **Slot caps (spec 68 §5.4):** reworded as measured resource bounds; the values 4 and 8 are
   unmeasured, so spec 68 Phase 1 cannot start.
-- **Benchmark windows and availability floors: open question.** A window drains bigmac's node-join
-  and stops production MTPLX (owner reclaim, D-003). If bigmac carries the only healthy QFN
-  instance, QFN is unavailable fleet-wide for the window. Whether invariant 43 floors constrain owner
-  reclaim is not decided here. The verified-real-request restore (invariant 38) is specified, not
-  implemented.
-- **Environment A** is owner-idle overnight with applications open, not a clean or headless
-  desktop; its reserve is the package proposal only if the measured baseline supports it. The
-  Bench v3 T9 two-hour soak is owner-supervised and does **not** satisfy the 24-hour recovery soak
-  of the background benchmark gate.
+- **Benchmark windows vs availability floors: fail-closed precondition, decision open.** A window
+  drains bigmac's node-join and stops production MTPLX, removing a QFN instance; it is subject to
+  invariant 43 and spec 43 `min_live_instances`. Spec 69 §5 requires, before each window, a fresh
+  gateway observation of the floor met on other nodes or a dated per-window owner floor waiver with
+  the outage recorded as below-floor. The owner's 2026-12-04 per-window drain decision is the
+  standing instruction, not a waiver. Whether D-003 can override the floor for tool-scheduled
+  windows is open (`decisions/DECISIONS_REQUIRED.md` D-026). The precondition and the
+  verified-real-request restore (invariant 38) are specified, not implemented.
+- **Unattended windows.** Environment A and the Bench v3 T9 two-hour soak run **unattended**
+  overnight with applications open, not on a clean or headless desktop; environment A's reserve is
+  the package proposal only if the measured baseline supports it. In unattended windows the
+  `owner-stop` and `owner-latency` stop rules are **unavailable**, and dynamic generated-code cases
+  are blocked unless the owner records an explicit per-window opt-in. An idle T9 soak cannot
+  evidence a "mixed desktop" workload or "no owner impact"; those criteria stay owed. The T9 soak
+  does **not** satisfy the 24-hour recovery soak of the background benchmark gate.
 - **Unified-memory identity** is a benchmark-record shape only (`HostMeta`, null PCI id). A
   protocol and schema change for production hardware reports of unified-memory hosts (spec 46
   `deviceKey`, `schemas/v1/requests/node-hardware-report.json`) is owed and not made.

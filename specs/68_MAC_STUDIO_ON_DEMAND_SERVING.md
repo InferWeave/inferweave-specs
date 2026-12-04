@@ -7,7 +7,7 @@ phase; no catalog number below other than Appendix A is a measured fact. See `OP
 ("Mac Studio on-demand serving — 2026-12-03").
 
 Traceability (2026-12-04): `IW-MACOD-001` is registered in `contracts/feature-registry.json` and
-traced to `P2-T40`, which performs Phase 0 as part of the owner-supervised Bench v3 campaign
+traced to `P2-T40`, which performs Phase 0 as part of the owner-opened Bench v3 campaign
 (`specs/69_BENCH_V3_ULTRA96.md`). Phases 1–3 (Model Manager, Router, adapters, fleet-health
 `loadable` rule) have **no canonical tasks yet**; that traceability is owed.
 

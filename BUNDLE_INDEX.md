@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,699,846 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,702,943 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -33,7 +33,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `GETTING_STARTED.md` — `2d786173fd79` — ~580t
 - `INFERWEAVE_DYNAMIC_ALIASES_MASTER_SPEC.md` — `29ba2583c13f` — ~11,826t
 - `Makefile` — `4ac16eb54065` — ~113t
-- `OPEN_GATES.md` — `6c9faee14ee8` — ~31,118t
+- `OPEN_GATES.md` — `d70a7959f42d` — ~31,401t
 - `README.md` — `bfdb06ecbcf4` — ~898t
 - `SOURCE_AUDIT.md` — `655a39d50187` — ~387t
 - `SOURCE_NOTES_CURRENT.md` — `be95fa740a29` — ~441t
@@ -93,7 +93,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `contracts/benchmark-continuation-policy.json` — `350ad477a88d` — ~256t
 - `contracts/benchmark-speed-execution.json` — `32e40f1d5397` — ~422t
 - `contracts/benchmark-trust-controls.json` — `92c3b2eaf479` — ~991t
-- `contracts/canonical-task-graph.json` — `9b4fb9aeba30` — ~52,051t
+- `contracts/canonical-task-graph.json` — `3b894c4a7c45` — ~52,550t
 - `contracts/capability-bench-vocabulary-v1.json` — `3372ab1ac6c2` — ~461t
 - `contracts/capability-bench-vocabulary-v2.json` — `d209ff1d103b` — ~523t
 - `contracts/capacity-grant.example.json` — `732cb0334476` — ~813t
@@ -101,7 +101,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `contracts/deployment-manifest.image.example.yaml` — `94c2bd1e9061` — ~577t
 - `contracts/dynamic-alias-acceptance.json` — `bb8b1516edf3` — ~3,803t
 - `contracts/error.example.json` — `fa977ed47913` — ~111t
-- `contracts/feature-registry.json` — `fbfdb19bcedb` — ~10,206t
+- `contracts/feature-registry.json` — `6484e839799b` — ~10,285t
 - `contracts/gpu-memory/01-b200-primary-whisper-pack.fleet.json` — `b41b6dd4151c` — ~4,130t
 - `contracts/gpu-memory/02-a100x4-vllm-tp4-slurm.fleet.json` — `699cb3543660` — ~6,637t
 - `contracts/gpu-memory/03-r9700x2-rocm-layer-split-no-slots.fleet.json` — `13fb12227d16` — ~3,322t
@@ -168,7 +168,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `decisions/2026-11-06-recording-resource-policy.md` — `ab6ec813ee9c` — ~1,326t
 - `decisions/2026-12-04-proposed-native-metal-substrate.md` — `2e8eb009c9d9` — ~1,067t
 - `decisions/ADR_TEMPLATE.md` — `377f554a7e0f` — ~399t
-- `decisions/DECISIONS_REQUIRED.md` — `a144f22f0a4c` — ~4,320t
+- `decisions/DECISIONS_REQUIRED.md` — `33e02d830e75` — ~4,508t
 - `dev/LOCAL_DEV_STACK.md` — `c3d7b7b8b1ab` — ~266t
 - `docs/AI_INSTALL_INFERWEAVE.md` — `64b97a39d222` — ~509t
 - `docs/README.md` — `514ce6279d55` — ~100t
@@ -794,13 +794,13 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `fixtures/valid/runtime-observation-event.json` — `4c6cb2e9331e` — ~318t
 - `fixtures/valid/runtime-observation-report.json` — `a2e472f63798` — ~281t
 - `fixtures/valid/seat.json` — `226b3cc299f9` — ~19t
-- `implementation/ACCEPTANCE_TEST_MATRIX.md` — `9953425facf0` — ~4,948t
-- `implementation/CANONICAL_IMPLEMENTATION_SEQUENCE.md` — `cd5e6a829f9f` — ~39,027t
-- `implementation/CANONICAL_TASK_INDEX.md` — `daf71339f343` — ~4,310t
+- `implementation/ACCEPTANCE_TEST_MATRIX.md` — `652fa4872d5b` — ~5,083t
+- `implementation/CANONICAL_IMPLEMENTATION_SEQUENCE.md` — `d367915530dc` — ~39,488t
+- `implementation/CANONICAL_TASK_INDEX.md` — `42b6c269f32a` — ~4,309t
 - `implementation/CONTEXT_50_100K_STRATEGY.md` — `aae72e9e1bc5` — ~1,638t
 - `implementation/DATA_MODEL.md` — `5728f5509454` — ~649t
 - `implementation/ERROR_SEMANTICS.md` — `353b4a250389` — ~598t
-- `implementation/FEATURE_TASK_COVERAGE.md` — `f69cd86b61a6` — ~4,879t
+- `implementation/FEATURE_TASK_COVERAGE.md` — `7d3b44a4a99a` — ~4,897t
 - `implementation/IMPLEMENTATION_ORDER.md` — `1a48655f5ecc` — ~221t
 - `implementation/MILESTONES.md` — `84f77749cf80` — ~481t
 - `implementation/MONOREPO_BOOTSTRAP.md` — `7d729410dacd` — ~367t
@@ -1038,8 +1038,8 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/65_INFERWEAVE_STORAGE.md` — `23f560a09e9a` — ~23,787t
 - `specs/66_NORMALISED_ENGINE_METRICS.md` — `630737e10728` — ~1,636t
 - `specs/67_SITE_ATTESTATION.md` — `2e5b6c17895d` — ~2,197t
-- `specs/68_MAC_STUDIO_ON_DEMAND_SERVING.md` — `e6cec0046943` — ~7,220t
-- `specs/69_BENCH_V3_ULTRA96.md` — `7728b3fff985` — ~6,674t
+- `specs/68_MAC_STUDIO_ON_DEMAND_SERVING.md` — `b38ae968e74a` — ~7,219t
+- `specs/69_BENCH_V3_ULTRA96.md` — `4db29ed86435` — ~7,348t
 - `state-machines/README.md` — `3d080bd39b4d` — ~144t
 - `state-machines/allocation.md` — `28e3db0859d8` — ~470t
 - `state-machines/job.md` — `99f922c820cb` — ~544t
@@ -1130,17 +1130,17 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `tasks/phase-2/P2-T27.md` — `0167aba0267a` — ~773t
 - `tasks/phase-2/P2-T28.md` — `12f6dd76d51b` — ~664t
 - `tasks/phase-2/P2-T29.md` — `b18ba85319ed` — ~569t
-- `tasks/phase-2/P2-T30.md` — `66d6d46182fc` — ~853t
-- `tasks/phase-2/P2-T31.md` — `6b948ff4df0c` — ~812t
-- `tasks/phase-2/P2-T32.md` — `282369ecaab9` — ~762t
-- `tasks/phase-2/P2-T33.md` — `f258082047b2` — ~855t
-- `tasks/phase-2/P2-T34.md` — `7872530cfc7c` — ~866t
-- `tasks/phase-2/P2-T35.md` — `4755b2931738` — ~698t
-- `tasks/phase-2/P2-T36.md` — `2659e2b81a31` — ~741t
-- `tasks/phase-2/P2-T37.md` — `d0c3d2bf917a` — ~638t
-- `tasks/phase-2/P2-T38.md` — `475042f13f24` — ~718t
-- `tasks/phase-2/P2-T39.md` — `4e6bebeb62a3` — ~759t
-- `tasks/phase-2/P2-T40.md` — `7d7fb84842c2` — ~738t
+- `tasks/phase-2/P2-T30.md` — `e1711e819fb3` — ~880t
+- `tasks/phase-2/P2-T31.md` — `ca83b866602d` — ~876t
+- `tasks/phase-2/P2-T32.md` — `62151fc4f96d` — ~788t
+- `tasks/phase-2/P2-T33.md` — `d7afea83897a` — ~881t
+- `tasks/phase-2/P2-T34.md` — `ab155083b96c` — ~1,008t
+- `tasks/phase-2/P2-T35.md` — `a1c5273b2dd1` — ~724t
+- `tasks/phase-2/P2-T36.md` — `db8f43ba6098` — ~767t
+- `tasks/phase-2/P2-T37.md` — `74391e7cd07a` — ~664t
+- `tasks/phase-2/P2-T38.md` — `3db8c409ddc5` — ~744t
+- `tasks/phase-2/P2-T39.md` — `f84a3784b8c5` — ~1,078t
+- `tasks/phase-2/P2-T40.md` — `c473b7c37d1e` — ~792t
 - `tasks/phase-3/P3-T01.md` — `46700fd72996` — ~228t
 - `tasks/phase-3/P3-T02.md` — `83b937c1726b` — ~224t
 - `tasks/phase-3/P3-T03.md` — `d596e96a836b` — ~236t

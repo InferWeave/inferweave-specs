@@ -100,8 +100,8 @@ Features: **92**
 | `IW-BENCH-015` Local paired quantization, runtime and reasoning-budget comparison on the verified target; comparator-only runtimes never serve; distinct from IW-BENCH-008 (Bench v3, spec 69; new proof owed) | P1 | 2 | benchmarks | `P2-T36` |
 | `IW-BENCH-016` Local model-team and role-swap evaluation with blind judging and holdout confirmation (Bench v3, spec 69; new proof owed) | P2 | 2 | benchmarks | `P2-T37` |
 | `IW-BENCH-017` Campaign publication read-back receipts and explorer views; missing never zero; advisory only (Bench v3, spec 69; new proof owed) | P1 | 2 | benchmarks | `P2-T38` |
-| `IW-BENCH-018` Owner-supervised single-node campaign manifest, benchmark windows with verified production restore, cell states and candidate profile v2 never auto-activated (Bench v3, spec 69; new proof owed) | P1 | 2 | benchmarks | `P2-T39`, `P2-T40` |
-| `IW-MACOD-001` Mac Studio 96GB on-demand model serving, node profile mac-studio-m5-ultra-96gb (spec 68; proposed, not implemented; registered 2026-12-04 with Phase 0 measurement traced to P2-T40 only, Phases 1-3 have no canonical tasks) | P1 | 2 | node | `P2-T40` |
+| `IW-BENCH-018` Owner-opened single-node campaign manifest, benchmark windows with a fail-closed availability-floor precondition, verified production restore, cell states and candidate profile v2 never auto-activated (Bench v3, spec 69; new proof owed) | P1 | 2 | benchmarks | `P2-T39`, `P2-T40` |
+| `IW-MACOD-001` Mac Studio 96GB on-demand model serving, node profile mac-studio-m5-ultra-96gb (PARTIAL TRACE, Phase 0 only; spec 68; proposed, not implemented; registered 2026-12-04 with Phase 0 measurement traced to P2-T40 only, Phases 1-3 have no canonical tasks) | P1 | 2 | node | `P2-T40` |
 | `IW-TOPO-005` Topology scale aggregation | P2 | 5 | control-plane | `P5-T12` |
 | `IW-TOPO-006` Whole-network visualization surface | P2 | 5 | web | `P5-T13` |
 | `IW-GRANT-004` Capacity grant receipts and forecast signals (provisioning hosting requests: spec 62) | P2 | 5 | control-plane | `P5-T17` |
