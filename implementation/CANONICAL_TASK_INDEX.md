@@ -138,6 +138,17 @@ Total tasks: **168**
 | `P2-T27` | 2 | C85 | P2-T25, P2-T26 | Scope-adherence scenario family with an isolated recording sandbox and deterministic grader |
 | `P2-T28` | 2 | C80 | P2-T25, P2-T26 | Drift canaries and paired alarms with a measured self-divergence floor |
 | `P2-T29` | 2 | C85 | P2-T27, P2-T28 | Quantization baselines on Slurm and the logit-level comparison tier |
+| `P2-T30` | 2 | C75 | P2-T25, P2-T26 | Bench v3 execution metadata block and frozen execution vocabulary v1 |
+| `P2-T31` | 2 | C80 | P2-T30, P2-T11 | Darwin unified-memory host inventory, telemetry and benchmark safety monitor |
+| `P2-T32` | 2 | C80 | P2-T30, P2-T05 | Per-attempt outcomes, evidence-backed causal labels and seeded adaptive frontier |
+| `P2-T33` | 2 | C85 | P2-T30, P2-T31, P2-T19 | Workload-class concurrency, goodput and measured context envelope on the existing conductor |
+| `P2-T34` | 2 | C85 | P2-T27, P2-T30, P2-T31 | Pinned repository-fixture agent workflows and Darwin seatbelt containment |
+| `P2-T35` | 2 | C80 | P2-T32, P2-T33 | Long-context ladder and domain-quality suites |
+| `P2-T36` | 2 | C80 | P2-T32, P2-T33, P2-T28 | Local paired quantization, runtime and reasoning-budget comparison |
+| `P2-T37` | 2 | C80 | P2-T32, P2-T34 | Local model-team and role-swap evaluation |
+| `P2-T38` | 2 | C80 | P2-T30, P2-T03, P2-T18 | Campaign publication read-back and explorer views |
+| `P2-T39` | 2 | C85 | P2-T31, P2-T33, P2-T38, P2-T11 | Owner-opened Ultra 96 GB campaign manifest, benchmark windows and stop rules |
+| `P2-T40` | 2 | C90 | P2-T34, P2-T35, P2-T36, P2-T37, P2-T39 | Spec 68 Phase 0 measurement and candidate profile v2 from the Ultra 96 GB campaign |
 | `P5-T11` | 5 | C85 | P2-T23, P5-T04 | Federated topology composition |
 | `P5-T12` | 5 | C80 | P5-T11 | Topology scale aggregation |
 | `P5-T13` | 5 | C80 | P5-T11 | Whole-network topology visualization surface |

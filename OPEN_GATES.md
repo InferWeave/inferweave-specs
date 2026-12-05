@@ -1624,3 +1624,60 @@ measure each one before it becomes a capacity limit. Open conflict recorded in s
 the operator's desktop reserve (28 GB) the Tier 0 artifact (69.2 GiB resident weights, measured)
 exceeds the model pool. The measured baseline is spec68 Appendix A; it opens no serving,
 qualification or production gate.
+
+## Bench v3 / Ultra 96 GB campaign — 2026-12-04
+
+**UNSATISFIED / owed (spec 69; `IW-BENCH-009` to `IW-BENCH-018`, `IW-MACOD-001`; tasks `P2-T30` to
+`P2-T40`; `AC-BV3-01` to `AC-BV3-15`).** This change is specification and traceability only. No
+gate opens: not the autonomous background benchmark gate, not the Capability Bench v1 gate, not the
+spec 68 serving gate, not publication, qualification, production deployment or routing. Nothing has
+run under spec 69 and **no figure is measured**; every threshold in spec 69 §6 and every catalog
+figure in spec 68 is a proposal or community report.
+
+- **Implementation:** the frozen contract (`iw.execution-meta/1`, vocabulary `execution-v1`) exists
+  only on the unmerged implementation branch `feat/bench-v3-contracts` (`2b01782c`). It is not on
+  `main`, not deployed, and no test of it is reproduced here. All eleven tasks are `owed`.
+- **Darwin sandbox: vetted isolation unsatisfied.** The owner chose bare metal (no VM or container).
+  Model-generated code runs under a `sandbox-exec` (Seatbelt) profile recorded as
+  `darwin-baremetal-seatbelt`: owner-approved containment, **not a vetted isolation boundary**
+  (`sandbox-exec` is documented as deprecated by its own manual page; an escape reaches the owner's
+  desktop session). The v3 package's requirement of a vetted isolated execution substrate is
+  **unsatisfied**. Bare-metal seatbelt execution is a third path the package does not offer (it
+  allows a vetted substrate, or static-only grading with dynamic cases blocked); choosing it is an
+  owner risk acceptance. A passing self-authored containment suite is **not isolation evidence**.
+  The Darwin containment suite does not exist yet and is owed (`P2-T34`); until it passes on the
+  host, dynamic cases are blocked. Seatbelt does not bound CPU, memory, disk or wall time; those
+  limits are supervisor controls (resource limits, size cap, watchdog), also owed.
+- **Production substrate on bigmac vs invariant 33 / D-018: unsatisfied.** Spec 68 Appendix A
+  records production QFN served by a LaunchAgent-supervised bare-host MTPLX process
+  (`com.inferweave.mtplx`) and a hand-started `inferweave node join`. The owner decided on
+  2026-12-04 that bigmac keeps serving production QFN. That is an unmanaged bare-host production
+  model server with no accepted ADR. `decisions/2026-12-04-proposed-native-metal-substrate.md` is
+  **Proposed** and authorizes nothing. Benchmark-only processes of spec 69 claim no exception.
+- **Tier 0 vs 28 GB reserve: still open.** The spec 68 §12.1 conflict between the Tier 0 resident
+  footprint and the model pool left by the 28 GB desktop reserve is unresolved. Spec 69 answers it
+  only by measurement written back to spec 68; environment A does not resolve it.
+- **Slot caps (spec 68 §5.4):** reworded as measured resource bounds; the values 4 and 8 are
+  unmeasured, so spec 68 Phase 1 cannot start.
+- **Benchmark windows vs availability floors: fail-closed precondition, decision open.** A window
+  drains bigmac's node-join and stops production MTPLX, removing a QFN instance; it is subject to
+  invariant 43 and spec 43 `min_live_instances`. Spec 69 §5 requires, before each window, a fresh
+  gateway observation of the floor met on other nodes or a dated per-window owner floor waiver with
+  the outage recorded as below-floor. The owner's 2026-12-04 per-window drain decision is the
+  standing instruction, not a waiver. Whether D-003 can override the floor for tool-scheduled
+  windows is open (`decisions/DECISIONS_REQUIRED.md` D-026). The precondition and the
+  verified-real-request restore (invariant 38) are specified, not implemented.
+- **Unattended windows.** Environment A and the Bench v3 T9 two-hour soak run **unattended**
+  overnight with applications open, not on a clean or headless desktop; environment A's reserve is
+  the package proposal only if the measured baseline supports it. In unattended windows the
+  `owner-stop` and `owner-latency` stop rules are **unavailable**, and dynamic generated-code cases
+  are blocked unless the owner records an explicit per-window opt-in. An idle T9 soak cannot
+  evidence a "mixed desktop" workload or "no owner impact"; those criteria stay owed. The T9 soak
+  does **not** satisfy the 24-hour recovery soak of the background benchmark gate.
+- **Unified-memory identity** is a benchmark-record shape only (`HostMeta`, null PCI id). A
+  protocol and schema change for production hardware reports of unified-memory hosts (spec 46
+  `deviceKey`, `schemas/v1/requests/node-hardware-report.json`) is owed and not made.
+- **Traceability still owed:** spec 68 Phases 1–3 have no canonical tasks (`IW-MACOD-001` traces
+  Phase 0 only, via `P2-T40`); Capability Bench v1 P1–P8 registry traceability and the field-by-field
+  reconciliation of specs 12/23/24 remain owed and are not closed by this change.
+- **Review:** authored by an agent; independent review of this specification change is owed.

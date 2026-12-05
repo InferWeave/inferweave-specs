@@ -6,6 +6,11 @@
 phase; no catalog number below other than Appendix A is a measured fact. See `OPEN_GATES.md`
 ("Mac Studio on-demand serving — 2026-12-03").
 
+Traceability (2026-12-04): `IW-MACOD-001` is registered in `contracts/feature-registry.json` and
+traced to `P2-T40`, which performs Phase 0 as part of the owner-opened Bench v3 campaign
+(`specs/69_BENCH_V3_ULTRA96.md`). Phases 1–3 (Model Manager, Router, adapters, fleet-health
+`loadable` rule) have **no canonical tasks yet**; that traceability is owed.
+
 
 - **Node:** Gert's Mac Studio, M5 Ultra, 96GB unified memory (delivered 2026-11-19; ssh alias `bigmac`)
 - **Date:** 2026-12-03
@@ -17,6 +22,12 @@ phase; no catalog number below other than Appendix A is a measured fact. See `OP
   after pruning (see Appendix A); llama.cpp/ollama are not acceptable serving engines (measured slow
   on this fleet), so GGUF-only catalog entries need an MLX-native or other non-llama.cpp runtime or
   are flagged as gaps.
+- **Owner decisions (2026-12-04, spec 69 §2):** bigmac keeps serving production QFN between
+  benchmark windows; every resolvable catalog artifact is downloaded to an external 4 TB store and
+  the working set is copied to the internal SSD (this amends the 2026-12-03 "internal SSD after
+  pruning" store decision for the full library; §8 volume rules for SSD-streaming models are
+  unchanged); llama.cpp v1.0.0 may run **only as a benchmark-only comparator** under spec 69 and
+  never becomes a serving runtime or catalog entry for this profile.
 
 ## 1. Goal
 
@@ -50,7 +61,7 @@ profile:
     model_store: <path>               # fastest local SSD volume (Phase 0 decides)
   budget:
     reserve_gb: 28                    # desktop use (operator decision 2026-12-03)
-    max_total_slots: 8
+    max_total_slots: 8                # unmeasured proposal; a measured resource bound once Phase 0 sets it (§5.4), never an admission entitlement
     switch_budget_per_10min: 6
   catalog: <the §3 catalog, in the §3.5 schema>
   runtimes: [omlx, splash]            # only adapters this box runs
@@ -150,7 +161,7 @@ about 11 min, at 6–8 steps.
   load_slo_s: 60                # max acceptable cold load time
   idle_ttl_s: 600               # unload after this idle time (tier 1)
   min_context: 32768
-  max_slots: 4                  # concurrent generation slots
+  max_slots: 4                  # measured concurrency ceiling (§5.4); unmeasured proposal until Phase 0
   fallback: qwen3.8-flash-next  # serve this instead if load fails twice
 ```
 
@@ -199,6 +210,11 @@ A model in the busy state (generating, streaming, or with work queued) is never 
 pre-empted, whether by the Manager, by memory-pressure handling or by a pre-warm. If another model
 needs the memory, it waits for the busy model to drain naturally, and the requesting call queues
 (§5.2). The only exception is a runtime crash (§7), which is a failure, not an unload decision.
+
+This invariant governs the serving Manager's unload and eviction decisions. It does not stop a
+benchmark monitor (spec 69) from cancelling **benchmark-owned** requests under memory pressure or
+owner stop (invariants 22 and 23, D-003): cancelling one's own work is not the eviction of a busy
+serving model.
 
 On a request for a cold model:
 
@@ -253,11 +269,20 @@ The full 96GB is never available to models. The Manager computes:
 
 ### 5.4 Concurrency
 
-- Each model has `max_slots`, with continuous batching where the runtime supports it.
-- Parallel-agent load is bandwidth-bound on this node (thread consensus), so the Manager caps total
-  concurrent slots across all resident models (default 8).
-- Beyond that cap it queues with backpressure, returning InferWeave's normal queueing signal, never a
-  raw OOM.
+- Admission is by measured and predicted context, KV and memory (invariants 3 and 4). `max_slots`
+  and `max_total_slots` are **measured resource bounds**: concurrency ceilings derived from measured
+  cells on this profile (spec 69, `P2-T40`), each recorded with its measurement ID and workload label.
+  They apply only in addition to resource-based admission; a free "slot" is never an entitlement and
+  no admission path depends on a fixed slot count. Continuous batching is used where the runtime
+  supports it.
+- That parallel-agent load is bandwidth-bound on this node is a community-reported **hypothesis**
+  (thread consensus), not a measurement. The values 4 and 8 in §1 and §3.5 are unmeasured proposals;
+  Phase 1 cannot start until Phase 0 replaces them with measured bounds or removes them.
+- Beyond a bound the Manager queues with backpressure, returning InferWeave's normal queueing
+  signal, never a raw OOM.
+- *Specification defect corrected 2026-12-04:* this section previously stated "default 8" as a cap
+  with no measurement or resource derivation. Followed literally, it would produce fixed-slot
+  admission, which invariant 4 forbids.
 
 ## 6. Transparency contract with InferWeave core
 
@@ -268,6 +293,10 @@ This is the part that makes switching invisible fleet-wide:
 - **Fleet-health rule change** (node-side claim, core-side acceptance): a model counts as routable on
   this node if it is resident or loadable. Fleet-health FAIL is raised only for unavailable. This is
   the direct fix for the current qwen3.8-flash-vision / qwen3.8-27b FAIL.
+  This rule is proposed and unimplemented. `loadable` becomes routable only through invariants 28
+  and 38 (qualification, and a real request through the full authorization and admission path).
+  Loadability observed by the Bench v3 campaign (spec 69) is benchmark evidence only and never
+  confers eligibility or routability.
 - The heartbeat also carries: resident model id, model-pool free GB, load-queue depth, last load
   duration, and last switch reason. Core can therefore tell "slow because cold-starting" from "down".
 - During a switch the node never deregisters and never drops the models it can still load.
@@ -388,6 +417,11 @@ Measured on bigmac on 2026-12-03, before this spec is implemented. Raw data is i
   LaunchAgent `com.inferweave.mtplx`.
 - `inferweave node join` (`node_03919cf81f1fc4df`, deployment `dep_bigmac_qwen38flashnext_mtplx`) is
   still a hand-started process.
+- This is a recorded current state, **not an approved substrate**: a LaunchAgent-supervised bare-host
+  model server and a hand-started node process are unsatisfied against D-018 and invariant 33
+  (`OPEN_GATES.md`, "Bench v3 / Ultra 96 GB campaign — 2026-12-04"). A production Mac substrate
+  needs an accepted ADR; `decisions/2026-12-04-proposed-native-metal-substrate.md` is Proposed and
+  authorizes nothing.
 
 **Memory:**
 

@@ -247,6 +247,17 @@ Start with API keys and add OIDC before public multi-user launch?
 
 Current default: yes.
 
+### D-026 Owner-opened benchmark windows vs availability floors (2026-12-04)
+May the node owner take a catalogued model's last healthy instance out of service for a
+tool-scheduled benchmark window (spec 69 §5) under D-003, or does invariant 43 / spec 43
+`min_live_instances` bind such windows? D-003 covers owner demand displacing shared work; it does not
+say whether a scheduled benchmark swap is owner demand. Spec 33's lease rule rechecks floors for
+benchmark leases.
+
+Current default: the floor binds. A window opens only on a fresh gateway observation showing the
+floor met elsewhere, or a dated per-window owner floor waiver with the outage recorded as below-floor.
+The owner's 2026-12-04 per-window drain instruction is not a standing waiver.
+
 Changing a resolved decision requires an ADR.
 
 ## D-006 Status of `autospec-inferweave` — OPEN

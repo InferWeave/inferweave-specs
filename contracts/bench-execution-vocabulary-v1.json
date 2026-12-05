@@ -1,0 +1,20 @@
+{
+  "schema": "iw.execution-vocabulary/1",
+  "provenance_states": ["verified", "configured", "unknown"],
+  "attempt_outcomes": ["pass", "wrong-answer", "bad-format", "unsupported", "untested", "harness-fault", "transport", "budget-exhausted", "oom-pressure", "owner-preempted", "unavailable"],
+  "cause_labels": ["knowledge", "reasoning", "tool", "constraint", "scope", "context", "overthinking", "recovery", "format", "hallucination", "abstention", "truncation"],
+  "cell_states": ["measured", "pass", "fail", "unsupported", "unresolved", "blocked", "owner-preempted", "budget-censored", "invalid"],
+  "case_splits": ["discovery", "canonical", "holdout"],
+  "workload_classes": ["single", "continuous", "staggered-agents", "mixed-context", "open-loop-burst", "shared-prefix", "unique-prefix", "cancellation", "switching", "co-residency", "desktop-contention"],
+  "cache_modes": ["cold-model", "warm-model-cold-prefix", "warm-prefix"],
+  "token_count_sources": ["observed-stream", "server-usage", "local-tokenizer", "unknown"],
+  "speculation_modes": ["off", "mtp", "external-draft"],
+  "reasoning_efforts": ["off", "low", "medium", "high", "xhigh", "vendor-default"],
+  "environments": ["A", "B"],
+  "memory_topologies": ["unified-memory", "discrete"],
+  "sandbox_substrates": ["linux-bwrap", "darwin-baremetal-seatbelt", "darwin-vm", "static-only", "none"],
+  "agent_modes": ["raw-model", "standardized-agent", "native-local-agent"],
+  "sensor_sources": ["powermetrics", "ioreport", "smc", "runtime-counter", "os-counter", "unavailable"],
+  "stop_reasons": ["pressure-warning", "pressure-critical", "swap-growth", "disk-floor", "thermal", "owner-stop", "owner-latency", "sensor-missing", "target-mismatch", "budget-exhausted", "headroom-low"],
+  "prefill_bases": ["engine-timings", "request-to-first-token"]
+}

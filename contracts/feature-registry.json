@@ -1392,6 +1392,133 @@
       "canonical_tasks": [
         "P2-T29"
       ]
+    },
+    {
+      "id": "IW-BENCH-009",
+      "name": "Darwin unified-memory host inventory, telemetry and benchmark safety monitor: exact chip, memory counted once, no PCI id, null-with-reason sensors, owner stop of the owned process tree (Bench v3, spec 69; benchmark-only; new proof owed)",
+      "phase": 2,
+      "priority": "P1",
+      "status": "required",
+      "owner_component": "benchmarks",
+      "canonical_tasks": [
+        "P2-T31"
+      ]
+    },
+    {
+      "id": "IW-BENCH-010",
+      "name": "Bench v3 execution identity: optional iw.execution-meta/1 record block, verified/configured/unknown provenance, versioned complete fingerprint, fail-closed plan drift, frozen contracts/bench-execution-vocabulary-v1.json (Bench v3, spec 69; new proof owed)",
+      "phase": 2,
+      "priority": "P1",
+      "status": "required",
+      "owner_component": "benchmarks",
+      "canonical_tasks": [
+        "P2-T30"
+      ],
+      "contracts": [
+        "contracts/bench-execution-vocabulary-v1.json"
+      ]
+    },
+    {
+      "id": "IW-BENCH-011",
+      "name": "Per-attempt outcomes, evidence-backed causal labels and a seeded adaptive frontier with legacy ladder scores preserved (Bench v3, spec 69; new proof owed)",
+      "phase": 2,
+      "priority": "P1",
+      "status": "required",
+      "owner_component": "benchmarks",
+      "canonical_tasks": [
+        "P2-T32"
+      ]
+    },
+    {
+      "id": "IW-BENCH-012",
+      "name": "Workload-class concurrency, goodput and measured context envelope on the existing conductor; four distinct concurrency counts; no fixed-slot scheduling (Bench v3, spec 69; new proof owed)",
+      "phase": 2,
+      "priority": "P1",
+      "status": "required",
+      "owner_component": "benchmarks",
+      "canonical_tasks": [
+        "P2-T33"
+      ]
+    },
+    {
+      "id": "IW-BENCH-013",
+      "name": "Pinned repository-fixture agent workflows and Darwin darwin-baremetal-seatbelt containment, never recorded as qualified isolation (Bench v3, spec 69; new proof owed)",
+      "phase": 2,
+      "priority": "P1",
+      "status": "required",
+      "owner_component": "benchmarks",
+      "canonical_tasks": [
+        "P2-T34"
+      ]
+    },
+    {
+      "id": "IW-BENCH-014",
+      "name": "Long-context ladder to the verified ceiling with matched controls, and domain-quality and synthetic science suites (Bench v3, spec 69; new proof owed)",
+      "phase": 2,
+      "priority": "P1",
+      "status": "required",
+      "owner_component": "benchmarks",
+      "canonical_tasks": [
+        "P2-T35"
+      ]
+    },
+    {
+      "id": "IW-BENCH-015",
+      "name": "Local paired quantization, runtime and reasoning-budget comparison on the verified target; comparator-only runtimes never serve; distinct from IW-BENCH-008 (Bench v3, spec 69; new proof owed)",
+      "phase": 2,
+      "priority": "P1",
+      "status": "required",
+      "owner_component": "benchmarks",
+      "canonical_tasks": [
+        "P2-T36"
+      ]
+    },
+    {
+      "id": "IW-BENCH-016",
+      "name": "Local model-team and role-swap evaluation with blind judging and holdout confirmation (Bench v3, spec 69; new proof owed)",
+      "phase": 2,
+      "priority": "P2",
+      "status": "required",
+      "owner_component": "benchmarks",
+      "canonical_tasks": [
+        "P2-T37"
+      ]
+    },
+    {
+      "id": "IW-BENCH-017",
+      "name": "Campaign publication read-back receipts and explorer views; missing never zero; advisory only (Bench v3, spec 69; new proof owed)",
+      "phase": 2,
+      "priority": "P1",
+      "status": "required",
+      "owner_component": "benchmarks",
+      "canonical_tasks": [
+        "P2-T38"
+      ]
+    },
+    {
+      "id": "IW-BENCH-018",
+      "name": "Owner-opened single-node campaign manifest, benchmark windows with a fail-closed availability-floor precondition, verified production restore, cell states and candidate profile v2 never auto-activated (Bench v3, spec 69; new proof owed)",
+      "phase": 2,
+      "priority": "P1",
+      "status": "required",
+      "owner_component": "benchmarks",
+      "canonical_tasks": [
+        "P2-T39",
+        "P2-T40"
+      ]
+    },
+    {
+      "id": "IW-MACOD-001",
+      "name": "Mac Studio 96GB on-demand model serving, node profile mac-studio-m5-ultra-96gb (PARTIAL TRACE, Phase 0 only; spec 68; proposed, not implemented; registered 2026-12-04 with Phase 0 measurement traced to P2-T40 only, Phases 1-3 have no canonical tasks)",
+      "phase": 2,
+      "priority": "P1",
+      "status": "required_later",
+      "owner_component": "node",
+      "canonical_tasks": [
+        "P2-T40"
+      ],
+      "coverage": "partial",
+      "coverage_note": "canonical_tasks trace spec 68 Phase 0 measurement only (P2-T40); spec 68 Phases 1-3 (Model Manager, Router, adapters, fleet-health loadable rule) have no canonical tasks and are not covered"
     }
   ]
 }

@@ -6,6 +6,11 @@ versioning rules and the protocol change workflow.
 
 ## 1.1.0 — GPU memory accounting (in progress)
 
+- Bench v3 / Ultra 96 GB (traceability and benchmark-only specification; no wire, schema or protocol
+  change): spec 69, frozen `contracts/bench-execution-vocabulary-v1.json` (mirror of the implementation's
+  `execution-v1.json`), features `IW-BENCH-009` to `IW-BENCH-018`, registration of `IW-MACOD-001`, tasks
+  `P2-T30` to `P2-T40` and `AC-BV3-01` to `AC-BV3-15`, all proof `owed`; spec 68 slot caps reworded as
+  measured resource bounds; Proposed ADR for a native Metal substrate (authorizes nothing).
 - Capability Bench v1 extension, Drift Watch (traceability only; no wire or protocol change): frozen
   `contracts/capability-bench-vocabulary-v2.json` (additive to v1, which is untouched; adds capabilities
   `scope-adherence` and `drift-canary` and four `unrequested.*` failure classes), features `IW-BENCH-004` to
