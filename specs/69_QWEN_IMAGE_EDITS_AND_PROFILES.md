@@ -100,15 +100,23 @@ bender (one RTX 4090): the image node and the Qwen4 text node cannot co-reside (
 - **New edits route only.** For `POST /v1/images/edits` (a new route, so no existing behaviour is
   changed) the answers are 503 with a single capacity reason (implementation/ERROR_SEMANTICS.md capacity
   reason codes; `NO_CONTEXT_CAPACITY` is a different, transient code and is NOT used here):
-  `NO_DEPLOYMENT` when an editing node would exist but is not yet approved, `NO_CAPABILITY` when no
-  approved or pending node has `image_editing`.
-  **Precedence (one rule):** if any `pending` node would provide `image_editing` once approved, the
-  answer is `NO_DEPLOYMENT` (the capability is on its way; the condition is operator approval); only
-  when no approved AND no pending node has `image_editing` is the answer `NO_CAPABILITY`. `NO_DEPLOYMENT`
-  is therefore checked first; the two never co-occur. An approved node that serves only generation
-  counts as no `image_editing` node: an edits request then gets `NO_CAPABILITY` (or `NO_DEPLOYMENT`
-  while an editing node is pending). Spec 06's condition table has no row for either code; the action
-  code and `retryable` value for them are owed to the ADR (issue 11), not defined here.
+  `NO_DEPLOYMENT` when no approved node has `image_editing` but a pending node advertises it,
+  `NO_CAPABILITY` when no approved or pending node advertises it.
+  **Signal.** A `pending` node has not passed the admission probe, so "pending node has
+  `image_editing`" means only the node's advertised capability from its pending registration, an
+  unverified claim (spec 42 C4 still governs admission: the capability is verified only by the probe of
+  section 6.5 after approval). It is used solely to choose between `NO_DEPLOYMENT` and `NO_CAPABILITY`;
+  it never routes a request to the pending node.
+  **Precedence (one rule, checked in this order):** (1) if any approved node has probe-verified
+  `image_editing`, the request is routed to it and no 503 capacity reason applies; if every such node is
+  busy or unhealthy, the edits route reuses the spec 14 generations no-worker behaviour: 429 with
+  `Retry-After`, passed through untouched (not a 503). (2) Otherwise, if any `pending` node advertises
+  `image_editing` (unverified claim), the answer is `NO_DEPLOYMENT` (the capability is on its way; the
+  condition is operator approval). (3) Otherwise `NO_CAPABILITY`. An approved node that serves only
+  generation counts as no `image_editing` node: an edits request then gets `NO_DEPLOYMENT` while an
+  editing node is pending, else `NO_CAPABILITY`. `NO_DEPLOYMENT` and `NO_CAPABILITY` never co-occur.
+  Spec 06's condition table has no row for either code; the action code and `retryable` value for them
+  are owed to the ADR (issue 11), not defined here.
 
 ### 4.1 Deployment substrate (ADR-gated exception)
 
@@ -169,7 +177,7 @@ IW_DIFFUSION_COMFY_UNET_EDIT=<path>
 IW_DIFFUSION_COMFY_VAE=<path>             # shared
 IW_DIFFUSION_COMFY_TEXT_ENCODER=<path>    # shared
 IW_DIFFUSION_LORA_LIGHTNING=<path>        # OPTIONAL 8-step Lightning LoRA; absent = no LoRA
-IW_PROBE_BUDGET_SECS=<measured load + 512x512 8-step>   # clamped 30..300 by the gateway (F6)
+IW_PROBE_BUDGET_SECS=<measured cold load + 512x512 4-step probe>   # clamped 30..300 by the gateway (F6)
 IW_MIN_PIXELS=262144                      # section 7 (512x512, the probe size); validated at startup, section 7.1
 IW_MAX_PIXELS=1763584                     # section 7 (1328x1328, largest native size); validated at startup
 ```
@@ -210,7 +218,7 @@ Two encodings, both on the same path:
 
 The multipart handling reuses `multipart_model.go` extraction of `model` (F4). Total body stays within
 the 32 MiB cap (F5); over-cap is `413`. Per-image limits: PNG/JPEG/WebP, each at most 8 MiB decoded
-(ASSUMPTION), pixel cap per section 7. No arbitrary workflow graph is accepted (spec 14).
+(ASSUMPTION), no input pixel cap beyond the decoded-size limit (section 7 snaps generation sizes). No arbitrary workflow graph is accepted (spec 14).
 
 ### 6.2 Mask handling
 
@@ -220,6 +228,16 @@ compositing the model output over the original outside the editable region (post
 rejects (400 `invalid_request`, `param: "mask"`) a mask whose size differs from the first image, a mask with no
 transparent pixels, and a mask sent with multiple input images. Whether to instead pass the mask into
 the graph is Q4. The first image is the edit target; additional images are references.
+
+**Compositing size (decision (a)).** The model output is produced at the snapped size of section 7.1,
+which usually differs from the first image's dimensions. When a mask is present, each output is first
+resized to the original first-image dimensions `(W0,H0)` (the mask's size, equal by the check above)
+with a Lanczos3 filter on RGB; the original image and the mask are never resampled. Compositing then
+runs at `(W0,H0)`: a pixel is taken from the resized output where mask alpha is 0 and from the original
+everywhere else. The returned image therefore has dimensions `(W0,H0)` when a mask is present (a
+`size` sent alongside a mask affects only the generation size, not the returned size). Without a mask
+the returned image has the snapped size and no resize occurs. The artifact records the snapped
+generation size, the returned size and the resize filter.
 
 ### 6.3 Response
 
@@ -254,7 +272,7 @@ F6: the generation probe is a real 512x512 generation. For the image node:
   accepted, every `image_editing` worker MUST also answer generations and pass the existing generation
   probe; the edit probe only adds the `image_editing` capability on top.
 - The probe budget MUST include the model load/first-image warm-up (D2): the worker declares
-  `probe_budget_secs` = measured (cold load + 512x512 probe) clamped by the gateway to 30..300 s
+  `probe_budget_secs` = measured (cold load + the 512x512 4-step probe of this section) clamped by the gateway to 30..300 s
   (F6). ASSUMPTION: if cold load exceeds 300 s, whoever starts the node (the operator, or the swap
   controller of proposed spec 70) MUST warm the model with one throwaway generation before the node
   joins, so the probe observes a warm model.
@@ -265,7 +283,7 @@ F6: the generation probe is a real 512x512 generation. For the image node:
 |--------------|---------|
 | `model` | one of the two canonical ids or an alias that resolves to them |
 | `prompt` | graph prompt input; required, max length ASSUMPTION 4000 chars |
-| `n` | 1..4 (ASSUMPTION), sequential batches inside the worker; never exceeds the pixel*n cap |
+| `n` | 1..4 (ASSUMPTION), default 1; images are generated sequentially, one at a time, each at the single resolved size, so the per-request pixel total `w*h*n` is at most `4*IW_MAX_PIXELS` (7,054,336 at the defaults) by construction and per-image VRAM is that of `n=1`. This is the only cap on `n`: no other pixel*n limit exists. An explicit `n` that is not an integer in 1..4 is 400 `invalid_request`, `param: "n"` (spec 06 table, `IW-ACT-FIX-REQUEST`). |
 | `size` | Follows spec 14: a conformant worker honors `size` and clamps rather than rejects. Supported: width and height multiples of 16, total pixels within `[IW_MIN_PIXELS, IW_MAX_PIXELS]` (defaults 262,144 = 512x512 and 1,763,584 = 1328x1328, so the 512x512 admission probes of F6 and section 6.5 and every native size are valid under the defaults), aspect at most 4:1 (ASSUMPTION; measured, Q7). Native sizes (quality-preferred, ASSUMPTION): 1328x1328, 1664x928, 928x1664, 1472x1104, 1104x1472, 1584x1056, 1056x1584. Every well-formed positive-integer size is snapped (never rejected) by the algorithm of section 7.1, after each dimension is parsed with a saturating parse and clamped to 65535 (`DIMCAP`) before any arithmetic: dimensions above 65535, including values beyond int64, are clamped, not rejected. The resolved size is recorded in the artifact. The ONLY 400 cases, answered with the existing documented `invalid_request` condition (spec 06 table, 400, `IW-ACT-FIX-REQUEST`) and `param: "size"`, apply to an explicit caller-sent `size` that is not `WxH` or `auto`, or has a non-positive or non-integer dimension. Aspect beyond 4:1 on an explicit `size` is snapped, not rejected. A 512x512 probe is never rejected. When `size` is absent or `auto`, edits default it to the first input image's dimensions and snap them by section 7.1 (the dimensions are clamped to `DIMCAP` first): an input image beyond 4:1 is never a 400, since the caller sent no size. |
 | `quality` | step presets: `low`=4, `standard`/`auto`=8 with the LoRA (20 when the LoRA is absent), `high`=20 (ASSUMPTION counts; confirm after measurement). |
 | `response_format` | `b64_json` default; `url` only with an artifact grant |
@@ -340,8 +358,8 @@ Unknown parameters are ignored, never forwarded to the worker (spec 14 Responses
 ## 8. Protocol surface
 
 No new node-advert field, heartbeat field or error code is introduced by this spec. Malformed
-`size` and invalid `mask` map to the existing documented 400 `invalid_request` condition (spec 06
-table, `IW-ACT-FIX-REQUEST`, `retryable` false) with a `param` field naming `size` or `mask`; no
+`size`, invalid `n` and invalid `mask` map to the existing documented 400 `invalid_request` condition (spec 06
+table, `IW-ACT-FIX-REQUEST`, `retryable` false) with a `param` field naming `size`, `n` or `mask`; no
 `invalid_size` or `invalid_mask` code exists. The existing capacity reason codes `NO_DEPLOYMENT` and
 `NO_CAPABILITY` are reused on the new edits route only (generations keep the spec 14 429), with the precedence rule of section 4 (their action code and `retryable`
 value remain owed to the ADR). The additions are
@@ -368,7 +386,7 @@ and gateway paths are **not extended** by this work: new code gets real-dependen
 `with_fake` tests that cover touched behavior are replaced in the same issue that touches it (issue 9).
 All `proven`/`owed` status is `owed`.
 
-**Unit**: `size` validation and `quality` preset mapping; mask validation; the section 7.1 snapping
+**Unit**: `size` validation and `quality` preset mapping; mask validation; mask compositing (output at snapped size, original 600x400, mask with a transparent window: returned image is exactly 600x400, pixels outside the window equal the original byte for byte, pixels inside come from the Lanczos3-resized output; original dims equal to the snapped size means no resize; without a mask the returned size is the snapped size); `n` validation (1 and 4 accepted, 0, 5, `-1`, `1.5`, `abc` give 400 `invalid_request` with `param: "n"`; `w*h*n` never above `4*IW_MAX_PIXELS` for any accepted request); the section 7.1 snapping
 algorithm as a property-style table-driven test (defaults 262144, 1763584, 4:1): for every case the
 result has width and height multiples of 16, `262144 <= w*h <= 1763584` and aspect at most 4:1, and a
 valid input is returned unchanged. Cases: tiny (1x1, 7x7, 15x15, 16x16); dims 1-7 on either axis
@@ -387,9 +405,8 @@ configuration check itself (accepts the defaults; rejects `MINP` zero, a value n
 `MINP > MAXP`, `MAXP > 65535^2`, a non-numeric or out-of-int64 value, and a window one unit below
 `ceil(sqrt(R*hi))`, each naming the variable and the worker not starting); a rejected explicit `size` (`axb`, `0x512`,
 `-512x512`, `512.5x512`) maps to 400 `invalid_request` with `param: "size"`; an invalid mask maps to
-400 `invalid_request` with `param: "mask"`; capacity precedence on edits only (pending image-editing node present
-gives `NO_DEPLOYMENT` even with a generation-only node approved; no approved and no pending editing
-node gives `NO_CAPABILITY`); generations unchanged (no approved generation worker gives the spec 14
+400 `invalid_request` with `param: "mask"`; capacity precedence on edits only (a pending node advertising `image_editing`, unverified, gives `NO_DEPLOYMENT` even with a generation-only node approved and is never routed to; no approved and no pending editing
+node gives `NO_CAPABILITY`; an approved probe-verified editing node that is busy or unhealthy gives the spec 14 429 with `Retry-After`, never a 503, even while another editing node is pending); generations unchanged (no approved generation worker gives the spec 14
 429 with `Retry-After`, never `NO_DEPLOYMENT` or `NO_CAPABILITY`); multipart parsing of
 `image[]`; id classification parser.
 
@@ -401,7 +418,7 @@ serves generation only still gets 503 `NO_DEPLOYMENT` (converse: pending editing
 the pending editing node is rejected (removed), and edits now get 503 `NO_CAPABILITY` (the
 generation-only approved node has no `image_editing`), while a generations request is served by that
 approved node; a generations request with no approved generation worker gets the unchanged spec 14
-429 with `Retry-After` (not 503);
+429 with `Retry-After` (not 503); with an approved editing node made busy (all slots held by real requests) or unhealthy (stopped heartbeat), edits get 429 with `Retry-After`, not 503; edits with a mask on an input of a size different from the snapped size return exactly the input dimensions, and edits with `n=5` get 400 `param: "n"`;
 gateway plus a real ComfyUI-compatible worker process (the
 real `iw-diffusion-worker` against a real ComfyUI on CPU or a small model in CI where no GPU) for the
 generations and edits routes, multipart and JSON; link-http signed multipart round trip and the
@@ -450,7 +467,7 @@ Each issue: its own branch, TDD (failing test first), real deps, acceptance list
    classification test covers both canonical ids.
 2. **[gateway] Multipart `/v1/images/edits` route, no node dispatch yet.** Accept: parses `image`,
    `image[]` up to 4, `mask`, `model`, `prompt`; 413 over 32 MiB; 400 for >4 images, bad mask
-   (400 `invalid_request`, `param: "mask"`), bad explicit size (400 `invalid_request`, `param: "size"`; oversized dimensions are clamped, not 400); reuses `multipart_model.go`; no route to nodes lacking `image_editing`; 503 `NO_DEPLOYMENT`/`NO_CAPABILITY` per section 4 on this route only (the generations route is untouched).
+   (400 `invalid_request`, `param: "mask"`), bad explicit size (400 `invalid_request`, `param: "size"`; oversized dimensions are clamped, not 400); `n` outside 1..4 (400, `param: "n"`); reuses `multipart_model.go`; no route to nodes lacking `image_editing`; 503 `NO_DEPLOYMENT`/`NO_CAPABILITY` per the section 4 precedence (pending-registration advertised capability as the unverified signal; approved but busy/unhealthy editing node gives 429 + `Retry-After`) on this route only (the generations route is untouched).
 3. **[gateway] JSON variant of edits.** Accept: `images[]` b64 only, same validation as issue 2.
 4. **[gateway] link-http edits allowlist and multipart signing.** Accept: replaces the
    `http_test.go:128` assertion with: edit allowed to capable node, refused to non-capable; signature
@@ -462,7 +479,7 @@ Each issue: its own branch, TDD (failing test first), real deps, acceptance list
    `QwenImage21Pipeline` references removed, with a test importing the real pipeline class; tests run
    the real ComfyUI.
 6. **[inferweave] Mask compositing and edit parameter mapping in the worker.** Accept: `size`,
-   `quality`, `n`, mask rules of sections 6.2 and 7 with real-ComfyUI tests; the section 7.1 saturating
+   `quality`, `n` (1..4, sequential), mask rules of section 6.2 including resize-to-original-dimensions compositing, and section 7, with real-ComfyUI tests; the section 7.1 saturating
    parse, `DIMCAP` clamp, snapping algorithm and startup configuration check (worker refuses to start
    on a bad `IW_MIN_PIXELS`/`IW_MAX_PIXELS`), with the section 9 unit and property tests.
 7. **[gateway] Edit admission probe.** Accept: real `POST /v1/images/edits` probe with fixture;
