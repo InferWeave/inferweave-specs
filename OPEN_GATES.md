@@ -1624,3 +1624,7 @@ measure each one before it becomes a capacity limit. Open conflict recorded in s
 the operator's desktop reserve (28 GB) the Tier 0 artifact (69.2 GiB resident weights, measured)
 exceeds the model pool. The measured baseline is spec68 Appendix A; it opens no serving,
 qualification or production gate.
+
+## Qwen-Image / Qwen-Image-Edit models, image-node profile and edits route — 2026-12-09 (proposed)
+
+`specs/69_QWEN_IMAGE_EDITS_AND_PROFILES.md` is a **proposal**; no ADR, task card or feature registration exists yet (spec 69 issue 10). UNSATISFIED: every test in spec 69 section 9 (no code exists); the Bender image-node run; licence verification of Qwen-Image-2512 and Edit-2511; measured 4090 VRAM, cold-load time and CUDA seconds/image (the 30,937 MB figure is an AMD R9700 measurement and does not apply); the `--checkpoint-memory 48g` operator value is unverified in any repository; the bare-host systemd substrate exception needs an ADR. No deployment, enrollment or fleet change is authorized.

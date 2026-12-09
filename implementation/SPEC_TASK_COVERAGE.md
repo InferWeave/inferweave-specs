@@ -88,3 +88,5 @@ to existing P1-T20/P2-T03 and specs09/23/58 through
 Spec23's private normalized HTTP carrier extends P1-T20/P2-T03 through
 `contracts/private-observability.json` (AC-PRIVATEOBS-01..06), retaining the existing
 feature/task dependency order and explicit owed runtime proofs.
+
+**owed:** `specs/69_QWEN_IMAGE_EDITS_AND_PROFILES.md` is a proposal with no canonical task, ADR or feature registration; the task mapping, `contracts/feature-registry.json` and `contracts/canonical-task-graph.json` entries are owed (UNSATISFIED, see `OPEN_GATES.md`) and are deliberately not mapped here until its ADR is accepted.
