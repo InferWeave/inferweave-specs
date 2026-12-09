@@ -88,8 +88,12 @@ bender (one RTX 4090): the image node and the Qwen4 text node cannot co-reside (
   one ComfyUI endpoint. ASSUMPTION: one node, two model ids; if the Rust `node join` cannot advertise
   two ids, fall back to two `--link-only` joins to the same endpoint (Q6).
 - Approval: the node joins `pending` (D2) and is approved by an operator in the console; until then the
-  gateway has no image capacity and answers image requests per spec 06 with `NO_CONTEXT_CAPACITY`
-  (existing capacity reason `NO_DEPLOYMENT`). It does not self-approve; the fleet rule that Slurm nodes
+  gateway has no approved deployment of the image models and answers image requests with 503 and the
+  single capacity reason `NO_DEPLOYMENT` (implementation/ERROR_SEMANTICS.md capacity reason codes;
+  `NO_CONTEXT_CAPACITY` is a different, transient code and is NOT used here). A request to
+  `/v1/images/edits` when no approved node has the `image_editing` capability gets `NO_CAPABILITY`.
+  Spec 06's condition table has no row for either code; the action code and `retryable` value for them
+  are owed to the ADR (issue 11), not defined here. It does not self-approve; the fleet rule that Slurm nodes
   self-approve does not extend to Bender. Re-join approval policy under swapping is proposed spec 70 Q1.
 
 ### 4.1 Deployment substrate (ADR-gated exception)
@@ -103,7 +107,7 @@ services and nodes, and a new substrate requires an ADR. This proposal deviates:
   beside the existing Qwen4 unit, so that the two tenants of one GPU are managed the same way. The swap
   controller of proposed spec 70 stops and starts host units and confirms the GPU is empty, which a
   container cannot do without host-level privileges over the other tenant.
-- **Status:** an exception requiring an ADR; it is not accepted by this document. The ADR (issue 10)
+- **Status:** an exception requiring an ADR; it is not accepted by this document. The ADR (issue 11)
   must record it or reject it. Until then nothing is deployed (section 10).
 - **Alternative (Q8):** Docker Compose with the NVIDIA container runtime for the image node (and,
   under proposed spec 70, controller-managed containers). This conforms to `AGENTS.md` but would also
@@ -117,10 +121,13 @@ Canonical ids (modality segment `image` in both, per F3; classification is Q5):
 - `qwen-image-2512-modality-image-quant-<q>` (generation)
 - `qwen-image-edit-2511-modality-image-quant-<q>` (edit)
 
-`<q>` is one of `fp8`, `q4_k_m`, `q5_k_m` (final choice open, Q2). The Rust grammar classifies the edit
-model as `image_edit`; the Go catalog maps both to `image` (F3). This spec requires the Go catalog to
-gain an `image_edit` capability flag (not a new modality) so routing can separate the two without
-breaking the existing alias.
+`<q>` is one of `fp8`, `q4_k_m`, `q5_k_m` (final choice open, Q2). The public vocabulary already
+defines `image_generation` and `image_editing` (`openapi/inferweave-v1.yaml:1312`,
+`schemas/v1/model/model.json:28`); this spec uses exactly those two names as the public model `type` and
+capability and invents no new public name. The Rust grammar token `image_edit` is mapped to the public
+`image_editing` at the boundary, and the Go catalog (which maps both ids to `image`, F3) gains an
+`image_editing` capability flag (not a new modality) so routing can separate the two without breaking the
+existing alias. Reconciling the internal names is Q5.
 
 ### 5.1 Version-controlled image-node configuration (proposal)
 
@@ -143,13 +150,14 @@ IW_LINK_ONLY=1
 IW_COMFY_ENDPOINT=127.0.0.1:8188          # port ASSUMPTION; must not collide with Qwen4's
 IW_CONTEXT_SUPPORTED=4096                 # as fry-node
 IW_MODELS=qwen-image-2512-modality-image-quant-fp8,qwen-image-edit-2511-modality-image-quant-fp8
-IW_DIFFUSION_COMFY_UNET_GEN=<path>        # three weight settings replace the single IW_DIFFUSION_COMFY_CKPT (F10)
+IW_DIFFUSION_COMFY_UNET_GEN=<path>        # five settings replace the single IW_DIFFUSION_COMFY_CKPT (F10); table below
 IW_DIFFUSION_COMFY_UNET_EDIT=<path>
-IW_DIFFUSION_COMFY_VAE=<path>
-IW_DIFFUSION_COMFY_TEXT_ENCODER=<path>
-IW_DIFFUSION_LORA_LIGHTNING=<path>        # 8-step Lightning LoRA
+IW_DIFFUSION_COMFY_VAE=<path>             # shared
+IW_DIFFUSION_COMFY_TEXT_ENCODER=<path>    # shared
+IW_DIFFUSION_LORA_LIGHTNING=<path>        # OPTIONAL 8-step Lightning LoRA; absent = no LoRA
 IW_PROBE_BUDGET_SECS=<measured load + 512x512 8-step>   # clamped 30..300 by the gateway (F6)
-IW_MAX_PIXELS=1048576                     # pixel cap, section 7
+IW_MIN_PIXELS=262144                      # section 7 (512x512, the probe size)
+IW_MAX_PIXELS=1763584                     # section 7 (1328x1328, largest native size)
 ```
 
 Comfy launch flags (ASSUMPTION, to be settled by measurement): `--listen 127.0.0.1 --port 8188
@@ -158,8 +166,19 @@ Comfy launch flags (ASSUMPTION, to be settled by measurement): `--listen 127.0.0
 Secrets (node join tokens, API keys) MUST NOT be committed; the unit reads them from an on-host
 environment file outside the repo.
 
-The weights are three files (UNet for generation, UNet for edit, VAE) plus a text encoder and the
-Lightning LoRA; the diffusers pipeline names in `diffusers_backend.py` are verified against the pinned
+Weight settings (exactly five variables; they replace the single `IW_DIFFUSION_COMFY_CKPT`, which stays
+for SD back-compat only):
+
+| Variable | Generation (`image_generation`) | Edit (`image_editing`) |
+|----------|-------------------------------|------------------------|
+| `IW_DIFFUSION_COMFY_UNET_GEN` | required | not used |
+| `IW_DIFFUSION_COMFY_UNET_EDIT` | not used | required |
+| `IW_DIFFUSION_COMFY_VAE` | required | required |
+| `IW_DIFFUSION_COMFY_TEXT_ENCODER` | required | required |
+| `IW_DIFFUSION_LORA_LIGHTNING` | optional | optional |
+
+A node advertises a model only when its required settings are present. Without the optional LoRA the
+`quality` presets use the no-LoRA step counts (section 7). The diffusers pipeline names in `diffusers_backend.py` are verified against the pinned
 diffusers version before use (issue 5).
 
 ## 6. `POST /v1/images/edits` route contract
@@ -199,7 +218,7 @@ inputs by checksum (not bytes).
 
 `internal/link/http_test.go:128` (F2) currently asserts edits are rejected over link-http. This
 spec reverses that for the new route only: link-http MUST allow `POST /v1/images/edits` to nodes that
-advertise `image_edit` capability, and MUST still reject it to any node that does not. The allowlist is
+advertise `image_editing` capability, and MUST still reject it to any node that does not. The allowlist is
 by (method, path) plus capability, never path alone. The existing test is replaced (section 9), not
 deleted without a counterpart that proves non-edit nodes are still refused. Multipart over link-http
 follows the audio-transcriptions precedent for signing (`alias_inference_signer.go:112`, F4); the
@@ -212,7 +231,7 @@ F6: the generation probe is a real 512x512 generation. For the image node:
 - Preferred: the node answers both ids, so the existing `generateImage` probe admits it as a
   generation worker; an **edit probe** is additionally added: a real `POST /v1/images/edits` with a
   fixed 512x512 PNG fixture generated in-process, prompt fixed, `inferweave.steps: 4`, expecting a
-  decodable image. Admission of the `image_edit` capability requires this probe to pass; capability is
+  decodable image. Admission of the `image_editing` capability requires this probe to pass; capability is
   not self-reported (spec 42 C4).
 - An edit-only worker (no generation) is admitted by the edit probe alone; the probe selector is driven
   by the advertised capability.
@@ -229,8 +248,8 @@ F6: the generation probe is a real 512x512 generation. For the image node:
 | `model` | one of the two canonical ids or an alias that resolves to them |
 | `prompt` | graph prompt input; required, max length ASSUMPTION 4000 chars |
 | `n` | 1..4 (ASSUMPTION), sequential batches inside the worker; never exceeds the pixel*n cap |
-| `size` | restricted to the model's native aspect ratios, width and height multiples of 16, total pixels at most `IW_MAX_PIXELS` (ASSUMPTION 1,048,576 default). ASSUMPTION native set: 1:1 1328x1328, 16:9 1664x928, 9:16 928x1664, 4:3 1472x1104, 3:4 1104x1472, 3:2 1584x1056, 2:3 1056x1584 (verify against model card; above default cap, so the cap must be raised or sizes scaled; Q7). Other sizes: 400 `invalid_size` listing the allowed set. For edits `size` defaults to the first image's size rounded to a multiple of 16 within the cap. |
-| `quality` | step presets: `low`=4, `standard`/`auto`=8 (Lightning default), `high`=20 without LoRA (ASSUMPTION counts; confirm after measurement). |
+| `size` | Follows spec 14: a conformant worker honors `size` and clamps rather than rejects. Supported: width and height multiples of 16, total pixels within `[IW_MIN_PIXELS, IW_MAX_PIXELS]` (defaults 262,144 = 512x512 and 1,763,584 = 1328x1328, so the 512x512 admission probes of F6 and section 6.5 and every native size are valid under the defaults), aspect at most 4:1 (ASSUMPTION; measured, Q7). Native sizes (quality-preferred, ASSUMPTION): 1328x1328, 1664x928, 928x1664, 1472x1104, 1104x1472, 1584x1056, 1056x1584. Out-of-range well-formed sizes are snapped, not rejected: round to the nearest multiple of 16, then scale preserving aspect into the pixel range; the resolved size is recorded in the artifact. The ONLY 400 `invalid_size` cases: `size` not `WxH` or `auto`; a non-positive or non-integer dimension; aspect beyond 4:1. A 512x512 probe is never rejected. Edits default `size` to the first image's size, snapped by the same rule. |
+| `quality` | step presets: `low`=4, `standard`/`auto`=8 with the LoRA (20 when the LoRA is absent), `high`=20 (ASSUMPTION counts; confirm after measurement). |
 | `response_format` | `b64_json` default; `url` only with an artifact grant |
 | `inferweave.steps`, `seed`, `negative_prompt`, `guidance` | per spec 14 optional object; `steps` an upper bound; every artifact records resolved values |
 
@@ -238,9 +257,19 @@ Unknown parameters are ignored, never forwarded to the worker (spec 14 Responses
 
 ## 8. Protocol surface
 
-No new node-advert field, heartbeat field or error code is introduced by this spec. The only
-additions are the `image_edit` capability flag in the Go catalog (section 5) and the route of section 6.
-The engine enum already has `comfyui` (F9). The model-id grammar gains no new modality.
+No new node-advert field, heartbeat field or error code is introduced by this spec. The additions are
+the `image_editing` capability flag in the Go catalog (section 5) and the new PUBLIC endpoint
+`POST /v1/images/edits` (section 6). A new public endpoint also requires:
+
+- `specs/02_*.md`: the endpoint list (today `POST /v1/images/generations`) gains
+  `POST /v1/images/edits` with the contract of section 6;
+- `openapi/inferweave-v1.yaml`: the path, multipart and JSON request bodies, the 400/413/503 responses
+  (the `image_editing` model type is already in the enum);
+- the conformance suite entries for the route.
+
+These are PROPOSALS owed to issue 10; this spec edits none of those files, and they are recorded as owed
+in `OPEN_GATES.md` and `implementation/SPEC_TASK_COVERAGE.md`. The engine enum already has `comfyui`
+(F9). The model-id grammar gains no new modality.
 
 ## 9. Test plan
 
@@ -295,19 +324,19 @@ Actions).
 
 Each issue: its own branch, TDD (failing test first), real deps, acceptance listed. Repos in brackets.
 
-1. **[gateway] Add `image_edit` capability flag to the Go catalog.** Accept: `modality-image` ids with
-   edit marker resolve to `image` modality plus `image_edit`; existing alias tests green; table-driven
+1. **[gateway] Add `image_editing` capability flag to the Go catalog.** Accept: `modality-image` ids with
+   edit marker resolve to `image` modality plus `image_editing`; existing alias tests green; table-driven
    classification test covers both canonical ids.
 2. **[gateway] Multipart `/v1/images/edits` route, no node dispatch yet.** Accept: parses `image`,
    `image[]` up to 4, `mask`, `model`, `prompt`; 413 over 32 MiB; 400 for >4 images, bad mask,
-   bad size; reuses `multipart_model.go`; no route to nodes lacking `image_edit`.
+   bad size; reuses `multipart_model.go`; no route to nodes lacking `image_editing`.
 3. **[gateway] JSON variant of edits.** Accept: `images[]` b64 only, same validation as issue 2.
 4. **[gateway] link-http edits allowlist and multipart signing.** Accept: replaces the
    `http_test.go:128` assertion with: edit allowed to capable node, refused to non-capable; signature
    covers multipart hash; precedent tests for audio unchanged.
 5. **[inferweave] Qwen workflow graphs and weights in `iw-diffusion` and the worker.** Accept:
-   `UNETLoader`/`CLIPLoader`/`VAELoader` graphs for gen and edit-encode, Lightning LoRA loader; three
-   weight settings replace the single `IW_DIFFUSION_COMFY_CKPT` mapping, gen and edit selectable
+   `UNETLoader`/`CLIPLoader`/`VAELoader` graphs for gen and edit-encode, optional Lightning LoRA loader; the five
+   weight settings of section 5.1 (required/optional per its table) replace the single `IW_DIFFUSION_COMFY_CKPT` mapping, gen and edit selectable
    independently, SD back-compat; `diffusers_backend.py` corrected or its `Qwen-Image-2.1`/
    `QwenImage21Pipeline` references removed, with a test importing the real pipeline class; tests run
    the real ComfyUI.
@@ -320,10 +349,15 @@ Each issue: its own branch, TDD (failing test first), real deps, acceptance list
    operator steps.
 9. **[inferweave] Replace `with_fake` tests on touched image paths with real-dependency tests.**
    Accept: no fake remains on paths touched by issues 5 and 6.
-10. **[specs] ADR and OPEN_GATES entries; task-graph registration.** Accept: ADR records the section 3
+10. **[specs] Public API proposal: spec 02, OpenAPI and conformance for `POST /v1/images/edits`.** Accept:
+    a proposal (applied only with the ADR of issue 11) adding the endpoint to spec 02's list; the path,
+    multipart and JSON bodies and 400/413/503 responses to `openapi/inferweave-v1.yaml`; conformance cases
+    for multipart, JSON, `image[]` up to 4, mask rules, size snapping and the `invalid_size` cases;
+    `validate_specs.py` and the OpenAPI lint pass; no other spec is changed.
+11. **[specs] ADR and OPEN_GATES entries; task-graph registration.** Accept: ADR records the section 3
     decisions AND the substrate exception of section 4.1 (or the containerised alternative if the user
     chooses it); `validate_specs.py` passes; owed proofs listed.
-11. **[manual, gated] Bender image-node run and measurements.** Accept: section 9 manual run executed by
+12. **[manual, gated] Bender image-node run and measurements.** Accept: section 9 manual run executed by
     an operator under section 10; measured VRAM, seconds/image and cold-load time recorded in `evidence/`.
 
 ## 12. Risks and open questions
@@ -341,10 +375,11 @@ Open questions:
 - Q3. Can gen and edit weights both stay resident, or does the node swap them internally (more latency)?
 - Q4. Mask: post-composite (assumed) versus graph-level inpainting.
 - Q5. **ID classification:** `modality-image` for both ids hides the edit capability from the id
-  grammar (Rust distinguishes `image_edit`); is a capability flag sufficient, or should the Rust
-  grammar and Go vocabulary be aligned on `image_edit`?
+  grammar (Rust grammar token `image_edit`, public `image_editing`); is the boundary mapping of
+  section 5 sufficient, or should the Rust grammar and Go vocabulary be renamed to the public name?
 - Q6. One node advertising two ids, or two joins to one endpoint.
-- Q7. Native sizes versus the 1 MP default cap.
+- Q7. Measure the supported size range on the 4090 (quality at 512x512 versus native sizes; VRAM at
+  `IW_MAX_PIXELS`, 1.76 MP); the section 7 defaults are ASSUMPTIONs.
 - Q8. Substrate: bare-host systemd (proposed exception, section 4.1) versus containers (Docker Compose
   with the NVIDIA runtime); user decision required.
 - Q9. `--checkpoint-memory 48g`: unverified in repos; confirm.
@@ -355,7 +390,7 @@ Acceptance of this proposal requires an ADR in `decisions/` recording the user-a
 section 3 and the substrate exception of section 4.1, and (per `AGENTS.md`)
 `contracts/feature-registry.json`, `contracts/canonical-task-graph.json`,
 `implementation/CANONICAL_IMPLEMENTATION_SEQUENCE.md`, task cards, and coverage files updated in that
-change. This proposal does not make those changes (issue 10); `implementation/SPEC_TASK_COVERAGE.md`
-carries an `owed` line for it. Unsatisfied: every test in section 9; the licence check Q1; all
+change. This proposal does not make those changes (issue 11); `implementation/SPEC_TASK_COVERAGE.md`
+carries an `owed` line for it. Unsatisfied: every test in section 9; the spec 02, OpenAPI and conformance changes for `POST /v1/images/edits` (issue 10); the action code and `retryable` for `NO_DEPLOYMENT`/`NO_CAPABILITY` (section 4); the licence check Q1; all
 measurements. These are recorded in `OPEN_GATES.md` as unsatisfied. Spec 06, the contracts,
 `scripts/validate_specs.py` and `implementation/ERROR_SEMANTICS.md` are unchanged by this proposal.

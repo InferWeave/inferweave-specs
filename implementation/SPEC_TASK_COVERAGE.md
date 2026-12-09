@@ -89,4 +89,4 @@ Spec23's private normalized HTTP carrier extends P1-T20/P2-T03 through
 `contracts/private-observability.json` (AC-PRIVATEOBS-01..06), retaining the existing
 feature/task dependency order and explicit owed runtime proofs.
 
-**owed:** `specs/69_QWEN_IMAGE_EDITS_AND_PROFILES.md` is a proposal with no canonical task, ADR or feature registration; the task mapping, `contracts/feature-registry.json` and `contracts/canonical-task-graph.json` entries are owed (UNSATISFIED, see `OPEN_GATES.md`) and are deliberately not mapped here until its ADR is accepted.
+**owed:** `specs/69_QWEN_IMAGE_EDITS_AND_PROFILES.md` is a proposal with no canonical task, ADR or feature registration; the task mapping, `contracts/feature-registry.json` and `contracts/canonical-task-graph.json` entries are owed (UNSATISFIED, see `OPEN_GATES.md`) and are deliberately not mapped here until its ADR is accepted. Also owed and not applied: the spec 02, `openapi/inferweave-v1.yaml` and conformance changes for the new public endpoint `POST /v1/images/edits` (spec 69 issue 10).
