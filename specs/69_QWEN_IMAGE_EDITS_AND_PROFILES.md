@@ -87,22 +87,28 @@ bender (one RTX 4090): the image node and the Qwen4 text node cannot co-reside (
 - The node registers as two advertised models (gen id, edit id) from one node, or as two nodes sharing
   one ComfyUI endpoint. ASSUMPTION: one node, two model ids; if the Rust `node join` cannot advertise
   two ids, fall back to two `--link-only` joins to the same endpoint (Q6).
-- Approval: the node joins `pending` (D2) and is approved by an operator in the console; until then the
-  gateway has no approved deployment of the image models and answers image requests with 503 and the
-  single capacity reason `NO_DEPLOYMENT` (implementation/ERROR_SEMANTICS.md capacity reason codes;
-  `NO_CONTEXT_CAPACITY` is a different, transient code and is NOT used here). A request to
-  `/v1/images/edits` when no approved node has the `image_editing` capability gets `NO_CAPABILITY`.
-  **Precedence (one rule):** for an edits request, if any `pending` node would provide `image_editing`
-  once approved, the answer is `NO_DEPLOYMENT` (the capability is on its way; the condition is
-  operator approval); only when no approved AND no pending node has `image_editing` is the answer
-  `NO_CAPABILITY`. `NO_DEPLOYMENT` is therefore checked first; the two never co-occur. An approved
-  node that serves only generation counts as no `image_editing` node: an edits request then gets
-  `NO_CAPABILITY` (or `NO_DEPLOYMENT` while an editing node is pending). A generations request is
-  unaffected by edit nodes: with no approved node serving generation it gets `NO_DEPLOYMENT`, and
-  `NO_CAPABILITY` is never returned for generations.
-  Spec 06's condition table has no row for either code; the action code and `retryable` value for them
-  are owed to the ADR (issue 11), not defined here. It does not self-approve; the fleet rule that Slurm nodes
-  self-approve does not extend to Bender. Re-join approval policy under swapping is proposed spec 70 Q1.
+- Approval: the node joins `pending` (D2) and is approved by an operator in the console. It does not
+  self-approve; the fleet rule that Slurm nodes self-approve does not extend to Bender. Re-join approval
+  policy under swapping is proposed spec 70 Q1.
+- **Existing generations route: unchanged.** `POST /v1/images/generations` keeps the spec 14 behaviour:
+  with no approved generation worker the gateway answers the no-worker 429 with `Retry-After`, passed
+  through untouched (spec 14 "Responses API"). This spec does not change that, and neither
+  `NO_DEPLOYMENT` nor `NO_CAPABILITY` is ever returned for generations (or for the Responses
+  `image_generation` tool, which rides the generations path). If the user later wants generations to
+  answer 503 `NO_DEPLOYMENT` instead, that is an amendment to spec 14 (Responses) and to the ADR, owed
+  and NOT proposed here (section 12).
+- **New edits route only.** For `POST /v1/images/edits` (a new route, so no existing behaviour is
+  changed) the answers are 503 with a single capacity reason (implementation/ERROR_SEMANTICS.md capacity
+  reason codes; `NO_CONTEXT_CAPACITY` is a different, transient code and is NOT used here):
+  `NO_DEPLOYMENT` when an editing node would exist but is not yet approved, `NO_CAPABILITY` when no
+  approved or pending node has `image_editing`.
+  **Precedence (one rule):** if any `pending` node would provide `image_editing` once approved, the
+  answer is `NO_DEPLOYMENT` (the capability is on its way; the condition is operator approval); only
+  when no approved AND no pending node has `image_editing` is the answer `NO_CAPABILITY`. `NO_DEPLOYMENT`
+  is therefore checked first; the two never co-occur. An approved node that serves only generation
+  counts as no `image_editing` node: an edits request then gets `NO_CAPABILITY` (or `NO_DEPLOYMENT`
+  while an editing node is pending). Spec 06's condition table has no row for either code; the action
+  code and `retryable` value for them are owed to the ADR (issue 11), not defined here.
 
 ### 4.1 Deployment substrate (ADR-gated exception)
 
@@ -164,8 +170,8 @@ IW_DIFFUSION_COMFY_VAE=<path>             # shared
 IW_DIFFUSION_COMFY_TEXT_ENCODER=<path>    # shared
 IW_DIFFUSION_LORA_LIGHTNING=<path>        # OPTIONAL 8-step Lightning LoRA; absent = no LoRA
 IW_PROBE_BUDGET_SECS=<measured load + 512x512 8-step>   # clamped 30..300 by the gateway (F6)
-IW_MIN_PIXELS=262144                      # section 7 (512x512, the probe size)
-IW_MAX_PIXELS=1763584                     # section 7 (1328x1328, largest native size)
+IW_MIN_PIXELS=262144                      # section 7 (512x512, the probe size); validated at startup, section 7.1
+IW_MAX_PIXELS=1763584                     # section 7 (1328x1328, largest native size); validated at startup
 ```
 
 Comfy launch flags (ASSUMPTION, to be settled by measurement): `--listen 127.0.0.1 --port 8188
@@ -241,8 +247,12 @@ F6: the generation probe is a real 512x512 generation. For the image node:
   fixed 512x512 PNG fixture generated in-process, prompt fixed, `inferweave.steps: 4`, expecting a
   decodable image. Admission of the `image_editing` capability requires this probe to pass; capability is
   not self-reported (spec 42 C4).
-- An edit-only worker (no generation) is admitted by the edit probe alone; the probe selector is driven
-  by the advertised capability.
+- **Edit-only workers (owed spec 14 amendment).** Spec 14 "Admission probe" defines the probe as a real
+  `POST /v1/images/generations` and says nothing of edits. Admitting a worker by the edit probe alone
+  (no generation) would amend it, so this spec does NOT assert it: the amendment (a capability-driven
+  probe selector in spec 14) is owed to a spec 14 change recorded in section 12. Until that change is
+  accepted, every `image_editing` worker MUST also answer generations and pass the existing generation
+  probe; the edit probe only adds the `image_editing` capability on top.
 - The probe budget MUST include the model load/first-image warm-up (D2): the worker declares
   `probe_budget_secs` = measured (cold load + 512x512 probe) clamped by the gateway to 30..300 s
   (F6). ASSUMPTION: if cold load exceeds 300 s, whoever starts the node (the operator, or the swap
@@ -256,17 +266,35 @@ F6: the generation probe is a real 512x512 generation. For the image node:
 | `model` | one of the two canonical ids or an alias that resolves to them |
 | `prompt` | graph prompt input; required, max length ASSUMPTION 4000 chars |
 | `n` | 1..4 (ASSUMPTION), sequential batches inside the worker; never exceeds the pixel*n cap |
-| `size` | Follows spec 14: a conformant worker honors `size` and clamps rather than rejects. Supported: width and height multiples of 16, total pixels within `[IW_MIN_PIXELS, IW_MAX_PIXELS]` (defaults 262,144 = 512x512 and 1,763,584 = 1328x1328, so the 512x512 admission probes of F6 and section 6.5 and every native size are valid under the defaults), aspect at most 4:1 (ASSUMPTION; measured, Q7). Native sizes (quality-preferred, ASSUMPTION): 1328x1328, 1664x928, 928x1664, 1472x1104, 1104x1472, 1584x1056, 1056x1584. Every well-formed positive-integer size, however extreme, is snapped (never rejected) by the algorithm of section 7.1, and the resolved size is recorded in the artifact. The ONLY 400 cases, answered with the existing documented `invalid_request` condition (spec 06 table, 400, `IW-ACT-FIX-REQUEST`) and `param: "size"`, apply to an explicit caller-sent `size` that is not `WxH` or `auto`, or has a non-positive or non-integer dimension. Aspect beyond 4:1 on an explicit `size` is snapped, not rejected. A 512x512 probe is never rejected. When `size` is absent or `auto`, edits default it to the first input image's dimensions and snap them by section 7.1: an input image beyond 4:1 is never a 400, since the caller sent no size. |
+| `size` | Follows spec 14: a conformant worker honors `size` and clamps rather than rejects. Supported: width and height multiples of 16, total pixels within `[IW_MIN_PIXELS, IW_MAX_PIXELS]` (defaults 262,144 = 512x512 and 1,763,584 = 1328x1328, so the 512x512 admission probes of F6 and section 6.5 and every native size are valid under the defaults), aspect at most 4:1 (ASSUMPTION; measured, Q7). Native sizes (quality-preferred, ASSUMPTION): 1328x1328, 1664x928, 928x1664, 1472x1104, 1104x1472, 1584x1056, 1056x1584. Every well-formed positive-integer size is snapped (never rejected) by the algorithm of section 7.1, after each dimension is parsed with a saturating parse and clamped to 65535 (`DIMCAP`) before any arithmetic: dimensions above 65535, including values beyond int64, are clamped, not rejected. The resolved size is recorded in the artifact. The ONLY 400 cases, answered with the existing documented `invalid_request` condition (spec 06 table, 400, `IW-ACT-FIX-REQUEST`) and `param: "size"`, apply to an explicit caller-sent `size` that is not `WxH` or `auto`, or has a non-positive or non-integer dimension. Aspect beyond 4:1 on an explicit `size` is snapped, not rejected. A 512x512 probe is never rejected. When `size` is absent or `auto`, edits default it to the first input image's dimensions and snap them by section 7.1 (the dimensions are clamped to `DIMCAP` first): an input image beyond 4:1 is never a 400, since the caller sent no size. |
 | `quality` | step presets: `low`=4, `standard`/`auto`=8 with the LoRA (20 when the LoRA is absent), `high`=20 (ASSUMPTION counts; confirm after measurement). |
 | `response_format` | `b64_json` default; `url` only with an artifact grant |
 | `inferweave.steps`, `seed`, `negative_prompt`, `guidance` | per spec 14 optional object; `steps` an upper bound; every artifact records resolved values |
 
 ### 7.1 Size snapping algorithm
 
-Input: integers `W,H >= 1`. Constants: `Q=16`, `MINP=IW_MIN_PIXELS`, `MAXP=IW_MAX_PIXELS`, `R=4`
-(defaults 262144, 1763584, 4). Define `lo = ceil(MINP/Q^2)` and `hi = floor(MAXP/Q^2)` (defaults 1024 and
-6889); precondition for the proof: `lo <= hi`, and the operator-configured values MUST satisfy it
-(a startup check; otherwise the worker refuses to start). Work in units of Q: `a=W'/Q`, `b=H'/Q`.
+Constants: `Q=16`, `R=4`, `DIMCAP=65535`; `MINP=IW_MIN_PIXELS`, `MAXP=IW_MAX_PIXELS` (defaults 262144,
+1763584). `lo = MINP/Q^2` and `hi = MAXP/Q^2` (defaults 1024 and 6889; exact, see the configuration
+check). Work in units of Q: `a=W'/Q`, `b=H'/Q`.
+
+**Configuration check (normative, at worker startup).** The worker refuses to start, naming the
+variable, unless all of the following hold; the values are parsed as decimal int64 and a non-numeric
+or out-of-int64 value is rejected (configuration is rejected, never saturated):
+
+1. `MINP >= 1`, and `MINP` and `MAXP` are each a multiple of `Q^2` (256), so `lo`, `hi` are integers and
+   every snapped width and height is a multiple of 16;
+2. ordering: `MINP <= MAXP`;
+3. `MAXP <= DIMCAP^2` (4,294,836,225), so every product below stays far inside int64;
+4. window: `hi - lo >= ceil(sqrt(R*hi))` (defaults: `6889-1024 = 5865 >= 166`). This is the precondition the
+   range proof below needs; a narrower window can make step 5 undershoot `lo` or step 6 overshoot `hi`.
+
+**Input handling (overflow-safe).** `W` and `H` are parsed from the caller's `size` (or the input image
+header) with a saturating parse: accumulate digit by digit as `v = min(v*10 + d, DIMCAP)`, so no
+intermediate exceeds `655359` and no int64 overflow is possible whatever the digit string length. Each
+dimension is therefore at most `DIMCAP`, then `W,H >= 1` (a zero dimension is the 400 case of section 7).
+Larger inputs are clamped to 65535, not rejected; a clamp can change the requested aspect (for example
+`10^6 x 300000` becomes 65535 x 65535), which is accepted and recorded in the artifact as the resolved
+size. All arithmetic below uses int64 (and float64 for `s`): `W*H <= 4,294,836,225`, `R*H <= 262,140`.
 
 1. Clamp aspect: if `W > R*H` set `W = R*H`; else if `H > R*W` set `H = R*W` (shrink the longer side).
 2. Target area `T = min(max(W*H, MINP), MAXP)`; scale `s = sqrt(T/(W*H))` (float).
@@ -277,18 +305,35 @@ Input: integers `W,H >= 1`. Constants: `Q=16`, `MINP=IW_MIN_PIXELS`, `MAXP=IW_MA
 6. While `a*b < lo`: increment the smaller of `a,b` (`a` on a tie).
 7. Result `(a*Q, b*Q)`.
 
-Range argument. After step 4 aspect holds (`a <= R*b` and `b <= R*a`). Step 5 only lowers the larger
-side: the ratio larger/smaller does not rise, and on a tie it becomes `S/(S-1) <= 2` for `S >= 2`; the
-loop runs only while `a*b > hi >= 1024`, so both sides are at least 2 and never reach 0. Step 6 only
-raises the smaller side, so the ratio does not rise either (tie: `(S+1)/S <= 2`). Each loop changes the
-product strictly monotonically, so it terminates. Steps 2-3 land within one unit per side of the target
-area, hence step 5 or 6 (never both) runs a handful of iterations (at most 3 in the brute-force run);
-one step changes the product by at most `max(a,b) <= sqrt(R*hi)` (about 166 units), far below the window
-`hi-lo` (5865), so a step cannot cross from above `hi` to below `lo` or back. Hence the result has
-multiples of 16, `lo*Q^2 <= w*h <= hi*Q^2` (within `[MINP, MAXP]`) and aspect at most 4:1. A size that is
-already valid is a fixed point. Verified by brute force over about 395,000 inputs (all `W,H` in 1..299,
-dims 1-8 against 1 to 10^9, 300,000 log-uniform random pairs up to 10^10, exact boundaries such as
-512x512, 1328x1328, 1328x1329, 2048x512, 2049x512) against the defaults: 0 violations.
+Range argument (given the configuration check). After step 4 aspect holds (`a <= R*b` and `b <= R*a`).
+Step 5 only lowers the larger side: the ratio larger/smaller does not rise, and on a tie it becomes
+`S/(S-1) <= 2 <= R` for `S >= 2`; the loop runs only while `a*b > hi >= 1`, so the larger side is at
+least 2 and no side reaches 0. Step 6 only raises the smaller side, so the ratio does not rise either
+(tie: `(S+1)/S <= 2`). Each iteration changes the product strictly, so both loops terminate.
+
+*Step 5 cannot undershoot.* Let the last iteration go from product `p'` to `p = p' - m`, where `m` is the
+smaller side at that moment. The loop ran, so `p' > hi` and `p = p' - m <= hi`, i.e. `hi - m < p <= hi`;
+also `m^2 <= p' <= hi + m`, so `m <= (1 + sqrt(1+4*hi))/2 <= ceil(sqrt(R*hi))`. Hence `p >= hi - m + 1 >=
+hi - ceil(sqrt(R*hi)) + 1 > lo` by check 4, so `p >= lo` and step 6 does not run.
+
+*Step 6 cannot overshoot.* Let the last iteration go from `p' <= lo - 1` to `p = p' + M`, where `M` is the
+larger side. Aspect gives `M^2 <= R*p' <= R*(lo-1)`, so `M <= floor(sqrt(R*(lo-1))) < ceil(sqrt(R*hi))`
+(as `lo <= hi`). Then `p <= lo - 1 + M <= hi` by check 4.
+
+So the result has multiples of 16, `lo*Q^2 <= w*h <= hi*Q^2` (within `[MINP, MAXP]`) and aspect at most
+4:1; no step depends on the float rounding of step 3, because steps 5 and 6 correct any one-unit
+rounding error and the bounds above hold from any step-4 state. A size that is already valid is a
+fixed point (the loops do not run and `floor(W*s/Q)` with `s=1` returns the exact units).
+Verified by brute force with a standalone checker kept outside the repository, run on the algorithm
+exactly as written above (saturating parse, `DIMCAP` clamp, steps 1-7): 0 violations over 389,501 inputs
+at the defaults (all `W,H` in 1..299, dims 1-8 against 1 to 2^63-1, 300,000 log-uniform pairs up to
+10^19 with `W*H` and parse bounds asserted, exact boundaries such as 512x512, 1328x1328, 1328x1329,
+2048x512, 2049x512, 65535x65535, 65536x1, and the seven native sizes returned unchanged); 0 violations
+over 434,700 inputs on 1,449 random configurations passing the configuration check; 0 violations over
+489,159 inputs on 4,941 small configurations passing it, including windows exactly at the minimum
+`hi - lo = ceil(sqrt(R*hi))`. For contrast, windows below that minimum do produce violations
+(314,235 of 445,904 sampled inputs), which is why check 4 exists. This is evidence, not a proof status:
+the repository tests stay `owed`.
 
 Unknown parameters are ignored, never forwarded to the worker (spec 14 Responses rule).
 
@@ -298,7 +343,7 @@ No new node-advert field, heartbeat field or error code is introduced by this sp
 `size` and invalid `mask` map to the existing documented 400 `invalid_request` condition (spec 06
 table, `IW-ACT-FIX-REQUEST`, `retryable` false) with a `param` field naming `size` or `mask`; no
 `invalid_size` or `invalid_mask` code exists. The existing capacity reason codes `NO_DEPLOYMENT` and
-`NO_CAPABILITY` are reused, with the precedence rule of section 4 (their action code and `retryable`
+`NO_CAPABILITY` are reused on the new edits route only (generations keep the spec 14 429), with the precedence rule of section 4 (their action code and `retryable`
 value remain owed to the ADR). The additions are
 the `image_editing` capability flag in the Go catalog (section 5) and the new PUBLIC endpoint
 `POST /v1/images/edits` (section 6). A new public endpoint also requires:
@@ -310,7 +355,10 @@ the `image_editing` capability flag in the Go catalog (section 5) and the new PU
 - the conformance suite entries for the route.
 
 These are PROPOSALS owed to issue 10; this spec edits none of those files, and they are recorded as owed
-in `OPEN_GATES.md` and `implementation/SPEC_TASK_COVERAGE.md`. The engine enum already has `comfyui`
+in `OPEN_GATES.md` and `implementation/SPEC_TASK_COVERAGE.md`. One more change is owed and likewise
+not applied: **spec 14 "Admission probe"** gains the edit probe and a capability-driven probe selector
+(section 6.5), which is what would let an edit-only worker be admitted without answering generations;
+the same owed change covers the ADR. Generations behaviour in spec 14 (no-worker 429) is NOT changed. The engine enum already has `comfyui`
 (F9). The model-id grammar gains no new modality.
 
 ## 9. Test plan
@@ -324,15 +372,25 @@ All `proven`/`owed` status is `owed`.
 algorithm as a property-style table-driven test (defaults 262144, 1763584, 4:1): for every case the
 result has width and height multiples of 16, `262144 <= w*h <= 1763584` and aspect at most 4:1, and a
 valid input is returned unchanged. Cases: tiny (1x1, 7x7, 15x15, 16x16); dims 1-7 on either axis
-against 1, 512 and 10^9 (never 0, never below 16); huge (10^5 x 10^5, 10^9 x 10^9, 65535 x 1);
+against 1, 512 and 10^9 (never 0, never below 16); huge (10^5 x 10^5, 10^9 x 10^9, 65535 x 1, 65536 x 65536 clamped to 65535 x 65535);
+overflow (saturating parse of `99999999999999999999x1`, `9223372036854775807x9223372036854775807`,
+`9223372036854775808x1`, `1x18446744073709551616` and a 10,000-digit dimension: never an error, never a
+wrapped or negative value, each dimension clamped to 65535 and then snapped; `0x512` and
+`000x512` still 400; the parse never exceeds 655359 mid-accumulation and `W*H` never exceeds
+4,294,836,225);
 extreme aspect (1x10^6, 10^6x1, 4096x1024, 1024x4096, 4097x1024, 100000x1); exact boundaries (512x512,
 1328x1328, 1328x1329, 1329x1328, 2048x512, 2049x512, 16x16, the seven native sizes unchanged);
-a randomized sweep (at least 100,000 log-uniform pairs); a rejected explicit `size` (`axb`, `0x512`,
+a randomized sweep (at least 100,000 log-uniform pairs from 1 up to beyond int64, all within the
+property bounds above); the same property over several configurations other than the defaults that pass
+the section 7.1 configuration check, including the exact boundary `hi - lo = ceil(sqrt(R*hi))`; the
+configuration check itself (accepts the defaults; rejects `MINP` zero, a value not a multiple of 256,
+`MINP > MAXP`, `MAXP > 65535^2`, a non-numeric or out-of-int64 value, and a window one unit below
+`ceil(sqrt(R*hi))`, each naming the variable and the worker not starting); a rejected explicit `size` (`axb`, `0x512`,
 `-512x512`, `512.5x512`) maps to 400 `invalid_request` with `param: "size"`; an invalid mask maps to
-400 `invalid_request` with `param: "mask"`; capacity precedence (edits: pending image-editing node present
+400 `invalid_request` with `param: "mask"`; capacity precedence on edits only (pending image-editing node present
 gives `NO_DEPLOYMENT` even with a generation-only node approved; no approved and no pending editing
-node gives `NO_CAPABILITY`; generations: no approved generation node gives `NO_DEPLOYMENT`, never
-`NO_CAPABILITY`); multipart parsing of
+node gives `NO_CAPABILITY`); generations unchanged (no approved generation worker gives the spec 14
+429 with `Retry-After`, never `NO_DEPLOYMENT` or `NO_CAPABILITY`); multipart parsing of
 `image[]`; id classification parser.
 
 **Integration** (real processes, real HTTP): edits with an input image of aspect beyond 4:1 and no
@@ -342,7 +400,8 @@ one gets 503 `NO_DEPLOYMENT`; with that pending editing node still present, appr
 serves generation only still gets 503 `NO_DEPLOYMENT` (converse: pending editing node present); then
 the pending editing node is rejected (removed), and edits now get 503 `NO_CAPABILITY` (the
 generation-only approved node has no `image_editing`), while a generations request is served by that
-approved node; a generations request with no approved generation node gets 503 `NO_DEPLOYMENT`;
+approved node; a generations request with no approved generation worker gets the unchanged spec 14
+429 with `Retry-After` (not 503);
 gateway plus a real ComfyUI-compatible worker process (the
 real `iw-diffusion-worker` against a real ComfyUI on CPU or a small model in CI where no GPU) for the
 generations and edits routes, multipart and JSON; link-http signed multipart round trip and the
@@ -391,7 +450,7 @@ Each issue: its own branch, TDD (failing test first), real deps, acceptance list
    classification test covers both canonical ids.
 2. **[gateway] Multipart `/v1/images/edits` route, no node dispatch yet.** Accept: parses `image`,
    `image[]` up to 4, `mask`, `model`, `prompt`; 413 over 32 MiB; 400 for >4 images, bad mask
-   (400 `invalid_request`, `param: "mask"`), bad explicit size (400 `invalid_request`, `param: "size"`); reuses `multipart_model.go`; no route to nodes lacking `image_editing`.
+   (400 `invalid_request`, `param: "mask"`), bad explicit size (400 `invalid_request`, `param: "size"`; oversized dimensions are clamped, not 400); reuses `multipart_model.go`; no route to nodes lacking `image_editing`; 503 `NO_DEPLOYMENT`/`NO_CAPABILITY` per section 4 on this route only (the generations route is untouched).
 3. **[gateway] JSON variant of edits.** Accept: `images[]` b64 only, same validation as issue 2.
 4. **[gateway] link-http edits allowlist and multipart signing.** Accept: replaces the
    `http_test.go:128` assertion with: edit allowed to capable node, refused to non-capable; signature
@@ -403,9 +462,12 @@ Each issue: its own branch, TDD (failing test first), real deps, acceptance list
    `QwenImage21Pipeline` references removed, with a test importing the real pipeline class; tests run
    the real ComfyUI.
 6. **[inferweave] Mask compositing and edit parameter mapping in the worker.** Accept: `size`,
-   `quality`, `n`, mask rules of sections 6.2 and 7 with real-ComfyUI tests.
+   `quality`, `n`, mask rules of sections 6.2 and 7 with real-ComfyUI tests; the section 7.1 saturating
+   parse, `DIMCAP` clamp, snapping algorithm and startup configuration check (worker refuses to start
+   on a bad `IW_MIN_PIXELS`/`IW_MAX_PIXELS`), with the section 9 unit and property tests.
 7. **[gateway] Edit admission probe.** Accept: real `POST /v1/images/edits` probe with fixture;
-   capability admitted only on pass; budget clamp 30..300 s retained; probe budget includes warm-up.
+   `image_editing` capability admitted only on pass, on top of the existing generation probe (edit-only
+   admission waits on the owed spec 14 amendment); budget clamp 30..300 s retained; probe budget includes warm-up.
 8. **[inferweave] `deploy/bender/` image-node profile, unit and start script.** Accept: the three files
    of section 5.1 committed with no secrets; shellcheck and `systemd-analyze verify` clean; documented
    operator steps.
@@ -418,7 +480,8 @@ Each issue: its own branch, TDD (failing test first), real deps, acceptance list
     `validate_specs.py` and the OpenAPI lint pass; no other spec is changed.
 11. **[specs] ADR and OPEN_GATES entries; task-graph registration.** Accept: ADR records the section 3
     decisions AND the substrate exception of section 4.1 (or the containerised alternative if the user
-    chooses it); `validate_specs.py` passes; owed proofs listed.
+    chooses it), the owed spec 14 "Admission probe" amendment (edit probe, edit-only workers) and the
+    action code and `retryable` for the edits-route `NO_DEPLOYMENT`/`NO_CAPABILITY`; `validate_specs.py` passes; owed proofs listed.
 12. **[manual, gated] Bender image-node run and measurements.** Accept: section 9 manual run executed by
     an operator under section 10; measured VRAM, seconds/image and cold-load time recorded in `evidence/`.
 
@@ -428,6 +491,8 @@ Risks:
 
 - **Probe budget.** A 20B first load plus warm-up may exceed the 300 s probe ceiling (section 6.5).
 - **Quality of the 8-step Lightning LoRA** on 2512/2511 is unverified.
+- **Edit-only admission** needs the owed spec 14 "Admission probe" amendment (section 6.5, section 8);
+  until then edit workers also serve generations.
 - **Pending approval** delays first availability and each re-enrollment if identity is not stable.
 
 Open questions:
@@ -453,6 +518,6 @@ section 3 and the substrate exception of section 4.1, and (per `AGENTS.md`)
 `contracts/feature-registry.json`, `contracts/canonical-task-graph.json`,
 `implementation/CANONICAL_IMPLEMENTATION_SEQUENCE.md`, task cards, and coverage files updated in that
 change. This proposal does not make those changes (issue 11); `implementation/SPEC_TASK_COVERAGE.md`
-carries an `owed` line for it. Unsatisfied: every test in section 9; the spec 02, OpenAPI and conformance changes for `POST /v1/images/edits` (issue 10); the action code and `retryable` for `NO_DEPLOYMENT`/`NO_CAPABILITY` (section 4, with the section 4 precedence rule); the licence check Q1; all
-measurements. These are recorded in `OPEN_GATES.md` as unsatisfied. Spec 06, the contracts,
+carries an `owed` line for it. Unsatisfied: every test in section 9; the spec 02, OpenAPI and conformance changes for `POST /v1/images/edits` (issue 10); the action code and `retryable` for `NO_DEPLOYMENT`/`NO_CAPABILITY` on the edits route (section 4, with the section 4 precedence rule); the spec 14 "Admission probe" amendment for edit-only workers (section 6.5, section 8); the licence check Q1; all
+measurements. These are recorded in `OPEN_GATES.md` as unsatisfied. Spec 06, spec 14, the contracts,
 `scripts/validate_specs.py` and `implementation/ERROR_SEMANTICS.md` are unchanged by this proposal.
