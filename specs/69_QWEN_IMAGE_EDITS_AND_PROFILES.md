@@ -95,7 +95,11 @@ bender (one RTX 4090): the image node and the Qwen4 text node cannot co-reside (
   **Precedence (one rule):** for an edits request, if any `pending` node would provide `image_editing`
   once approved, the answer is `NO_DEPLOYMENT` (the capability is on its way; the condition is
   operator approval); only when no approved AND no pending node has `image_editing` is the answer
-  `NO_CAPABILITY`. `NO_DEPLOYMENT` is therefore checked first; the two never co-occur.
+  `NO_CAPABILITY`. `NO_DEPLOYMENT` is therefore checked first; the two never co-occur. An approved
+  node that serves only generation counts as no `image_editing` node: an edits request then gets
+  `NO_CAPABILITY` (or `NO_DEPLOYMENT` while an editing node is pending). A generations request is
+  unaffected by edit nodes: with no approved node serving generation it gets `NO_DEPLOYMENT`, and
+  `NO_CAPABILITY` is never returned for generations.
   Spec 06's condition table has no row for either code; the action code and `retryable` value for them
   are owed to the ADR (issue 11), not defined here. It does not self-approve; the fleet rule that Slurm nodes
   self-approve does not extend to Bender. Re-join approval policy under swapping is proposed spec 70 Q1.
@@ -325,15 +329,21 @@ extreme aspect (1x10^6, 10^6x1, 4096x1024, 1024x4096, 4097x1024, 100000x1); exac
 1328x1328, 1328x1329, 1329x1328, 2048x512, 2049x512, 16x16, the seven native sizes unchanged);
 a randomized sweep (at least 100,000 log-uniform pairs); a rejected explicit `size` (`axb`, `0x512`,
 `-512x512`, `512.5x512`) maps to 400 `invalid_request` with `param: "size"`; an invalid mask maps to
-400 `invalid_request` with `param: "mask"`; capacity precedence (pending image-editing node present
-gives `NO_DEPLOYMENT`; none approved and none pending gives `NO_CAPABILITY`); multipart parsing of
+400 `invalid_request` with `param: "mask"`; capacity precedence (edits: pending image-editing node present
+gives `NO_DEPLOYMENT` even with a generation-only node approved; no approved and no pending editing
+node gives `NO_CAPABILITY`; generations: no approved generation node gives `NO_DEPLOYMENT`, never
+`NO_CAPABILITY`); multipart parsing of
 `image[]`; id classification parser.
 
 **Integration** (real processes, real HTTP): edits with an input image of aspect beyond 4:1 and no
 `size` succeeds and the artifact records the snapped size (no 400); edits with an explicit bad `size`
 gets 400 `invalid_request` `param: "size"`; edits with one pending image-editing node and no approved
-one gets 503 `NO_DEPLOYMENT`, and after approval of a non-editing node only (no pending editing node)
-gets 503 `NO_CAPABILITY`; gateway plus a real ComfyUI-compatible worker process (the
+one gets 503 `NO_DEPLOYMENT`; with that pending editing node still present, approving a node that
+serves generation only still gets 503 `NO_DEPLOYMENT` (converse: pending editing node present); then
+the pending editing node is rejected (removed), and edits now get 503 `NO_CAPABILITY` (the
+generation-only approved node has no `image_editing`), while a generations request is served by that
+approved node; a generations request with no approved generation node gets 503 `NO_DEPLOYMENT`;
+gateway plus a real ComfyUI-compatible worker process (the
 real `iw-diffusion-worker` against a real ComfyUI on CPU or a small model in CI where no GPU) for the
 generations and edits routes, multipart and JSON; link-http signed multipart round trip and the
 allowlist (edit allowed to a capable node, refused to a non-capable one); edit probe admission and
