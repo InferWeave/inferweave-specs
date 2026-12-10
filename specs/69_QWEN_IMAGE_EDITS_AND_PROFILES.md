@@ -58,7 +58,7 @@ assumption.
 | F4 | `/v1/audio/transcriptions` is the multipart precedent. | `internal/proxy/multipart_model.go`, `proxy.go:409`, `alias_inference_client.go:274`, `alias_inference_signer.go:112` |
 | F5 | Request body cap is 32 MiB. The inference client has no overall timeout. | gateway proxy |
 | F6 | The admission probe `generateImage` in `cmd/gateway/probe_images.go` performs a real 512x512 4-step generation; `probe_budget_secs` is clamped to 30..300 s. An edit-only worker therefore needs an edit probe or must also answer generations. | `cmd/gateway/probe_images.go`; spec 14 "Admission probe" |
-| F7 | Bender: one RTX 4090 24 GB, 503 GiB RAM, no torch and no ComfyUI installed. Tenant `iw-qwen4-node.service` runs llama.cpp Qwen4-35B-A3B Q4_K_M, 262K context, 2 slots, 22.4 GiB VRAM, started by on-host `start-iw-node.sh` via `node join --link-only --engine llama.cpp`. Today it is a bare-host systemd unit; no Docker or NVIDIA container toolkit state on Bender was read for this spec. | on-host (not in any repo) |
+| F7 | Bender: one RTX 4090 24 GB, 503 GiB RAM, no torch and no ComfyUI installed. Tenant `iw-qwen4-node.service` runs llama.cpp Qwen4-35B-A3B Q4_K_M, 262K context, 2 slots, about 21.9 GiB VRAM used (22394 MiB of 24564 MiB, measured 2026-12-09, see spec 70 Appendix A), started by on-host `start-iw-node.sh` via `node join --link-only --engine llama.cpp`. Today it is a bare-host systemd unit; no Docker or NVIDIA container toolkit state on Bender was read for this spec. | on-host (not in any repo) |
 | F8 | Bender's configuration is in no repository. The rollout lock is the herdr-engineering control-plane `deploy-state.py` lock. | operator notes |
 | F9 | Template for the image node: inferweave `deploy/fry-node/start-node.sh` (`--engine comfyui --link-only`, endpoint `127.0.0.1:<port>`, `--context-supported 4096`). Engine enum lives in `crates/iw-core/src/node_advert.rs`. | inferweave repo |
 | F10 | `iw-diffusion` `workflow.rs` has only generic SD graphs (no `UNETLoader`/`CLIPLoader`/`VAELoader`, no Qwen edit-encode graph, no Lightning LoRA). `iw-diffusion-worker` maps one `IW_DIFFUSION_COMFY_CKPT` to both models. `diffusers_backend.py` references `Qwen-Image-2.1`/`QwenImage21Pipeline`. | inferweave repo |
@@ -225,7 +225,7 @@ services:
   needs no inbound host port and no host-local service; if verification shows it does, that is a change
   to this section, not a silent host-network switch.
 - **GPU:** the reservation needs the NVIDIA Container Toolkit (section 4.1, TO VERIFY on Bender). One
-  GPU, one tenant at a time: starting this service while Qwen4 holds the 22.4 GiB is not supported
+  GPU, one tenant at a time: starting this service while Qwen4 holds the about 21.9 GiB is not supported
   (proposed spec 70). Boot-time start order against the Qwen4 tenant is left to the operator and
   proposed spec 70; `restart: on-failure:5` does not claim to solve it.
 - **Read-only weights:** a write to `/models` from the container fails.
