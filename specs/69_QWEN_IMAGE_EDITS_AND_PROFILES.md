@@ -31,8 +31,8 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
    RTX 4090 on host `bender`, through InferWeave, behind `llm.metabolomics.us`.
 2. Add `POST /v1/images/edits` to the production Go gateway (OpenAI-compatible multipart plus a JSON
    variant), in scope now, not deferred.
-3. Put the image node's profile, start script and unit under version control as a proposal (section 5).
-4. Record the deployment-substrate exception (bare-host systemd) as an ADR-gated proposal (section 4.1).
+3. Put the image node's profile, Compose file and start script under version control as a proposal (section 5).
+4. Run the image node as a Docker Engine + Compose service with an NVIDIA GPU reservation (owner decision 2026-12-09, section 4.1).
 
 ### Non-goals
 
@@ -58,7 +58,7 @@ assumption.
 | F4 | `/v1/audio/transcriptions` is the multipart precedent. | `internal/proxy/multipart_model.go`, `proxy.go:409`, `alias_inference_client.go:274`, `alias_inference_signer.go:112` |
 | F5 | Request body cap is 32 MiB. The inference client has no overall timeout. | gateway proxy |
 | F6 | The admission probe `generateImage` in `cmd/gateway/probe_images.go` performs a real 512x512 4-step generation; `probe_budget_secs` is clamped to 30..300 s. An edit-only worker therefore needs an edit probe or must also answer generations. | `cmd/gateway/probe_images.go`; spec 14 "Admission probe" |
-| F7 | Bender: one RTX 4090 24 GB, 503 GiB RAM, no torch and no ComfyUI installed. Tenant `iw-qwen4-node.service` runs llama.cpp Qwen4-35B-A3B Q4_K_M, 262K context, 2 slots, 22.4 GiB VRAM, started by on-host `start-iw-node.sh` via `node join --link-only --engine llama.cpp`. It is a bare-host systemd unit; Bender is not containerised. | on-host (not in any repo) |
+| F7 | Bender: one RTX 4090 24 GB, 503 GiB RAM, no torch and no ComfyUI installed. Tenant `iw-qwen4-node.service` runs llama.cpp Qwen4-35B-A3B Q4_K_M, 262K context, 2 slots, 22.4 GiB VRAM, started by on-host `start-iw-node.sh` via `node join --link-only --engine llama.cpp`. Today it is a bare-host systemd unit; no Docker or NVIDIA container toolkit state on Bender was read for this spec. | on-host (not in any repo) |
 | F8 | Bender's configuration is in no repository. The rollout lock is the herdr-engineering control-plane `deploy-state.py` lock. | operator notes |
 | F9 | Template for the image node: inferweave `deploy/fry-node/start-node.sh` (`--engine comfyui --link-only`, endpoint `127.0.0.1:<port>`, `--context-supported 4096`). Engine enum lives in `crates/iw-core/src/node_advert.rs`. | inferweave repo |
 | F10 | `iw-diffusion` `workflow.rs` has only generic SD graphs (no `UNETLoader`/`CLIPLoader`/`VAELoader`, no Qwen edit-encode graph, no Lightning LoRA). `iw-diffusion-worker` maps one `IW_DIFFUSION_COMFY_CKPT` to both models. `diffusers_backend.py` references `Qwen-Image-2.1`/`QwenImage21Pipeline`. | inferweave repo |
@@ -72,6 +72,7 @@ assumption.
 - **D2 Image node approval and probe budget.** The new image node joins `pending` until console
   approval; the first image after the node comes up includes load time, so the probe budget accounts
   for it (section 6.5).
+- **D3 Docker Compose substrate (owner decision 2026-12-09).** Docker is preferred for separation: Bender tenants run as Docker Compose services, not bare-host systemd units (section 4.1).
 
 ## 4. Architecture
 
@@ -118,23 +119,24 @@ bender (one RTX 4090): the image node and the Qwen4 text node cannot co-reside (
   Spec 06's condition table has no row for either code; the action code and `retryable` value for them
   are owed to the ADR (issue 11), not defined here.
 
-### 4.1 Deployment substrate (ADR-gated exception)
+### 4.1 Deployment substrate: Docker Compose (decided, D3)
 
-`AGENTS.md` ("Required deployment architecture") requires Docker Engine plus Compose for persistent
-services and nodes, and a new substrate requires an ADR. This proposal deviates:
+Owner decision 2026-12-09: Docker is preferred for separation, so Bender tenants run as Docker Compose
+services, not bare-host systemd units. This conforms to `AGENTS.md` ("Required deployment
+architecture": persistent services and nodes run on Docker Engine + Compose), so no substrate exception
+and no substrate ADR exist.
 
-- **Precedent (verified fact F7):** Bender's existing tenant `iw-qwen4-node.service` is already a
-  bare-host systemd unit started by an on-host `start-iw-node.sh`.
-- **Choice proposed:** the image node (host ComfyUI with torch/CUDA) runs as a bare-host systemd unit,
-  beside the existing Qwen4 unit, so that the two tenants of one GPU are managed the same way. The swap
-  controller of proposed spec 70 stops and starts host units and confirms the GPU is empty, which a
-  container cannot do without host-level privileges over the other tenant.
-- **Status:** an exception requiring an ADR; it is not accepted by this document. The ADR (issue 11)
-  must record it or reject it. Until then nothing is deployed (section 10).
-- **Alternative (Q8):** Docker Compose with the NVIDIA container runtime for the image node (and,
-  under proposed spec 70, controller-managed containers). This conforms to `AGENTS.md` but would also
-  change the existing Qwen4 tenant (migration of `iw-qwen4-node.service`), outside this proposal's scope
-  unless the user chooses it.
+- **Image node:** a Docker Engine + Compose service with an NVIDIA GPU reservation (section 5.1). Not
+  deployed by this spec.
+- **Existing Qwen4 tenant:** `iw-qwen4-node.service` is a systemd unit today (F7). Migrating it into a
+  Compose service is an owed rollout step (section 10, step 8), gated by the Bender rollout lock and
+  `herdr-deploy` rules. Until it is done the Qwen4 tenant is unchanged.
+- **Prerequisites, TO VERIFY on Bender (owed, not measured now):** Docker Engine and Compose v2 present;
+  NVIDIA Container Toolkit installed and registered with Docker, so a container with the GPU reservation
+  sees the 4090 (`nvidia-smi` inside the container).
+- **Swap controller (proposed spec 70):** it would stop and start Compose services instead of host
+  units. The privilege it needs over the other tenant's container (for example Docker socket access) and
+  how it confirms the GPU is empty are spec 70's to define; nothing here depends on it.
 
 ## 5. Model ids and profile
 
@@ -158,21 +160,24 @@ New directory in the inferweave repo (not this specs repo): `deploy/bender/`. Fi
 | File | Purpose |
 |------|---------|
 | `profiles/qwen-image.env` | env for the image node |
-| `systemd/iw-qwen-image-node.service` | unit |
-| `start-image-node.sh` | derived from `deploy/fry-node/start-node.sh` |
+| `compose/qwen-image-node.yaml` | Compose service (snippet below) |
+| `start-image-node.sh` | container entrypoint, derived from `deploy/fry-node/start-node.sh` |
 
-The Qwen4 profile (`profiles/qwen4-text.env`), `swap-controller.toml` and the controller unit are owned
-by proposed spec 70, which uses the same directory.
+The image reference is pinned by digest. Building that image (ComfyUI, torch/CUDA, the node binary) is
+part of issue 8; no image exists today.
+
+The Qwen4 profile (`profiles/qwen4-text.env`), `swap-controller.toml` and the controller service are owned
+by proposed spec 70, which uses the same directory (its Qwen4 Compose definition is owed, section 10 step 8).
 
 `profiles/qwen-image.env` (proposal; flags are ASSUMPTIONS until measured):
 
 ```
 IW_ENGINE=comfyui
 IW_LINK_ONLY=1
-IW_COMFY_ENDPOINT=127.0.0.1:8188          # port ASSUMPTION; must not collide with Qwen4's
+IW_COMFY_ENDPOINT=127.0.0.1:8188          # inside the container; not published to the host (port ASSUMPTION)
 IW_CONTEXT_SUPPORTED=4096                 # as fry-node
 IW_MODELS=qwen-image-2512-modality-image-quant-fp8,qwen-image-edit-2511-modality-image-quant-fp8
-IW_DIFFUSION_COMFY_UNET_GEN=<path>        # five settings replace the single IW_DIFFUSION_COMFY_CKPT (F10); table below
+IW_DIFFUSION_COMFY_UNET_GEN=<path>        # container path under /models (read-only mount); five settings replace the single IW_DIFFUSION_COMFY_CKPT (F10); table below
 IW_DIFFUSION_COMFY_UNET_EDIT=<path>
 IW_DIFFUSION_COMFY_VAE=<path>             # shared
 IW_DIFFUSION_COMFY_TEXT_ENCODER=<path>    # shared
@@ -185,8 +190,48 @@ IW_MAX_PIXELS=1763584                     # section 7 (1328x1328, largest native
 Comfy launch flags (ASSUMPTION, to be settled by measurement): `--listen 127.0.0.1 --port 8188
 --disable-auto-launch --highvram` (try `--lowvram` if the 4090 OOMs), no `--cpu`.
 
-Secrets (node join tokens, API keys) MUST NOT be committed; the unit reads them from an on-host
-environment file outside the repo.
+Compose service (proposal; image digest, host paths and timings are ASSUMPTIONS until verified on Bender):
+
+```yaml
+services:
+  iw-qwen-image-node:
+    image: <registry>/iw-qwen-image-node@sha256:<digest>
+    entrypoint: ["/opt/iw/start-image-node.sh"]
+    env_file:
+      - ../profiles/qwen-image.env
+      - /etc/inferweave/bender/image-node.secrets.env   # on-host, outside the repo
+    restart: on-failure:5            # bounded; no unbounded restart loop
+    volumes:
+      - /srv/models/qwen-image:/models:ro   # weights and LoRA, read-only
+    tmpfs:
+      - /opt/comfyui/output          # ComfyUI scratch; artifacts leave through the node, not this path
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8188/system_stats"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 300s             # cold load of a 20B model
+```
+
+- **Network:** the default bridge network, no `network_mode: host`, no published ports. ComfyUI listens
+  inside the container only; the node makes outbound connections to the gateway. ASSUMPTION: node join
+  needs no inbound host port and no host-local service; if verification shows it does, that is a change
+  to this section, not a silent host-network switch.
+- **GPU:** the reservation needs the NVIDIA Container Toolkit (section 4.1, TO VERIFY on Bender). One
+  GPU, one tenant at a time: starting this service while Qwen4 holds the 22.4 GiB is not supported
+  (proposed spec 70). Boot-time start order against the Qwen4 tenant is left to the operator and
+  proposed spec 70; `restart: on-failure:5` does not claim to solve it.
+- **Read-only weights:** a write to `/models` from the container fails.
+
+Secrets (node join tokens, API keys) MUST NOT be committed; the Compose service reads them from an
+on-host env file outside the repo.
 
 Weight settings (exactly five variables; they replace the single `IW_DIFFUSION_COMFY_CKPT`, which stays
 for SD back-compat only):
@@ -425,6 +470,11 @@ generations and edits routes, multipart and JSON; link-http signed multipart rou
 allowlist (edit allowed to a capable node, refused to a non-capable one); edit probe admission and
 refusal.
 
+**Docker (real Docker, no mocks; issue 8)**: `docker compose config` accepts the Compose file; the
+service starts from the pinned image on a Docker host and reaches `healthy`, and a write to `/models`
+fails; no secret appears in the committed files; no `network_mode: host` and no published port. The GPU
+reservation and the NVIDIA toolkit check run only on Bender and are `owed` (section 9, last block).
+
 **Smoke**: after any deploy of gateway or node, one 512x512 4-step generation and one edit request succeed.
 
 **E2E**: through a `llm.metabolomics.us`-equivalent real gateway, API-level real HTTP for generations
@@ -432,7 +482,7 @@ and edits (multipart and JSON, mask, 413, 400 cases); Playwright CLI (`npx playw
 console surface is touched (none in this spec).
 
 **Real-GPU Bender run (manual/gated, section 10):** with the rollout lock held and operator approval:
-image node started by hand, enrolled and approved, one generation and one edit succeed. Records peak
+image node Compose service brought up by hand (`docker compose up`), enrolled and approved, one generation and one edit succeed. Records peak
 VRAM on the 4090 (replacing the R9700 figure, F11), seconds per image (replacing the unmeasured figure,
 F12) and cold-load time. Cannot run in CI; recorded as `owed` until an operator executes it.
 
@@ -448,15 +498,24 @@ Actions).
    repository; treat as an operator-supplied value to be confirmed against `herdr-deploy` usage)**.
 4. Never restore config backups wholesale; edit only the named files; keep the previous
    `start-iw-node.sh` and unit files as preserved known-good rollback artifacts (AGENTS.md GPU safety).
-5. Install the ComfyUI environment (torch/CUDA, ComfyUI, weights) outside the Qwen4 path (Bender has
-   none, F7); verify with the Qwen4 node still serving. Because the GPU cannot hold both tenants, the
-   first image run happens in an operator-scheduled window with Qwen4 stopped by hand, or after
-   proposed spec 70 is deployed.
-6. Enroll the image node, approve in console, run the section 9 Bender run.
-7. After a successful deploy, re-pin `herdr-deploy` to the deployed sha (`install-deploy-tool.py
+5. Verify the section 4.1 prerequisites on Bender (Docker Engine, Compose v2, NVIDIA Container Toolkit,
+   `nvidia-smi` inside a container) with the Qwen4 node still serving; install any that are missing only
+   under this gate.
+6. Pull the pinned image and place the weights on the host for the read-only mount (Bender has no
+   torch or ComfyUI, F7); verify with the Qwen4 node still serving. Because the GPU cannot hold both
+   tenants, the first image run happens in an operator-scheduled window with Qwen4 stopped by hand, or
+   after proposed spec 70 is deployed.
+7. Enroll the image node, approve in console, run the section 9 Bender run.
+8. **Migrate Qwen4 into a Compose service (OWED, not done now).** Same gate (lock, rollout-owner record,
+   `herdr-deploy`), operator-run, in its own window: write the Qwen4 Compose definition (GPU
+   reservation, read-only model volume, healthcheck) in `deploy/bender/`, stop `iw-qwen4-node.service`,
+   start the Compose service, confirm it serves, and keep the unit and `start-iw-node.sh` as preserved
+   rollback artifacts. Until then Qwen4 stays a systemd unit.
+9. After a successful deploy, re-pin `herdr-deploy` to the deployed sha (`install-deploy-tool.py
    --ref <deployed sha>` per operator notes) so the tool and fleet agree.
-8. Rollback: stop the image unit and restart `iw-qwen4-node`; preserved artifacts from step 4 are the source.
-9. No ssh, deploy or fleet change is authorized by this document.
+10. Rollback: `docker compose stop` the image service and restart Qwen4 (the preserved systemd unit, or
+    its Compose service after step 8); preserved artifacts from step 4 are the source.
+11. No ssh, deploy or fleet change is authorized by this document.
 
 ## 11. Issue breakdown (ordered; small; autospec/subagent suitable)
 
@@ -485,9 +544,10 @@ Each issue: its own branch, TDD (failing test first), real deps, acceptance list
 7. **[gateway] Edit admission probe.** Accept: real `POST /v1/images/edits` probe with fixture;
    `image_editing` capability admitted only on pass, on top of the existing generation probe (edit-only
    admission waits on the owed spec 14 amendment); budget clamp 30..300 s retained; probe budget includes warm-up.
-8. **[inferweave] `deploy/bender/` image-node profile, unit and start script.** Accept: the three files
-   of section 5.1 committed with no secrets; shellcheck and `systemd-analyze verify` clean; documented
-   operator steps.
+8. **[inferweave] `deploy/bender/` image-node profile, Compose file, start script and image.** Accept: the
+   files of section 5.1 and the image build committed with no secrets; shellcheck clean; the real-Docker
+   checks of section 9 (`docker compose config`, healthy start, read-only weights, no host network, no
+   published port) pass; documented operator steps including the section 4.1 prerequisites.
 9. **[inferweave] Replace `with_fake` tests on touched image paths with real-dependency tests.**
    Accept: no fake remains on paths touched by issues 5 and 6.
 10. **[specs] Public API proposal: spec 02, OpenAPI and conformance for `POST /v1/images/edits`.** Accept:
@@ -496,11 +556,13 @@ Each issue: its own branch, TDD (failing test first), real deps, acceptance list
     for multipart, JSON, `image[]` up to 4, mask rules, size snapping (section 7.1) and the `invalid_request` `param` cases for `size` and `mask`;
     `validate_specs.py` and the OpenAPI lint pass; no other spec is changed.
 11. **[specs] ADR and OPEN_GATES entries; task-graph registration.** Accept: ADR records the section 3
-    decisions AND the substrate exception of section 4.1 (or the containerised alternative if the user
-    chooses it), the owed spec 14 "Admission probe" amendment (edit probe, edit-only workers) and the
+    decisions (including D3 as an already-conformant choice, no exception), the owed spec 14 "Admission probe" amendment (edit probe, edit-only workers) and the
     action code and `retryable` for the edits-route `NO_DEPLOYMENT`/`NO_CAPABILITY`; `validate_specs.py` passes; owed proofs listed.
 12. **[manual, gated] Bender image-node run and measurements.** Accept: section 9 manual run executed by
     an operator under section 10; measured VRAM, seconds/image and cold-load time recorded in `evidence/`.
+13. **[manual, gated, OWED] Migrate the Qwen4 tenant to Compose** (section 10 step 8). Accept: Qwen4 served by
+    its Compose service on Bender with the previous unit preserved for rollback; not part of this proposal's
+    implementation.
 
 ## 12. Risks and open questions
 
@@ -510,6 +572,8 @@ Risks:
 - **Quality of the 8-step Lightning LoRA** on 2512/2511 is unverified.
 - **Edit-only admission** needs the owed spec 14 "Admission probe" amendment (section 6.5, section 8);
   until then edit workers also serve generations.
+- **Docker prerequisites unverified.** Docker Engine, Compose and the NVIDIA Container Toolkit on Bender
+  are not verified (section 4.1); the GPU reservation cannot work without the toolkit.
 - **Pending approval** delays first availability and each re-enrollment if identity is not stable.
 
 Open questions:
@@ -524,14 +588,15 @@ Open questions:
 - Q6. One node advertising two ids, or two joins to one endpoint.
 - Q7. Measure the supported size range on the 4090 (quality at 512x512 versus native sizes; VRAM at
   `IW_MAX_PIXELS`, 1.76 MP); the section 7 defaults are ASSUMPTIONs.
-- Q8. Substrate: bare-host systemd (proposed exception, section 4.1) versus containers (Docker Compose
-  with the NVIDIA runtime); user decision required.
+- Q8. **DECIDED (owner decision 2026-12-09, D3): Docker Compose.** Bare-host systemd is rejected for
+  Bender tenants (section 4.1). Remaining and owed: verify the Docker/NVIDIA toolkit prerequisites;
+  migrate Qwen4 (section 10 step 8).
 - Q9. `--checkpoint-memory 48g`: unverified in repos; confirm.
 
 ### Acceptance and gates
 
 Acceptance of this proposal requires an ADR in `decisions/` recording the user-approved decisions of
-section 3 and the substrate exception of section 4.1, and (per `AGENTS.md`)
+section 3 (the substrate needs no ADR: it follows `AGENTS.md`), and (per `AGENTS.md`)
 `contracts/feature-registry.json`, `contracts/canonical-task-graph.json`,
 `implementation/CANONICAL_IMPLEMENTATION_SEQUENCE.md`, task cards, and coverage files updated in that
 change. This proposal does not make those changes (issue 11); `implementation/SPEC_TASK_COVERAGE.md`
