@@ -724,8 +724,7 @@ Open questions:
 Acceptance requires an ADR in `decisions/` recording the user-approved decisions of section 3, and (per
 `AGENTS.md`) `contracts/feature-registry.json`, `contracts/canonical-task-graph.json`,
 `implementation/CANONICAL_IMPLEMENTATION_SEQUENCE.md`, task cards and coverage files updated in that
-change. This proposal does not make those changes (issue 8); `implementation/SPEC_TASK_COVERAGE.md`
-carries an `owed` line for it. Unsatisfied: every test in section 10 and all measurements; recorded in
+change. The [proposal](../decisions/2026-12-22-bender-swap-qualification.md) and `P4-T16` register outstanding work only. Unsatisfied: every test in section 10 and all measurements; recorded in
 `OPEN_GATES.md`. Spec 06, the contracts, `scripts/validate_specs.py` and
 `implementation/ERROR_SEMANTICS.md` are unchanged by this proposal.
 

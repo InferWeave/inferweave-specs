@@ -1678,6 +1678,36 @@ Rules:
 
 **Notes:** Review-only.
 
+### P4-T15 — Qualify isolated image generation and edit profiles
+
+**Depends on:** P4-T11
+
+**Outcome:** Verify each image profile and its capabilities independently before admission.
+
+**Required tests:**
+- Run spec 69 section 9 including pending admission, cold probes and edit routing precedence.
+- Verify licence, artifact provenance, peak GPU memory and rollback separately for each profile.
+
+### P4-T16 — Qualify exclusive node model switching
+
+**Depends on:** P4-T15, P3-T25
+
+**Outcome:** Reconcile one durable controller per allocation with verified demand, coverage and safe rollback.
+
+**Required tests:**
+- Run spec 70 section 10 on real GPUs including empty checks, restart and quarantine.
+- Race cancellation, lost coverage, active requests and competing owners against each transition.
+
+### P4-T17 — Verify gateway swap feedback and ledger
+
+**Depends on:** P4-T16
+
+**Outcome:** Expose measured availability and retry guidance with durable gateway audit history.
+
+**Required tests:**
+- Run spec 71 section 11 including streaming, cancellation, deadlines and ledger recovery.
+- Compare protocol, console and MCP policy state and verify placement, fallback and measured ETA under load.
+
 ## Phase 5 — Regional / Federated Production
 
 ### P5-T01 — Multi-gateway stateless control services

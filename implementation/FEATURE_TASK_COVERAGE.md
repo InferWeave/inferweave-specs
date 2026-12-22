@@ -24,6 +24,9 @@ Features: **92**
 | `IW-RAG-001` Agentic RAG/provenance | P1 | 4 | node | `P4-T07` |
 | `IW-LSP-001` LSP/tool capability brokering | P2 | 4 | node | `P4-T08` |
 | `IW-IMG-001` Distributed image generation/editing | P1 | 4 | control-plane+node | `P4-T10`, `P4-T11` |
+| `IW-IMG-003` Qualify isolated image generation and edit profiles | P1 | 4 | control-plane+node | `P4-T15` |
+| `IW-SWAP-001` Qualify exclusive node model switching | P1 | 4 | control-plane+node | `P4-T16` |
+| `IW-SWAP-002` Verify gateway swap feedback and ledger | P1 | 4 | control-plane+node | `P4-T17` |
 | `IW-IMG-002` Deterministic annotated technical images + vision QA | P2 | 4 | node | `P4-T12` |
 | `IW-JOB-001` Durable async jobs/events/artifacts | P1 | 3 | control-plane | `P4-T01`, `P4-T02` |
 | `IW-CI-001` Build history/logs/Pi review dashboard | P1 | 3 | control-plane | `P4-T06` |

@@ -120,6 +120,9 @@ Total tasks: **168**
 | `P4-T12` | 4 | C85 | P4-T11 | Deterministic technical annotation + vision QA |
 | `P4-T13` | 4 | C70 | P4-T05, P4-T12 | Optional bounded public playground behind decision gate |
 | `P4-T14` | 4 | C100 | P4-T06, P4-T08, P4-T12 | Phase-4 capability/UX review |
+| `P4-T15` | 4 | C85 | P4-T11 | Qualify isolated image generation and edit profiles |
+| `P4-T16` | 4 | C85 | P4-T15, P3-T25 | Qualify exclusive node model switching |
+| `P4-T17` | 4 | C85 | P4-T16 | Verify gateway swap feedback and ledger |
 | `P5-T01` | 5 | C85 | P4-T14 | Multi-gateway stateless control services |
 | `P5-T02` | 5 | C85 | P5-T01, P2-T03 | Regional presence/sharded telemetry ingestion |
 | `P5-T03` | 5 | C80 | P5-T02, P3-T08 | Regional relay failover and routing locality |

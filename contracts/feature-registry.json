@@ -1392,6 +1392,39 @@
       "canonical_tasks": [
         "P2-T29"
       ]
+    },
+    {
+      "id": "IW-IMG-003",
+      "name": "Qualify isolated image generation and edit profiles",
+      "phase": 4,
+      "priority": "P1",
+      "status": "required_later",
+      "owner_component": "control-plane+node",
+      "canonical_tasks": [
+        "P4-T15"
+      ]
+    },
+    {
+      "id": "IW-SWAP-001",
+      "name": "Qualify exclusive node model switching",
+      "phase": 4,
+      "priority": "P1",
+      "status": "required_later",
+      "owner_component": "control-plane+node",
+      "canonical_tasks": [
+        "P4-T16"
+      ]
+    },
+    {
+      "id": "IW-SWAP-002",
+      "name": "Verify gateway swap feedback and ledger",
+      "phase": 4,
+      "priority": "P1",
+      "status": "required_later",
+      "owner_component": "control-plane+node",
+      "canonical_tasks": [
+        "P4-T17"
+      ]
     }
   ]
 }

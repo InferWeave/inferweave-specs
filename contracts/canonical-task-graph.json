@@ -4750,6 +4750,76 @@
       "notes": "Not implemented and not yet planned: the design defers this phase to its own plan after first scope results exist. Registered so the owed work is traceable, not to schedule it. Operator-launched cluster work follows the ucd-hpc guidance; protected R9700 allocations are never eligible without explicit configuration (specs 33 and 46).",
       "proof_status": "owed",
       "proof_owed_by": "P2-T29"
+    },
+    {
+      "id": "P4-T15",
+      "phase": 4,
+      "title": "Qualify isolated image generation and edit profiles",
+      "depends_on": [
+        "P4-T11"
+      ],
+      "specs": [
+        "69_QWEN_IMAGE_EDITS_AND_PROFILES"
+      ],
+      "features": [
+        "IW-IMG-003"
+      ],
+      "context_class": "C85",
+      "outcome": "Verify each image profile and its capabilities independently before admission.",
+      "required_tests": [
+        "Run spec 69 section 9 including pending admission, cold probes and edit routing precedence.",
+        "Verify licence, artifact provenance, peak GPU memory and rollback separately for each profile."
+      ],
+      "notes": "Proposal only. Acceptance, contract amendments and deployment remain gated.",
+      "proof_status": "owed",
+      "proof_owed_by": "P4-T15"
+    },
+    {
+      "id": "P4-T16",
+      "phase": 4,
+      "title": "Qualify exclusive node model switching",
+      "depends_on": [
+        "P4-T15",
+        "P3-T25"
+      ],
+      "specs": [
+        "70_NODE_MODEL_SWAP_CONTROLLER"
+      ],
+      "features": [
+        "IW-SWAP-001"
+      ],
+      "context_class": "C85",
+      "outcome": "Reconcile one durable controller per allocation with verified demand, coverage and safe rollback.",
+      "required_tests": [
+        "Run spec 70 section 10 on real GPUs including empty checks, restart and quarantine.",
+        "Race cancellation, lost coverage, active requests and competing owners against each transition."
+      ],
+      "notes": "Proposal only. Acceptance, contract amendments and deployment remain gated.",
+      "proof_status": "owed",
+      "proof_owed_by": "P4-T16"
+    },
+    {
+      "id": "P4-T17",
+      "phase": 4,
+      "title": "Verify gateway swap feedback and ledger",
+      "depends_on": [
+        "P4-T16"
+      ],
+      "specs": [
+        "71_GATEWAY_SWAP_FEEDBACK_LEDGER"
+      ],
+      "features": [
+        "IW-SWAP-002"
+      ],
+      "context_class": "C85",
+      "outcome": "Expose measured availability and retry guidance with durable gateway audit history.",
+      "required_tests": [
+        "Run spec 71 section 11 including streaming, cancellation, deadlines and ledger recovery.",
+        "Compare protocol, console and MCP policy state and verify placement, fallback and measured ETA under load."
+      ],
+      "notes": "Proposal only. Acceptance, contract amendments and deployment remain gated.",
+      "proof_status": "owed",
+      "proof_owed_by": "P4-T17"
     }
   ]
 }

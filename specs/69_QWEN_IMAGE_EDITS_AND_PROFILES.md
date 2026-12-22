@@ -599,7 +599,6 @@ Acceptance of this proposal requires an ADR in `decisions/` recording the user-a
 section 3 (the substrate needs no ADR: it follows `AGENTS.md`), and (per `AGENTS.md`)
 `contracts/feature-registry.json`, `contracts/canonical-task-graph.json`,
 `implementation/CANONICAL_IMPLEMENTATION_SEQUENCE.md`, task cards, and coverage files updated in that
-change. This proposal does not make those changes (issue 11); `implementation/SPEC_TASK_COVERAGE.md`
-carries an `owed` line for it. Unsatisfied: every test in section 9; the spec 02, OpenAPI and conformance changes for `POST /v1/images/edits` (issue 10); the action code and `retryable` for `NO_DEPLOYMENT`/`NO_CAPABILITY` on the edits route (section 4, with the section 4 precedence rule); the spec 14 "Admission probe" amendment for edit-only workers (section 6.5, section 8); the licence check Q1; all
+change. The [proposal](../decisions/2026-12-22-bender-swap-qualification.md) and `P4-T15` register outstanding work only. Unsatisfied: every test in section 9; the spec 02, OpenAPI and conformance changes for `POST /v1/images/edits` (issue 10); the action code and `retryable` for `NO_DEPLOYMENT`/`NO_CAPABILITY` on the edits route (section 4, with the section 4 precedence rule); the spec 14 "Admission probe" amendment for edit-only workers (section 6.5, section 8); the licence check Q1; all
 measurements. These are recorded in `OPEN_GATES.md` as unsatisfied. Spec 06, spec 14, the contracts,
 `scripts/validate_specs.py` and `implementation/ERROR_SEMANTICS.md` are unchanged by this proposal.
