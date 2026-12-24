@@ -94,6 +94,7 @@ Total tasks: **168**
 | `P3-T12` | 3 | C75 | P1-T07, P2-T22 | PromptStore object-storage tiering |
 | `P3-T13` | 3 | C80 | P2-T03, P2-T10 | Resource health baseline and degradation detector |
 | `P3-T14` | 3 | C75 | P3-T13, P2-T09 | Quarantine, diagnostics and recovery canaries |
+| `P3-T14A` | 3 | C80 | P1-T13, P1-T15, P1-T20 | Passive routing health: evidence, ejection and canary recovery |
 | `P3-T15` | 3 | C75 | P2-T07, P3-T02, P3-T03 | Demand forecasting and explainable pre-staging |
 | `P3-T16` | 3 | C80 | P2-T14, P2-T18, P0-T11 | Control-plane MCP read server |
 | `P3-T17` | 3 | C75 | P3-T16, P0-T04, P3-T01 | Local node/site diagnostic MCP |
@@ -123,7 +124,7 @@ Total tasks: **168**
 | `P4-T15` | 4 | C85 | P4-T11 | Qualify isolated image generation and edit profiles |
 | `P4-T16` | 4 | C85 | P4-T15, P3-T25 | Qualify exclusive node model switching |
 | `P4-T17` | 4 | C85 | P4-T16 | Verify gateway swap feedback and ledger |
-| `P5-T01` | 5 | C85 | P4-T14 | Multi-gateway stateless control services |
+| `P5-T01` | 5 | C85 | P4-T14 | Sharding by model across gateway pairs |
 | `P5-T02` | 5 | C85 | P5-T01, P2-T03 | Regional presence/sharded telemetry ingestion |
 | `P5-T03` | 5 | C80 | P5-T02, P3-T08 | Regional relay failover and routing locality |
 | `P5-T04` | 5 | C85 | P5-T02 | Federation/coordinator hierarchy |
@@ -170,6 +171,8 @@ Total tasks: **168**
 | `P5-T37` | 5 | C85 | P5-T36 | InferWeave Storage Phase 2: ingest leases, replication, TLS, federated grants and per-range hashes |
 | `P5-T38` | 5 | C85 | P5-T35, P1-T23, P1-T20B, P3-T25 | Managed persistent node onboarding, qualification and durable reconciliation |
 | `P5-T39` | 5 | C85 | P5-T35, P5-T33 | Site attestation: the Rust gateway attests the grant it enforces to a paid runtime that may join any gateway |
+| `P5-T40` | 5 | C85 | P5-T33 | Active/standby pair: roles, promotion, node fencing and cold start in the Rust gateway and node |
+| `P5-T41` | 5 | C85 | P5-T34, P5-T40 | Active/standby pair in the Go gateway |
 | `B-T01` | B | C75 | — | Runtime families and typed capabilities |
 | `B-T02` | B | C75 | B-T01 | Native `/inferweave/v1` control-plane and inference endpoints |
 | `B-T03` | B | C75 | B-T01 | Transactional runtime hot-swap lifecycle |

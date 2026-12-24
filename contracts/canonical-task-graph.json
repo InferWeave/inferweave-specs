@@ -2350,6 +2350,37 @@
       "notes": ""
     },
     {
+      "id": "P3-T14A",
+      "phase": 3,
+      "title": "Passive routing health: evidence, ejection and canary recovery",
+      "depends_on": [
+        "P1-T13",
+        "P1-T15",
+        "P1-T20"
+      ],
+      "specs": [
+        "31_RESOURCE_HEALTH_QUARANTINE",
+        "05_ROUTING_AFFINITY",
+        "08_CONNECTIVITY_DATA_PLANE",
+        "09_OBSERVABILITY_RECEIPTS"
+      ],
+      "features": [
+        "IW-HEALTH-001"
+      ],
+      "context_class": "C80",
+      "outcome": "A gateway stops sending client requests to a (service instance, model) pair that fails its canary or refuses dials, recovers it through bounded probes, and cannot be made to eject a healthy node by a client.",
+      "required_tests": [
+        "AC-PHEALTH-01..02: a fast-failing or refusing instance stops receiving client requests within the bound, and heartbeats do not undo it",
+        "AC-PHEALTH-03..05: client-caused failures, ignored outcomes and client-set probe markers never eject",
+        "AC-PHEALTH-06..09: single-probe recovery, bounded doubling, last-instance suppression and inconclusive canaries",
+        "AC-PHEALTH-10..13: precedence of other controls, affinity, demand neutrality, restart and per-gateway scope",
+        "AC-PHEALTH-14..15: frozen vocabulary, bounded metric labels and observe mode (contracts/passive-routing-health.json)"
+      ],
+      "notes": "Accepted by the owner 2026-12-24 for `observe` only (decisions/2026-12-24-proposed-passive-routing-health.md); `enforce` needs a separate decision. Independent of the resource detector in P3-T13.",
+      "proof_status": "owed",
+      "proof_owed_by": "P3-T14A"
+    },
+    {
       "id": "P3-T15",
       "phase": 3,
       "title": "Demand forecasting and explainable pre-staging",
@@ -3013,7 +3044,7 @@
     {
       "id": "P5-T01",
       "phase": 5,
-      "title": "Multi-gateway stateless control services",
+      "title": "Sharding by model across gateway pairs",
       "depends_on": [
         "P4-T14"
       ],
@@ -3024,11 +3055,11 @@
         "IW-SCALE-001"
       ],
       "context_class": "C85",
-      "outcome": "Remove single-instance assumptions from gateway/API/MCP and establish shared state/freshness semantics.",
+      "outcome": "Give each model one owning gateway pair and forward requests for it from other instances. Starts only when the spec 17 sharding trigger is met and its own decision is accepted.",
       "required_tests": [
-        "two-gateway failover",
-        "sticky control not required",
-        "concurrent route decisions"
+        "each model has exactly one owning pair",
+        "a non-owner forwards and never admits",
+        "an ownership change never admits one slot twice"
       ],
       "notes": ""
     },
@@ -4820,6 +4851,65 @@
       "notes": "Proposal only. Acceptance, contract amendments and deployment remain gated.",
       "proof_status": "owed",
       "proof_owed_by": "P4-T17"
+    },
+    {
+      "id": "P5-T40",
+      "phase": 5,
+      "title": "Active/standby pair: roles, promotion, node fencing and cold start in the Rust gateway and node",
+      "depends_on": [
+        "P5-T33"
+      ],
+      "specs": [
+        "17_SCALING_HA_REGIONS",
+        "47_NODE_JOIN_AND_HARDWARE_REGISTRATION",
+        "08_CONNECTIVITY_DATA_PLANE",
+        "45_PROTOCOL_V1"
+      ],
+      "features": [
+        "IW-SCALE-002"
+      ],
+      "context_class": "C85",
+      "outcome": "Implement the spec 17 active/standby pair in the Rust gateway and node (InferWeave/inferweave): the readiness surface and standby refusals, operator promotion with a durable term and exclusive state, the additive iw.gateway-term/1 registration members with their schema and fixtures, node-side fencing, and zero capacity until a measured occupancy.",
+      "required_tests": [
+        "two gateway instances and one node, linked then directly dialled, never run more requests than the node has slots and never dispatch one request id twice",
+        "a partitioned former active gets no new work onto a node that registered with the new active, and its running stream is counted until it ends",
+        "a standby refuses client, node-control and link routes with 503 unavailable and a node it refuses keeps retrying",
+        "a repeated term, a missing state lock and a restart behind a higher term each leave the instance a standby",
+        "records committed before an unplanned failover are present exactly once and a loaded revocation still holds",
+        "planned and unplanned handover are timed on a real pair against the spec 17 recovery objective"
+      ],
+      "notes": "Accepted by the owner 2026-12-24 (decisions/2026-12-24-proposed-active-standby-gateways.md). No deployment is authorized.",
+      "proof_status": "owed",
+      "proof_owed_by": "P5-T40"
+    },
+    {
+      "id": "P5-T41",
+      "phase": 5,
+      "title": "Active/standby pair in the Go gateway",
+      "depends_on": [
+        "P5-T34",
+        "P5-T40"
+      ],
+      "specs": [
+        "17_SCALING_HA_REGIONS",
+        "42_SITE_GATEWAY_CONFORMANCE",
+        "47_NODE_JOIN_AND_HARDWARE_REGISTRATION"
+      ],
+      "features": [
+        "IW-SCALE-002"
+      ],
+      "context_class": "C85",
+      "outcome": "Implement the spec 17 active/standby pair in the Go gateway (metabolomics-us/inferweave-gateway) against the P5-T40 schema and fixtures: the readiness surface and standby refusals, operator promotion with a durable term and exclusive state files, and occupancy of link-backed workers taken from their heartbeats. Until then the Go gateway is supported as a single instance only.",
+      "required_tests": [
+        "two gateway instances and one node, linked then directly dialled, never run more requests than the node has slots and never dispatch one request id twice",
+        "a link-backed worker with foreign work running is not admitted past its reported occupancy after promotion",
+        "a standby refuses client, node-control and link routes with 503 unavailable and never writes the key, credential or usage files",
+        "the readiness surface reports the role while the fleet health answer is degraded",
+        "records committed before a failover are present exactly once in the usage database and the usage snapshot has one writer"
+      ],
+      "notes": "Accepted by the owner 2026-12-24 (decisions/2026-12-24-proposed-active-standby-gateways.md). No deployment is authorized.",
+      "proof_status": "owed",
+      "proof_owed_by": "P5-T41"
     }
   ]
 }

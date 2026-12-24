@@ -4,7 +4,7 @@
 
 1. Validate request and derive hard constraints.
 2. Resolve model alias/intent to eligible immutable deployments.
-3. Filter fresh/healthy/non-draining service instances.
+3. Filter fresh/healthy/non-draining service instances (request failures: passive routing health, `31_RESOURCE_HEALTH_QUARANTINE.md`).
 4. Filter modality/capability/license/privacy/policy.
 5. Filter context/resource feasibility, including each candidate deployment's hard `max_context_tokens` ceiling.
 6. Apply owner/FairShare eligibility.

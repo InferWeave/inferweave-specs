@@ -744,7 +744,8 @@
       "owner_component": "health",
       "canonical_tasks": [
         "P3-T13",
-        "P3-T14"
+        "P3-T14",
+        "P3-T14A"
       ]
     },
     {
@@ -1424,6 +1425,18 @@
       "owner_component": "control-plane+node",
       "canonical_tasks": [
         "P4-T17"
+      ]
+    },
+    {
+      "id": "IW-SCALE-002",
+      "name": "Active/standby gateway pair",
+      "phase": 5,
+      "priority": "P1",
+      "status": "required_later",
+      "owner_component": "control-plane+node",
+      "canonical_tasks": [
+        "P5-T40",
+        "P5-T41"
       ]
     }
   ]

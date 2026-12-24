@@ -6,6 +6,8 @@ versioning rules and the protocol change workflow.
 
 ## 1.1.0 — GPU memory accounting (in progress)
 
+- Spec 31, passive routing health (accepted 2026-12-24, `observe` first; no wire change): `contracts/passive-routing-health.json`, task `P3-T14A` under
+  `IW-HEALTH-001`, decision `decisions/2026-12-24-proposed-passive-routing-health.md`. All proof owed; not implemented.
 - Capability Bench v1 extension, Drift Watch (traceability only; no wire or protocol change): frozen
   `contracts/capability-bench-vocabulary-v2.json` (additive to v1, which is untouched; adds capabilities
   `scope-adherence` and `drift-canary` and four `unrequested.*` failure classes), features `IW-BENCH-004` to

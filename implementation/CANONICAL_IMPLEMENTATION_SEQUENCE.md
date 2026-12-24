@@ -1313,6 +1313,23 @@ Rules:
 - canary recovery
 - owner warning
 
+### P3-T14A — Passive routing health: evidence, ejection and canary recovery
+**Context:** `C80`
+**Depends on:** P1-T13, P1-T15, P1-T20
+**Features:** IW-HEALTH-001
+**Read:** specs/31_RESOURCE_HEALTH_QUARANTINE.md, specs/05_ROUTING_AFFINITY.md, specs/08_CONNECTIVITY_DATA_PLANE.md, specs/09_OBSERVABILITY_RECEIPTS.md
+
+**Outcome:** A gateway stops sending client requests to a (service instance, model) pair that fails its canary or refuses dials, recovers it through bounded probes, and cannot be made to eject a healthy node by a client.
+
+**Required tests:**
+- AC-PHEALTH-01..02: a fast-failing or refusing instance stops receiving client requests within the bound, and heartbeats do not undo it
+- AC-PHEALTH-03..05: client-caused failures, ignored outcomes and client-set probe markers never eject
+- AC-PHEALTH-06..09: single-probe recovery, bounded doubling, last-instance suppression and inconclusive canaries
+- AC-PHEALTH-10..13: precedence of other controls, affinity, demand neutrality, restart and per-gateway scope
+- AC-PHEALTH-14..15: frozen vocabulary, bounded metric labels and observe mode (contracts/passive-routing-health.json)
+
+**Notes:** Accepted by the owner 2026-12-24 for `observe` only (decisions/2026-12-24-proposed-passive-routing-health.md); `enforce` needs a separate decision. Independent of the resource detector in P3-T13.
+
 ### P3-T15 — Demand forecasting and explainable pre-staging
 **Context:** `C75`
 **Depends on:** P2-T07, P3-T02, P3-T03
@@ -1710,18 +1727,18 @@ Rules:
 
 ## Phase 5 — Regional / Federated Production
 
-### P5-T01 — Multi-gateway stateless control services
+### P5-T01 — Sharding by model across gateway pairs
 **Context:** `C85`
 **Depends on:** P4-T14
 **Features:** IW-SCALE-001
 **Read:** specs/17_SCALING_HA_REGIONS.md
 
-**Outcome:** Remove single-instance assumptions from gateway/API/MCP and establish shared state/freshness semantics.
+**Outcome:** Give each model one owning gateway pair and forward requests for it from other instances. Starts only when the spec 17 sharding trigger is met and its own decision is accepted.
 
 **Required tests:**
-- two-gateway failover
-- sticky control not required
-- concurrent route decisions
+- each model has exactly one owning pair
+- a non-owner forwards and never admits
+- an ownership change never admits one slot twice
 
 ### P5-T02 — Regional presence/sharded telemetry ingestion
 **Context:** `C85`
@@ -2432,6 +2449,42 @@ Rules:
 - the site does not advertise the paid model before an attestation, withdraws it at expiry and on refusal, and re-requests before expiry with the link held
 - the site never falls back to an older attestation or a file while the capability is in force
 - `any` is accepted only when configured explicitly
+
+### P5-T40 — Active/standby pair: roles, promotion, node fencing and cold start in the Rust gateway and node
+**Context:** `C85`
+**Depends on:** P5-T33
+**Features:** IW-SCALE-002
+**Read:** specs/17_SCALING_HA_REGIONS.md, specs/47_NODE_JOIN_AND_HARDWARE_REGISTRATION.md, specs/08_CONNECTIVITY_DATA_PLANE.md, specs/45_PROTOCOL_V1.md
+
+**Outcome:** Implement the spec 17 active/standby pair in the Rust gateway and node (InferWeave/inferweave): the readiness surface and standby refusals, operator promotion with a durable term and exclusive state, the additive iw.gateway-term/1 registration members with their schema and fixtures, node-side fencing, and zero capacity until a measured occupancy.
+
+**Required tests:**
+- two gateway instances and one node, linked then directly dialled, never run more requests than the node has slots and never dispatch one request id twice
+- a partitioned former active gets no new work onto a node that registered with the new active, and its running stream is counted until it ends
+- a standby refuses client, node-control and link routes with 503 unavailable and a node it refuses keeps retrying
+- a repeated term, a missing state lock and a restart behind a higher term each leave the instance a standby
+- records committed before an unplanned failover are present exactly once and a loaded revocation still holds
+- planned and unplanned handover are timed on a real pair against the spec 17 recovery objective
+
+**Notes:** Accepted by the owner 2026-12-24 (decisions/2026-12-24-proposed-active-standby-gateways.md). No deployment is authorized.
+
+### P5-T41 — Active/standby pair in the Go gateway
+**Context:** `C85`
+**Depends on:** P5-T34, P5-T40
+**Features:** IW-SCALE-002
+**Read:** specs/17_SCALING_HA_REGIONS.md, specs/42_SITE_GATEWAY_CONFORMANCE.md, specs/47_NODE_JOIN_AND_HARDWARE_REGISTRATION.md
+
+**Outcome:** Implement the spec 17 active/standby pair in the Go gateway (metabolomics-us/inferweave-gateway) against the P5-T40 schema and fixtures: the readiness surface and standby refusals, operator promotion with a durable term and exclusive state files, and occupancy of link-backed workers taken from their heartbeats. Until then the Go gateway is supported as a single instance only.
+
+**Required tests:**
+- two gateway instances and one node, linked then directly dialled, never run more requests than the node has slots and never dispatch one request id twice
+- a link-backed worker with foreign work running is not admitted past its reported occupancy after promotion
+- a standby refuses client, node-control and link routes with 503 unavailable and never writes the key, credential or usage files
+- the readiness surface reports the role while the fleet health answer is degraded
+- records committed before a failover are present exactly once in the usage database and the usage snapshot has one writer
+
+**Notes:** Accepted by the owner 2026-12-24 (decisions/2026-12-24-proposed-active-standby-gateways.md). No deployment is authorized.
+
 ### B-T01 — Runtime families and typed capabilities
 **Context:** `C75`
 **Depends on:** none
