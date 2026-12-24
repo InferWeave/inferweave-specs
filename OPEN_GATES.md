@@ -1658,3 +1658,12 @@ qualification or production gate.
 implementation. AC-PHEALTH-01..15 in `contracts/passive-routing-health.json` are owed. No default there is
 measured, and the traffic attraction the change addresses was derived from the scoring code, not reproduced. Until this
 lands, a credentialed node whose engine answers its metrics scrape but fails inference stays routable.
+
+## Active/standby gateway pair — 2026-12-24 (proposed)
+
+**BLOCKED. Unsatisfied.** The pair in `specs/17_SCALING_HA_REGIONS.md` is a proposal
+([decision](decisions/2026-12-24-proposed-active-standby-gateways.md), `IW-SCALE-002`, `P5-T40`,
+`P5-T41`). Neither gateway implements a role, promotion, a term or `/readyz`; the
+`iw.gateway-term/1` schema and fixtures, all seven required tests and both recovery figures are
+**owed**. Until it is accepted and proven, two gateway instances over the same nodes are unsupported.
+No deployment is authorized.

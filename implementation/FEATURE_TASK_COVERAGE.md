@@ -31,6 +31,7 @@ Features: **92**
 | `IW-JOB-001` Durable async jobs/events/artifacts | P1 | 3 | control-plane | `P4-T01`, `P4-T02` |
 | `IW-CI-001` Build history/logs/Pi review dashboard | P1 | 3 | control-plane | `P4-T06` |
 | `IW-SCALE-001` Regional/multi-gateway HA | P1 | 5 | control-plane | `P5-T01`, `P5-T02`, `P5-T03`, `P5-T06` |
+| `IW-SCALE-002` Active/standby gateway pair (proposed) | P1 | 5 | control-plane+node | `P5-T40`, `P5-T41` |
 | `IW-ECON-001` Internal deterministic usage ledger | P1 | 2 | control-plane | `P2-T16` |
 | `IW-ECON-002` Solana local/devnet settlement adapter | P2 | deferred | control-plane | `D-T01` |
 | `IW-AUTOSPEC-001` Thin AutoSpec/Pi InferWeave integration | P0 | 2 | autospec-client | `P2-T06`, `P2-T15` |
