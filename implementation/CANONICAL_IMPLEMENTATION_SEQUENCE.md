@@ -2432,6 +2432,41 @@ Rules:
 - the site does not advertise the paid model before an attestation, withdraws it at expiry and on refusal, and re-requests before expiry with the link held
 - the site never falls back to an older attestation or a file while the capability is in force
 - `any` is accepted only when configured explicitly
+### P5-T40 — Active/standby pair: roles, promotion, node fencing and cold start in the Rust gateway and node
+**Context:** `C85`
+**Depends on:** P5-T33
+**Features:** IW-SCALE-002
+**Read:** specs/17_SCALING_HA_REGIONS.md, specs/47_NODE_JOIN_AND_HARDWARE_REGISTRATION.md, specs/08_CONNECTIVITY_DATA_PLANE.md, specs/45_PROTOCOL_V1.md
+
+**Outcome:** Implement the spec 17 active/standby pair in the Rust gateway and node (InferWeave/inferweave): the readiness surface and standby refusals, operator promotion with a durable term and exclusive state, the additive iw.gateway-term/1 registration members with their schema and fixtures, node-side fencing, and zero capacity until a measured occupancy.
+
+**Required tests:**
+- two gateway instances and one node, linked then directly dialled, never run more requests than the node has slots and never dispatch one request id twice
+- a partitioned former active gets no new work onto a node that registered with the new active, and its running stream is counted until it ends
+- a standby refuses client, node-control and link routes with 503 unavailable and a node it refuses keeps retrying
+- a repeated term, a missing state lock and a restart behind a higher term each leave the instance a standby
+- records committed before an unplanned failover are present exactly once and a loaded revocation still holds
+- planned and unplanned handover are timed on a real pair against the spec 17 recovery objective
+
+**Notes:** Proposal only: blocked until decisions/2026-12-24-proposed-active-standby-gateways.md is accepted by the owner. No deployment is authorized.
+
+### P5-T41 — Active/standby pair in the Go gateway
+**Context:** `C85`
+**Depends on:** P5-T34, P5-T40
+**Features:** IW-SCALE-002
+**Read:** specs/17_SCALING_HA_REGIONS.md, specs/42_SITE_GATEWAY_CONFORMANCE.md, specs/47_NODE_JOIN_AND_HARDWARE_REGISTRATION.md
+
+**Outcome:** Implement the spec 17 active/standby pair in the Go gateway (metabolomics-us/inferweave-gateway) against the P5-T40 schema and fixtures: the readiness surface and standby refusals, operator promotion with a durable term and exclusive state files, and occupancy of link-backed workers taken from their heartbeats. Until then the Go gateway is supported as a single instance only.
+
+**Required tests:**
+- two gateway instances and one node, linked then directly dialled, never run more requests than the node has slots and never dispatch one request id twice
+- a link-backed worker with foreign work running is not admitted past its reported occupancy after promotion
+- a standby refuses client, node-control and link routes with 503 unavailable and never writes the key, credential or usage files
+- the readiness surface reports the role while the fleet health answer is degraded
+- records committed before a failover are present exactly once in the usage database and the usage snapshot has one writer
+
+**Notes:** Proposal only: blocked until decisions/2026-12-24-proposed-active-standby-gateways.md is accepted by the owner. No deployment is authorized.
+
 ### B-T01 — Runtime families and typed capabilities
 **Context:** `C75`
 **Depends on:** none

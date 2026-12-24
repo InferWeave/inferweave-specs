@@ -19,7 +19,7 @@
 | `specs/14_IMAGE_GENERATION.md` | `P4-T10`, `P4-T11`, `P4-T12`, `P4-T14` |
 | `specs/15_ASYNC_JOBS_ARTIFACTS.md` | `P4-T01`, `P4-T02`, `P4-T11` |
 | `specs/16_SECURITY_PRIVACY_TRUST.md` | `P0-T11`, `P1-T02`, `P1-T02A`, `P1-T13`, `P1-T16`, `P1-T25`, `P2-T13`, `P3-T18`, `P3-T20`, `P3-T22`, `P4-T13`, `P5-T05`, `P5-T07`, `P5-T10`, `P2-T24`, `P5-T18`, `P5-T21`, `P2-T27` |
-| `specs/17_SCALING_HA_REGIONS.md` | `P5-T01`, `P5-T02`, `P5-T03`, `P5-T06`, `P5-T07`, `P5-T08` |
+| `specs/17_SCALING_HA_REGIONS.md` | `P5-T01`, `P5-T02`, `P5-T03`, `P5-T06`, `P5-T07`, `P5-T08`, `P5-T40`, `P5-T41` |
 | `specs/18_SOLANA_DEV_ACCOUNTING.md` | `P2-T16`, `D-T01` |
 | `specs/19_CI_CD_LIVING_SPECS.md` | `P4-T06`, `P4-T14`, `P5-T10` |
 | `specs/20_NODE_AUTOCONFIG_DISCOVERY.md` | `P0-T04`, `P1-T04`, `P1-T23`, `P5-T36`, `P5-T38` |
