@@ -80,7 +80,9 @@ failure class the recording decision of 2026-09-28 removed.
    an explicit flag, and the holds under *Cold-start safety* apply.
 3. A restarted instance resumes `active` only if its own stored term says so and its peer, when
    reachable, does not report an equal or higher term. Otherwise it starts as standby. An instance
-   configured as half of a pair with no stored term starts as standby.
+   configured as half of a pair with no stored term starts as standby. A stored confirmation holds
+   after a restart only if the peer answers and is not active; otherwise the promotion is unconfirmed
+   again until the operator confirms it.
 
 ### Fencing
 
@@ -96,11 +98,15 @@ fixed by the vectors in `contracts/gateway-term.json`. For a node that negotiate
    node cancels them.
 2. A node refuses a registration response whose term is lower than the highest it has accepted, or
    equal but from another instance, reports it and dials again. It keeps the highest term beside its
-   identity; an operator can reset it.
+   identity; an operator can reset it. It refuses a request on a replaced link in a form that ends
+   only that request, so that the streams beside it finish.
 3. A node's occupancy report counts every request its engine is running, whichever gateway sent it,
-   and states separately how many came from another gateway instance (its **foreign load**), as
+   and states separately how many arrived on a link other than the one it holds now (its **foreign
+   load**), as
    the member `foreignBusySlots` of its heartbeat and telemetry bodies: an object from model id to a
-   count, where a model left out has none. The member left out means not stated, never zero.
+   count, where a model left out has none. The member left out means not stated, never zero. It is by
+   link and not by instance id: an instance that restarts, or is promoted again, has no reservations
+   for what its earlier process sent.
 4. A node that has accepted a term states it in the Hello of every link (`accepted_gateway`), and a
    gateway that the term fences closes the link without sending work. The link is dialled separately
    from the registration, so a link address that still leads to the former active would otherwise
@@ -120,9 +126,9 @@ that a gateway dials directly without a held link, the node cannot fence: the ho
 In a newly active instance a registered node has zero capacity until:
 
 - it has registered with **this** instance and then reported a **measured** occupancy; and
-- if this gateway dials it directly, or it did not negotiate the term, the former active's
-  registration freshness bound (the larger one configured in the pair) has passed since it
-  registered here.
+- unless it is link-only **and** negotiated the term, the former active's registration freshness
+  bound (the larger one configured in the pair) has passed since it registered here. A node that
+  holds a link but can also be dialled is not fenced: the former active can still dial it.
 
 Its free capacity is then its bound less this instance's reservations **and** less the foreign load.
 Where the node does not state the foreign load, it is the smallest occupancy reported since those
@@ -136,6 +142,13 @@ promotion, because nothing else stops the former active from dialling it.
 
 This is sufficient because the node, or the freshness bound, has stopped new work from the former
 active, so the foreign load can only fall. No admission ramp is needed.
+
+Once the promotion is confirmed, the freshness bound and the request deadline count from the later of
+the promotion and the confirmation, not from when a node or worker first appears: a former active that
+has stopped sends nothing to a node that arrives later. When both have passed since then, the instance
+is no longer newly active and every hold ends for good. It stores that. A later restart whose
+confirmation still holds is an ordinary restart; any other applies the holds again. While the
+promotion is unconfirmed, both count from the node's registration here.
 
 ### What survives
 
