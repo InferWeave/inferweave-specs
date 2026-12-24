@@ -3044,7 +3044,7 @@
     {
       "id": "P5-T01",
       "phase": 5,
-      "title": "Multi-gateway stateless control services",
+      "title": "Sharding by model across gateway pairs",
       "depends_on": [
         "P4-T14"
       ],
@@ -3055,11 +3055,11 @@
         "IW-SCALE-001"
       ],
       "context_class": "C85",
-      "outcome": "Remove single-instance assumptions from gateway/API/MCP and establish shared state/freshness semantics.",
+      "outcome": "Give each model one owning gateway pair and forward requests for it from other instances. Starts only when the spec 17 sharding trigger is met and its own decision is accepted.",
       "required_tests": [
-        "two-gateway failover",
-        "sticky control not required",
-        "concurrent route decisions"
+        "each model has exactly one owning pair",
+        "a non-owner forwards and never admits",
+        "an ownership change never admits one slot twice"
       ],
       "notes": ""
     },
@@ -4878,7 +4878,7 @@
         "records committed before an unplanned failover are present exactly once and a loaded revocation still holds",
         "planned and unplanned handover are timed on a real pair against the spec 17 recovery objective"
       ],
-      "notes": "Proposal only: blocked until decisions/2026-12-24-proposed-active-standby-gateways.md is accepted by the owner. No deployment is authorized.",
+      "notes": "Accepted by the owner 2026-12-24 (decisions/2026-12-24-proposed-active-standby-gateways.md). No deployment is authorized.",
       "proof_status": "owed",
       "proof_owed_by": "P5-T40"
     },
@@ -4907,7 +4907,7 @@
         "the readiness surface reports the role while the fleet health answer is degraded",
         "records committed before a failover are present exactly once in the usage database and the usage snapshot has one writer"
       ],
-      "notes": "Proposal only: blocked until decisions/2026-12-24-proposed-active-standby-gateways.md is accepted by the owner. No deployment is authorized.",
+      "notes": "Accepted by the owner 2026-12-24 (decisions/2026-12-24-proposed-active-standby-gateways.md). No deployment is authorized.",
       "proof_status": "owed",
       "proof_owed_by": "P5-T41"
     }

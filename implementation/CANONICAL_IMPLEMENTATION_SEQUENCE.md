@@ -1727,18 +1727,18 @@ Rules:
 
 ## Phase 5 — Regional / Federated Production
 
-### P5-T01 — Multi-gateway stateless control services
+### P5-T01 — Sharding by model across gateway pairs
 **Context:** `C85`
 **Depends on:** P4-T14
 **Features:** IW-SCALE-001
 **Read:** specs/17_SCALING_HA_REGIONS.md
 
-**Outcome:** Remove single-instance assumptions from gateway/API/MCP and establish shared state/freshness semantics.
+**Outcome:** Give each model one owning gateway pair and forward requests for it from other instances. Starts only when the spec 17 sharding trigger is met and its own decision is accepted.
 
 **Required tests:**
-- two-gateway failover
-- sticky control not required
-- concurrent route decisions
+- each model has exactly one owning pair
+- a non-owner forwards and never admits
+- an ownership change never admits one slot twice
 
 ### P5-T02 — Regional presence/sharded telemetry ingestion
 **Context:** `C85`
@@ -2465,7 +2465,7 @@ Rules:
 - records committed before an unplanned failover are present exactly once and a loaded revocation still holds
 - planned and unplanned handover are timed on a real pair against the spec 17 recovery objective
 
-**Notes:** Proposal only: blocked until decisions/2026-12-24-proposed-active-standby-gateways.md is accepted by the owner. No deployment is authorized.
+**Notes:** Accepted by the owner 2026-12-24 (decisions/2026-12-24-proposed-active-standby-gateways.md). No deployment is authorized.
 
 ### P5-T41 — Active/standby pair in the Go gateway
 **Context:** `C85`
@@ -2482,7 +2482,7 @@ Rules:
 - the readiness surface reports the role while the fleet health answer is degraded
 - records committed before a failover are present exactly once in the usage database and the usage snapshot has one writer
 
-**Notes:** Proposal only: blocked until decisions/2026-12-24-proposed-active-standby-gateways.md is accepted by the owner. No deployment is authorized.
+**Notes:** Accepted by the owner 2026-12-24 (decisions/2026-12-24-proposed-active-standby-gateways.md). No deployment is authorized.
 
 ### B-T01 — Runtime families and typed capabilities
 **Context:** `C75`

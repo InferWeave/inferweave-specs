@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "spec": "specs/31_RESOURCE_HEALTH_QUARANTINE.md",
-  "status": "proposed",
+  "status": "accepted",
   "decision": "decisions/2026-12-24-proposed-passive-routing-health.md",
   "features": [
     "IW-HEALTH-001"

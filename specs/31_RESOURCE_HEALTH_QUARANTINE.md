@@ -63,11 +63,11 @@ Expose:
 - recommended remediation;
 - qualification/recovery progress.
 
-## Passive routing health (proposed)
+## Passive routing health
 
-**Status:** proposed under
-[the 2026-12-24 decision](../decisions/2026-12-24-proposed-passive-routing-health.md); not
-normative until that record is accepted. Feature `IW-HEALTH-001`, task `P3-T14A`. The frozen
+**Status:** accepted under
+[the 2026-12-24 decision](../decisions/2026-12-24-proposed-passive-routing-health.md); not yet
+implemented. The default mode is `observe`; `enforce` needs a separate owner decision. Feature `IW-HEALTH-001`, task `P3-T14A`. The frozen
 vocabulary, parameters and acceptance cases are in
 [`contracts/passive-routing-health.json`](../contracts/passive-routing-health.json).
 

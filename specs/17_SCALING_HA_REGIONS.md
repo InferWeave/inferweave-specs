@@ -8,13 +8,9 @@ Do not optimize the prototype for a million providers at the cost of never deplo
 Single gateway/control database, direct node outbound connections, bounded relay.
 
 ### Multi-gateway
-Stateless API gateways behind L4/L7 ingress; shared durable registry/session/policy data; lease-based ownership of mutable coordination tasks.
-
-> **Proposed supersession, not in force.**
-> [`decisions/2026-12-24-proposed-active-standby-gateways.md`](../decisions/2026-12-24-proposed-active-standby-gateways.md)
-> replaces this stage with the [active/standby pair](#activestandby-pair-proposed) below, then
-> sharding by model. Until the owner accepts it, the stage above is the target text and running
-> two gateways over the same nodes is unsupported.
+An [active/standby pair](#activestandby-pair) with operator-driven failover
+([decision](../decisions/2026-12-24-proposed-active-standby-gateways.md)), then sharding by model when its
+trigger is met. Two active gateways over the same nodes are not supported.
 
 ### Regional
 Regional gateway/controllers maintain hot node presence and route candidates; global layer handles identity/policy/catalog and cross-region fallback. Return-to-sender prevents global queue hoarding.
@@ -38,10 +34,9 @@ Inference routing favors freshness/availability over global serializable coordin
 
 One region/gateway/node/relay failure must not corrupt global session/accounting state. Cross-region reroute obeys session and hard privacy/placement constraints.
 
-## Active/standby pair (proposed)
+## Active/standby pair
 
-Status: **proposed** (`IW-SCALE-002`). It authorizes nothing until its decision is accepted, and
-then binds an implementation only where it claims support for more than one gateway instance over
+Status: **accepted, not implemented** (`IW-SCALE-002`). It binds an implementation only where it claims support for more than one gateway instance over
 the same nodes. A single instance without this contract stays conformant. A parent and its child
 gateways (spec 21) are not a pair. Substrate rules are unchanged (Docker Compose, invariant 33).
 

@@ -124,7 +124,7 @@ Total tasks: **168**
 | `P4-T15` | 4 | C85 | P4-T11 | Qualify isolated image generation and edit profiles |
 | `P4-T16` | 4 | C85 | P4-T15, P3-T25 | Qualify exclusive node model switching |
 | `P4-T17` | 4 | C85 | P4-T16 | Verify gateway swap feedback and ledger |
-| `P5-T01` | 5 | C85 | P4-T14 | Multi-gateway stateless control services |
+| `P5-T01` | 5 | C85 | P4-T14 | Sharding by model across gateway pairs |
 | `P5-T02` | 5 | C85 | P5-T01, P2-T03 | Regional presence/sharded telemetry ingestion |
 | `P5-T03` | 5 | C80 | P5-T02, P3-T08 | Regional relay failover and routing locality |
 | `P5-T04` | 5 | C85 | P5-T02 | Federation/coordinator hierarchy |

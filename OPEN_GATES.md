@@ -1651,19 +1651,19 @@ qualification or production gate.
 
 **Owed amendment, not applied (spec 71):** spec 71 (decision D4, section 2.1, ledger column `approval_mode`) depends on the owed spec 47/64 amendment that defines the console pending/approved state and the same-identity auto-approval rule of proposed spec 70 section 6.4 (and the audit event it writes). That amendment is NOT applied. The auto-approval check also consumes the controller swap report and so depends on the spec 70 Q2 reporting channel; without it nothing auto-approves and every swapped tenant joins `pending`. Until then spec 71's `AWAITING_APPROVAL`/`pending_approval` path is the normal path, not a rare one, and the 2700 s budget of spec 70 applies.
 
-## Passive routing health — 2026-12-24 (proposed)
+## Passive routing health — 2026-12-24
 
 **UNSATISFIED / owed (spec 31, `IW-HEALTH-001`, `P3-T14A`).** The
-[decision record](decisions/2026-12-24-proposed-passive-routing-health.md) is Proposed and authorizes no
-implementation. AC-PHEALTH-01..15 in `contracts/passive-routing-health.json` are owed. No default there is
+[decision record](decisions/2026-12-24-proposed-passive-routing-health.md) is accepted for
+implementation in `observe` only; `enforce` needs a separate owner decision. AC-PHEALTH-01..15 in `contracts/passive-routing-health.json` are owed. No default there is
 measured, and the traffic attraction the change addresses was derived from the scoring code, not reproduced. Until this
 lands, a credentialed node whose engine answers its metrics scrape but fails inference stays routable.
 
-## Active/standby gateway pair — 2026-12-24 (proposed)
+## Active/standby gateway pair — 2026-12-24
 
-**BLOCKED. Unsatisfied.** The pair in `specs/17_SCALING_HA_REGIONS.md` is a proposal
+**BLOCKED. Unsatisfied.** The pair in `specs/17_SCALING_HA_REGIONS.md` is accepted
 ([decision](decisions/2026-12-24-proposed-active-standby-gateways.md), `IW-SCALE-002`, `P5-T40`,
 `P5-T41`). Neither gateway implements a role, promotion, a term or `/readyz`; the
 `iw.gateway-term/1` schema and fixtures, all seven required tests and both recovery figures are
-**owed**. Until it is accepted and proven, two gateway instances over the same nodes are unsupported.
+**owed**. Until it is proven, two gateway instances over the same nodes are unsupported.
 No deployment is authorized.

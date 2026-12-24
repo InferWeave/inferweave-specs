@@ -1,9 +1,9 @@
 # Passive routing health
 
-**Status:** Proposed  
+**Status:** Accepted by the owner 2026-12-24, as recommended  
 **Decision owner:** Protocol owner  
 **Date:** 2026-12-24  
-**Authorizes:** Nothing. Implementation, enforcement and rollout each wait for acceptance.  
+**Authorizes:** Implementation in `mode: observe`. `enforce` waits for a separate owner decision on recorded evidence.  
 **Relationship:** Amends no earlier decision. Extends the *repeated request failures* signal of spec 31 and the
 health filter of spec 05 step 3; specs 08, 47 section 2.3 and 63 stand unchanged.
 
@@ -40,9 +40,9 @@ accepts and then fails.
 
 ## Decision
 
-Recommend option 3. For the owner to approve:
+Option 3, with these choices:
 
-| # | Question | Recommendation and reason |
+| # | Question | Choice and reason |
 | --- | --- | --- |
 | 1 | Signal | 3 consecutive failures per (service instance, model); a rate needs a window and sample size nobody has measured |
 | 2 | What ejects | refused dials, or a failed canary; never client-request failures alone |

@@ -1,14 +1,14 @@
 # Active/standby as the supported multi-gateway topology
 
-**Status:** Proposed
+**Status:** Accepted by the owner 2026-12-24, with operator-driven failover and the other choices as recommended
 **Decision owner:** InferWeave operator
 **Date:** 2026-12-24
-**Authorizes:** nothing until accepted. It proposes the contract only; no implementation, deployment,
-second production gateway or failover is authorized, and no gate opens.
+**Authorizes:** the contract and its implementation tasks. No deployment, second production gateway or
+failover is authorized, and no gate opens.
 
 ## Relationship
 
-On acceptance this record **supersedes**, and nothing else changes:
+This record **supersedes**, and nothing else changes:
 
 1. `specs/17_SCALING_HA_REGIONS.md`, stage *Multi-gateway*: "Stateless API gateways behind L4/L7
    ingress; shared durable registry/session/policy data; lease-based ownership of mutable
@@ -39,9 +39,9 @@ takes a link-backed worker as idle apart from its own reservations.
 
 ## Decision
 
-Option 1, as specified in spec 17 *Active/standby pair*. The owner is asked to approve each choice:
+Option 1, as specified in spec 17 *Active/standby pair*. The choices:
 
-| # | Question | Recommendation and reason |
+| # | Question | Choice and reason |
 |---|---|---|
 | 1 | Replace the active/active stage? | Yes: no implementation of it exists. |
 | 2 | Automatic or operator-driven failover? | Operator-driven. An automatic one needs a lease or quorum, a new dependency for gateways without a database, and would stop serving when the store fails. |
