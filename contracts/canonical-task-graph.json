@@ -2376,7 +2376,7 @@
         "AC-PHEALTH-10..13: precedence of other controls, affinity, demand neutrality, restart and per-gateway scope",
         "AC-PHEALTH-14..15: frozen vocabulary, bounded metric labels and observe mode (contracts/passive-routing-health.json)"
       ],
-      "notes": "Proposal only; implementation waits for the decision record. Independent of the resource detector in P3-T13.",
+      "notes": "Accepted by the owner 2026-12-24 for `observe` only (decisions/2026-12-24-proposed-passive-routing-health.md); `enforce` needs a separate decision. Independent of the resource detector in P3-T13.",
       "proof_status": "owed",
       "proof_owed_by": "P3-T14A"
     },

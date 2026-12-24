@@ -1328,7 +1328,7 @@ Rules:
 - AC-PHEALTH-10..13: precedence of other controls, affinity, demand neutrality, restart and per-gateway scope
 - AC-PHEALTH-14..15: frozen vocabulary, bounded metric labels and observe mode (contracts/passive-routing-health.json)
 
-**Notes:** Proposal only; implementation waits for the decision record. Independent of the resource detector in P3-T13.
+**Notes:** Accepted by the owner 2026-12-24 for `observe` only (decisions/2026-12-24-proposed-passive-routing-health.md); `enforce` needs a separate decision. Independent of the resource detector in P3-T13.
 
 ### P3-T15 — Demand forecasting and explainable pre-staging
 **Context:** `C75`
@@ -2449,6 +2449,7 @@ Rules:
 - the site does not advertise the paid model before an attestation, withdraws it at expiry and on refusal, and re-requests before expiry with the link held
 - the site never falls back to an older attestation or a file while the capability is in force
 - `any` is accepted only when configured explicitly
+
 ### P5-T40 — Active/standby pair: roles, promotion, node fencing and cold start in the Rust gateway and node
 **Context:** `C85`
 **Depends on:** P5-T33
