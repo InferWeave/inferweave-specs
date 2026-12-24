@@ -138,6 +138,7 @@ MAP = {
     "node-hardware": "requests/node-hardware.json",
     "node-register-dynamic": "requests/node-register.json",
     "node-register-response-dynamic": "requests/node-register-response.json",
+    "gateway-readiness": "requests/gateway-readiness.json",
     "node-dynamic-facts": "requests/node-dynamic-facts.json",
     "node-assignment": "requests/node-assignment.json",
     "node-assignment-measure": "requests/node-assignment.json",

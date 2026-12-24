@@ -107,6 +107,9 @@ legacy registration without `capabilities` succeeds as before, receives an empty
 from a new gateway, and cannot enable native dispatch. No feature is inferred from protocol
 version, node id, model, or a generic features map.
 
+`iw.gateway-term/1` adds members to both bodies and to the occupancy a node reports; spec 17
+(*Active/standby pair*) defines them.
+
 ### 2.2 System One workload advert (`systemone`) and heartbeat load (normative)
 
 **Source of this text.** The System One node workload is specified only in the implementation

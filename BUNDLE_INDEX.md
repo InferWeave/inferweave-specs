@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,725,579 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,729,741 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -26,14 +26,14 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `.semgrepignore` — `81c5def09b50` — ~86t
 - `AGENTS.md` — `62b52b92bd18` — ~1,253t
 - `CANONICAL_IMPLEMENTATION_HANDOFF.md` — `fce9fb0109d4` — ~407t
-- `CHANGELOG.md` — `055641e52c4c` — ~6,094t
+- `CHANGELOG.md` — `8139f9446828` — ~6,181t
 - `CONTRIBUTING.md` — `afbd4102ee4c` — ~405t
 - `FEATURE_GAPS_AND_CONFLICT_RESOLUTIONS.md` — `750ece083a57` — ~641t
 - `FEATURE_PRESERVATION_MATRIX.md` — `fe04be99b1a2` — ~980t
 - `GETTING_STARTED.md` — `2d786173fd79` — ~580t
 - `INFERWEAVE_DYNAMIC_ALIASES_MASTER_SPEC.md` — `29ba2583c13f` — ~11,826t
 - `Makefile` — `4ac16eb54065` — ~113t
-- `OPEN_GATES.md` — `eb2d6ca9366c` — ~32,844t
+- `OPEN_GATES.md` — `e3717f2e1599` — ~32,856t
 - `README.md` — `bfdb06ecbcf4` — ~898t
 - `SOURCE_AUDIT.md` — `655a39d50187` — ~387t
 - `SOURCE_NOTES_CURRENT.md` — `be95fa740a29` — ~441t
@@ -80,7 +80,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `conformance/request-observation-failure-rollup-vectors.json` — `aad3b8166769` — ~6,076t
 - `conformance/request-observation-vectors.json` — `76a610871926` — ~7,575t
 - `conformance/request_observations.py` — `c0647aa8814c` — ~4,867t
-- `conformance/runner.py` — `67f6c578dbf3` — ~9,298t
+- `conformance/runner.py` — `0b9849fca142` — ~9,313t
 - `conformance/runtime-family-vectors.json` — `e9182c76245d` — ~3,138t
 - `conformance/runtime-observation-vectors.json` — `199670cef5ac` — ~19,334t
 - `conformance/runtime_observations.py` — `d4b1c36d2a1f` — ~1,382t
@@ -101,6 +101,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `contracts/dynamic-alias-acceptance.json` — `bb8b1516edf3` — ~3,803t
 - `contracts/error.example.json` — `fa977ed47913` — ~111t
 - `contracts/feature-registry.json` — `35aa56c4337d` — ~9,356t
+- `contracts/gateway-term.json` — `5d7d7458079c` — ~2,151t
 - `contracts/gpu-memory/01-b200-primary-whisper-pack.fleet.json` — `b41b6dd4151c` — ~4,130t
 - `contracts/gpu-memory/02-a100x4-vllm-tp4-slurm.fleet.json` — `699cb3543660` — ~6,637t
 - `contracts/gpu-memory/03-r9700x2-rocm-layer-split-no-slots.fleet.json` — `13fb12227d16` — ~3,322t
@@ -382,6 +383,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `fixtures/invalid/dynamic-alias-resolve-request-adhoc-pin-unheld.json` — `493e9dbf2608` — ~134t
 - `fixtures/invalid/dynamic-alias-resolve-request-adhoc-unknown-band.json` — `81121369ae3f` — ~135t
 - `fixtures/invalid/dynamic-alias-resolve-request-adhoc-with-alias-id.json` — `083f50002ef6` — ~141t
+- `fixtures/invalid/gateway-readiness-role.json` — `f31c7f0cc531` — ~9t
 - `fixtures/invalid/gpu-memory-fleet-negative-served-age.json` — `2bfa8c75df42` — ~4,135t
 - `fixtures/invalid/gpu-memory-fleet-page-without-node-count.json` — `60912ad8e9c1` — ~4,136t
 - `fixtures/invalid/gpu-memory-fleet-served-age-too-large.json` — `5a8715ae660e` — ~4,138t
@@ -539,12 +541,16 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `fixtures/invalid/node-provisioning-status-failed-without-reason.json` — `61f1557527d2` — ~101t
 - `fixtures/invalid/node-provisioning-status-message-too-long.json` — `748b232f2602` — ~185t
 - `fixtures/invalid/node-provisioning-status-unknown-reason.json` — `24e47b18fecf` — ~79t
+- `fixtures/invalid/node-register-accepted-gateway-zero.json` — `b177a745af29` — ~258t
 - `fixtures/invalid/node-register-gateway-missing-deployment.json` — `4ca4d194d2ff` — ~59t
 - `fixtures/invalid/node-register-mixed-hardware-only.json` — `d3706dd29296` — ~33t
 - `fixtures/invalid/node-register-native-capability-map.json` — `17f7c6deb67a` — ~139t
 - `fixtures/invalid/node-register-node-empty-endpoint.json` — `c343350edec3` — ~65t
 - `fixtures/invalid/node-register-response-assignments-too-many.json` — `868aa5f7f717` — ~260t
 - `fixtures/invalid/node-register-response-duplicate-capability.json` — `79b9e39a0f95` — ~50t
+- `fixtures/invalid/node-register-response-term-missing.json` — `de7c85840881` — ~48t
+- `fixtures/invalid/node-register-response-term-not-negotiated.json` — `bb3a78ce97e5` — ~47t
+- `fixtures/invalid/node-register-response-term-zero.json` — `ec841930041b` — ~53t
 - `fixtures/invalid/node-register-routable-missing-capacity.json` — `96b1d6acaa80` — ~92t
 - `fixtures/invalid/observability-capacity-duplicate-key.json` — `e470de4003e3` — ~464t
 - `fixtures/invalid/observability-capacity-fleet-count.json` — `278c7ea4f83b` — ~597t
@@ -692,6 +698,8 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `fixtures/valid/dynamic-alias-validation.json` — `f7a97f3fcc7f` — ~30t
 - `fixtures/valid/error.json` — `ea400949eb2a` — ~34t
 - `fixtures/valid/event.json` — `31822bbe42fa` — ~36t
+- `fixtures/valid/gateway-readiness-standby.json` — `116bed0f7257` — ~10t
+- `fixtures/valid/gateway-readiness.json` — `ea7acb70822e` — ~9t
 - `fixtures/valid/gateway.json` — `020f83b109a9` — ~58t
 - `fixtures/valid/gpu-memory-event.json` — `3907cc8bf756` — ~250t
 - `fixtures/valid/gpu-memory-fleet-first-page.json` — `bca8b069f548` — ~4,140t
@@ -746,6 +754,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `fixtures/valid/node-hardware.json` — `3e127be088c8` — ~245t
 - `fixtures/valid/node-provisioning-status-runtime-unavailable.json` — `ea7e7323229e` — ~94t
 - `fixtures/valid/node-provisioning-status.json` — `a3917ddf218f` — ~96t
+- `fixtures/valid/node-register-accepted-gateway.json` — `2e2903748c48` — ~258t
 - `fixtures/valid/node-register-dynamic.json` — `bf3b5739ebe7` — ~241t
 - `fixtures/valid/node-register-gateway-empty.json` — `f2d139705070` — ~67t
 - `fixtures/valid/node-register-legacy.json` — `e7860cdb79fa` — ~31t
@@ -755,6 +764,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `fixtures/valid/node-register-response-legacy.json` — `900d6239ef6d` — ~36t
 - `fixtures/valid/node-register-response-native-response.json` — `7df0e3d8e29e` — ~51t
 - `fixtures/valid/node-register-response-native.json` — `d7f962ef1e95` — ~42t
+- `fixtures/valid/node-register-response-term.json` — `d222094094fc` — ~53t
 - `fixtures/valid/node.json` — `b9f3cf13f185` — ~54t
 - `fixtures/valid/observability-capacity-alternative-profiles.json` — `796fbde3bbcb` — ~650t
 - `fixtures/valid/observability-capacity-fleet-empty.json` — `aa3b8584d062` — ~62t
@@ -893,6 +903,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `schemas/v1/observability/rollups.json` — `60694f697d72` — ~1,631t
 - `schemas/v1/pipelines/pipeline.json` — `2499487246b4` — ~894t
 - `schemas/v1/requests/embeddings.json` — `3c95a99f486d` — ~116t
+- `schemas/v1/requests/gateway-readiness.json` — `b6954839e935` — ~192t
 - `schemas/v1/requests/heartbeat.json` — `d932fa926479` — ~214t
 - `schemas/v1/requests/link-alias-executable.json` — `e6e1380ed1cb` — ~545t
 - `schemas/v1/requests/link-alias-request.json` — `4305119a9b85` — ~281t
@@ -919,8 +930,8 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `schemas/v1/requests/node-hardware-report.json` — `3b00c4fae6d6` — ~577t
 - `schemas/v1/requests/node-hardware.json` — `9d1413d86adb` — ~255t
 - `schemas/v1/requests/node-provisioning-status.json` — `a482566061cb` — ~1,033t
-- `schemas/v1/requests/node-register-response.json` — `bdd49cd732e0` — ~311t
-- `schemas/v1/requests/node-register.json` — `0bf5ac0dc7eb` — ~931t
+- `schemas/v1/requests/node-register-response.json` — `2d6ba9442a1a` — ~489t
+- `schemas/v1/requests/node-register.json` — `b1d94b38db9e` — ~1,055t
 - `schemas/v1/requests/node-systemone-advert.json` — `4af7456bad7d` — ~307t
 - `schemas/v1/requests/node-systemone-status.json` — `dfcf8200d555` — ~276t
 - `schemas/v1/requests/prediction.json` — `1017ff013d83` — ~124t
@@ -989,7 +1000,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/14_IMAGE_GENERATION.md` — `0dcb3a4c8bff` — ~1,732t
 - `specs/15_ASYNC_JOBS_ARTIFACTS.md` — `8a995543424c` — ~307t
 - `specs/16_SECURITY_PRIVACY_TRUST.md` — `9aa2011d43ec` — ~370t
-- `specs/17_SCALING_HA_REGIONS.md` — `18279724c899` — ~3,112t
+- `specs/17_SCALING_HA_REGIONS.md` — `f0d1df644996` — ~3,268t
 - `specs/18_SOLANA_DEV_ACCOUNTING.md` — `436369519dbb` — ~268t
 - `specs/19_CI_CD_LIVING_SPECS.md` — `4bed745d8e28` — ~320t
 - `specs/20_NODE_AUTOCONFIG_DISCOVERY.md` — `0d0646f28dab` — ~424t
@@ -1019,7 +1030,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/44_CORE_PROTOCOL.md` — `ef12f6112a93` — ~12,397t
 - `specs/45_PROTOCOL_V1.md` — `e5c92740ad0b` — ~11,352t
 - `specs/46_GPU_MEMORY_INTELLIGENCE.md` — `e26904a4867b` — ~13,514t
-- `specs/47_NODE_JOIN_AND_HARDWARE_REGISTRATION.md` — `fcea209e5340` — ~11,348t
+- `specs/47_NODE_JOIN_AND_HARDWARE_REGISTRATION.md` — `ada0ff4341a2` — ~11,381t
 - `specs/48_RUNTIME_FAMILIES_AND_CAPABILITIES.md` — `db5d13811b65` — ~4,236t
 - `specs/49_NATIVE_CONTROL_PLANE_ENDPOINTS.md` — `387132ce71c0` — ~2,005t
 - `specs/50_TRANSACTIONAL_RUNTIME_LIFECYCLE.md` — `24d9f61452a1` — ~3,315t
@@ -1241,6 +1252,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `tests/smoke/test_dynamic_alias_contract.py` — `7d28f77b6c38` — ~4,396t
 - `tests/smoke/test_failure_rollups.py` — `c0f46e2ed960` — ~2,408t
 - `tests/smoke/test_family_routing.py` — `d44eef95e64a` — ~457t
+- `tests/smoke/test_gateway_term.py` — `e65cdb61092f` — ~469t
 - `tests/smoke/test_jobs.py` — `a7c0900840ea` — ~400t
 - `tests/smoke/test_jobs_endpoint.py` — `36a80b52a28b` — ~348t
 - `tests/smoke/test_link_http_json.py` — `2684b36335b1` — ~2,687t

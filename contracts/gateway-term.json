@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "spec": "specs/17_SCALING_HA_REGIONS.md",
+  "status": "accepted",
+  "decision": "decisions/2026-12-24-proposed-active-standby-gateways.md",
+  "features": [
+    "IW-SCALE-002"
+  ],
+  "canonical_tasks": [
+    "P5-T40",
+    "P5-T41"
+  ],
+  "capability": "iw.gateway-term/1",
+  "wire": {
+    "register_request": "acceptedGateway{instanceId,term}, only with the offer and once a term was accepted",
+    "register_response": "gatewayInstanceId and gatewayTerm, if and only if negotiated",
+    "occupancy": "foreignBusySlots beside every busySlots (heartbeat status and telemetry report models[]), only while negotiated; absent means not stated, never zero"
+  },
+  "refusal": {
+    "status": 503,
+    "code": "unavailable",
+    "retry_after": true
+  },
+  "node_decision": {
+    "description": "What a node does with a 200 registration response. `accepted` is the highest term it has accepted, or null. A refused response leaves `accepted` unchanged and the node dials again.",
+    "reasons": [
+      "accepted",
+      "term_lower",
+      "term_taken",
+      "malformed",
+      "not_negotiated"
+    ],
+    "vectors": [
+      {
+        "name": "first term",
+        "accepted": null,
+        "response": {
+          "negotiated": true,
+          "instanceId": "gw-a",
+          "term": 1
+        },
+        "accept": true,
+        "reason": "accepted",
+        "stored": {
+          "instanceId": "gw-a",
+          "term": 1
+        }
+      },
+      {
+        "name": "same instance again",
+        "accepted": {
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "response": {
+          "negotiated": true,
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "accept": true,
+        "reason": "accepted",
+        "stored": {
+          "instanceId": "gw-a",
+          "term": 4
+        }
+      },
+      {
+        "name": "higher term from the other instance",
+        "accepted": {
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "response": {
+          "negotiated": true,
+          "instanceId": "gw-b",
+          "term": 5
+        },
+        "accept": true,
+        "reason": "accepted",
+        "stored": {
+          "instanceId": "gw-b",
+          "term": 5
+        }
+      },
+      {
+        "name": "terms may skip",
+        "accepted": {
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "response": {
+          "negotiated": true,
+          "instanceId": "gw-b",
+          "term": 9
+        },
+        "accept": true,
+        "reason": "accepted",
+        "stored": {
+          "instanceId": "gw-b",
+          "term": 9
+        }
+      },
+      {
+        "name": "former active",
+        "accepted": {
+          "instanceId": "gw-b",
+          "term": 5
+        },
+        "response": {
+          "negotiated": true,
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "accept": false,
+        "reason": "term_lower",
+        "stored": {
+          "instanceId": "gw-b",
+          "term": 5
+        }
+      },
+      {
+        "name": "same instance, older state",
+        "accepted": {
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "response": {
+          "negotiated": true,
+          "instanceId": "gw-a",
+          "term": 3
+        },
+        "accept": false,
+        "reason": "term_lower",
+        "stored": {
+          "instanceId": "gw-a",
+          "term": 4
+        }
+      },
+      {
+        "name": "one term claimed twice",
+        "accepted": {
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "response": {
+          "negotiated": true,
+          "instanceId": "gw-b",
+          "term": 4
+        },
+        "accept": false,
+        "reason": "term_taken",
+        "stored": {
+          "instanceId": "gw-a",
+          "term": 4
+        }
+      },
+      {
+        "name": "negotiated without a term",
+        "accepted": {
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "response": {
+          "negotiated": true,
+          "instanceId": "gw-b",
+          "term": null
+        },
+        "accept": false,
+        "reason": "malformed",
+        "stored": {
+          "instanceId": "gw-a",
+          "term": 4
+        }
+      },
+      {
+        "name": "gateway without the capability",
+        "accepted": {
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "response": {
+          "negotiated": false,
+          "instanceId": null,
+          "term": null
+        },
+        "accept": true,
+        "reason": "not_negotiated",
+        "stored": {
+          "instanceId": "gw-a",
+          "term": 4
+        }
+      }
+    ]
+  },
+  "gateway_decision": {
+    "description": "What an active gateway does with a registration carrying acceptedGateway. It never steps down.",
+    "vectors": [
+      {
+        "name": "nothing accepted yet",
+        "own": {
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "acceptedGateway": null,
+        "register": true
+      },
+      {
+        "name": "own term",
+        "own": {
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "acceptedGateway": {
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "register": true
+      },
+      {
+        "name": "older term of the peer",
+        "own": {
+          "instanceId": "gw-b",
+          "term": 5
+        },
+        "acceptedGateway": {
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "register": true
+      },
+      {
+        "name": "higher term",
+        "own": {
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "acceptedGateway": {
+          "instanceId": "gw-b",
+          "term": 5
+        },
+        "register": false
+      },
+      {
+        "name": "own term held by the peer",
+        "own": {
+          "instanceId": "gw-a",
+          "term": 4
+        },
+        "acceptedGateway": {
+          "instanceId": "gw-b",
+          "term": 4
+        },
+        "register": false
+      }
+    ]
+  },
+  "cold_start": {
+    "description": "Free slots of one node in a newly active instance. occupancies are the measured busySlots reported since the holds were met, oldest first; foreign is the last foreignBusySlots, or null where not stated.",
+    "vectors": [
+      {
+        "name": "no report yet",
+        "slots": 8,
+        "reserved": 0,
+        "holds_met": true,
+        "occupancies": [],
+        "foreign": null,
+        "deadline_passed": false,
+        "free": 0
+      },
+      {
+        "name": "freshness hold not over",
+        "slots": 8,
+        "reserved": 0,
+        "holds_met": false,
+        "occupancies": [],
+        "foreign": null,
+        "deadline_passed": false,
+        "free": 0
+      },
+      {
+        "name": "foreign load stated",
+        "slots": 8,
+        "reserved": 0,
+        "holds_met": true,
+        "occupancies": [
+          3
+        ],
+        "foreign": 3,
+        "deadline_passed": false,
+        "free": 5
+      },
+      {
+        "name": "own dispatches not in the report yet",
+        "slots": 8,
+        "reserved": 5,
+        "holds_met": true,
+        "occupancies": [
+          3
+        ],
+        "foreign": 3,
+        "deadline_passed": false,
+        "free": 0
+      },
+      {
+        "name": "own dispatches visible",
+        "slots": 8,
+        "reserved": 2,
+        "holds_met": true,
+        "occupancies": [
+          3,
+          5
+        ],
+        "foreign": 3,
+        "deadline_passed": false,
+        "free": 3
+      },
+      {
+        "name": "foreign load has ended",
+        "slots": 8,
+        "reserved": 2,
+        "holds_met": true,
+        "occupancies": [
+          3,
+          2
+        ],
+        "foreign": 0,
+        "deadline_passed": false,
+        "free": 6
+      },
+      {
+        "name": "not stated: smallest occupancy",
+        "slots": 8,
+        "reserved": 2,
+        "holds_met": true,
+        "occupancies": [
+          3,
+          5,
+          4
+        ],
+        "foreign": null,
+        "deadline_passed": false,
+        "free": 3
+      },
+      {
+        "name": "not stated: deadline passed",
+        "slots": 8,
+        "reserved": 2,
+        "holds_met": true,
+        "occupancies": [
+          3,
+          5
+        ],
+        "foreign": null,
+        "deadline_passed": true,
+        "free": 6
+      },
+      {
+        "name": "never negative",
+        "slots": 4,
+        "reserved": 3,
+        "holds_met": true,
+        "occupancies": [
+          4
+        ],
+        "foreign": 4,
+        "deadline_passed": false,
+        "free": 0
+      }
+    ]
+  }
+}

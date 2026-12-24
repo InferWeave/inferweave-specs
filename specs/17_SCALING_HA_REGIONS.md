@@ -54,7 +54,8 @@ instance admits anything.
 | client, node-control and link routes | served | refused before the body is read or a socket is held: `503`, code `unavailable`, `Retry-After` |
 | background work (autoscaling, provisioning, upstream dialling, address publication) | runs | does not run |
 
-`/readyz` reports the role and nothing about models or nodes. The code is `unavailable` because
+`/readyz` (`schemas/v1/requests/gateway-readiness.json`) reports the role and nothing about models or
+nodes. A gateway that is not half of a pair answers `active` with term 0. The code is `unavailable` because
 deployed nodes retry it; they take any other code as the parent's final verdict. A draining
 instance answers `/readyz` `503` at once and finishes what it admitted within its drain bound.
 
@@ -84,8 +85,10 @@ failure class the recording decision of 2026-09-28 removed.
 ### Fencing
 
 The fence is the node, so it holds even when the former active is partitioned rather than dead.
-Capability `iw.gateway-term/1` adds `gateway_instance_id` and `gateway_term` to the registration
-response (additive; the schema is owed). For a node that negotiated it:
+Capability `iw.gateway-term/1` adds `gatewayInstanceId` and `gatewayTerm` to the registration
+response (`node-register-response.json`), and `acceptedGateway` to the request
+(`node-register.json`): the highest term the node has accepted, and whose. The decisions below are
+fixed by the vectors in `contracts/gateway-term.json`. For a node that negotiated it:
 
 1. A node takes **new** work from one gateway instance at a time: the one whose registration it
    accepted last. Before accepting work from another instance it closes the old link to new
@@ -95,10 +98,13 @@ response (additive; the schema is owed). For a node that negotiated it:
    equal but from another instance, reports it and dials again. It keeps the highest term beside its
    identity; an operator can reset it.
 3. A node's occupancy report counts every request its engine is running, whichever gateway sent it,
-   and states separately how many came from another gateway instance (its **foreign load**).
+   and states separately how many came from another gateway instance (its **foreign load**), as
+   `foreignBusySlots` beside every `busySlots` it sends. Absent means not stated, never zero.
+4. A response that did not negotiate the capability is accepted and leaves the stored term alone, so a
+   gateway can be rolled back to a version without it. Every instance of a pair MUST negotiate it.
 
 A gateway MUST NOT step down because a node reports a higher term (one node could then stop the
-gateway); it refuses that node and raises an operator alert.
+gateway); it refuses that node with `503 unavailable` and raises an operator alert.
 
 So a partitioned former active keeps only nodes that never reached the new one. It may go on serving
 them, and no node takes new work from both. For a node that did not negotiate the capability, or
