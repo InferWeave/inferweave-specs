@@ -1650,3 +1650,11 @@ qualification or production gate.
 **Declared dependencies of spec 71:** proposed specs 69 (`69_QWEN_IMAGE_EDITS_AND_PROFILES.md`) and 70 (`70_NODE_MODEL_SWAP_CONTROLLER.md`) are merged to `origin/main` as proposals only (UNSATISFIED until accepted). Spec 71 consumes only the spec 70 enums and heartbeat fields, copied inline in its section 2.1; spec 70 is the source of truth, and spec 71 is not acceptable until section 2.1 is reconciled with it. The Prometheus names in spec 71 section 10 are proposed; spec 66 defines no `iw_` naming. The held-request hold cap (`hold_max_secs`, 25 s) is an assumption pending measurement of the lowest idle timeout on real client paths.
 
 **Owed amendment, not applied (spec 71):** spec 71 (decision D4, section 2.1, ledger column `approval_mode`) depends on the owed spec 47/64 amendment that defines the console pending/approved state and the same-identity auto-approval rule of proposed spec 70 section 6.4 (and the audit event it writes). That amendment is NOT applied. The auto-approval check also consumes the controller swap report and so depends on the spec 70 Q2 reporting channel; without it nothing auto-approves and every swapped tenant joins `pending`. Until then spec 71's `AWAITING_APPROVAL`/`pending_approval` path is the normal path, not a rare one, and the 2700 s budget of spec 70 applies.
+
+## Passive routing health — 2026-12-24 (proposed)
+
+**UNSATISFIED / owed (spec 31, `IW-HEALTH-001`, `P3-T14A`).** The
+[decision record](decisions/2026-12-24-proposed-passive-routing-health.md) is Proposed and authorizes no
+implementation. AC-PHEALTH-01..15 in `contracts/passive-routing-health.json` are owed. No default there is
+measured, and the traffic attraction the change addresses was derived from the scoring code, not reproduced. Until this
+lands, a credentialed node whose engine answers its metrics scrape but fails inference stays routable.

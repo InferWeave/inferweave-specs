@@ -1313,6 +1313,23 @@ Rules:
 - canary recovery
 - owner warning
 
+### P3-T14A — Passive routing health: evidence, ejection and canary recovery
+**Context:** `C80`
+**Depends on:** P1-T13, P1-T15, P1-T20
+**Features:** IW-HEALTH-001
+**Read:** specs/31_RESOURCE_HEALTH_QUARANTINE.md, specs/05_ROUTING_AFFINITY.md, specs/08_CONNECTIVITY_DATA_PLANE.md, specs/09_OBSERVABILITY_RECEIPTS.md
+
+**Outcome:** A gateway stops sending client requests to a (service instance, model) pair that fails its canary or refuses dials, recovers it through bounded probes, and cannot be made to eject a healthy node by a client.
+
+**Required tests:**
+- AC-PHEALTH-01..02: a fast-failing or refusing instance stops receiving client requests within the bound, and heartbeats do not undo it
+- AC-PHEALTH-03..05: client-caused failures, ignored outcomes and client-set probe markers never eject
+- AC-PHEALTH-06..09: single-probe recovery, bounded doubling, last-instance suppression and inconclusive canaries
+- AC-PHEALTH-10..13: precedence of other controls, affinity, demand neutrality, restart and per-gateway scope
+- AC-PHEALTH-14..15: frozen vocabulary, bounded metric labels and observe mode (contracts/passive-routing-health.json)
+
+**Notes:** Proposal only; implementation waits for the decision record. Independent of the resource detector in P3-T13.
+
 ### P3-T15 — Demand forecasting and explainable pre-staging
 **Context:** `C75`
 **Depends on:** P2-T07, P3-T02, P3-T03

@@ -744,7 +744,8 @@
       "owner_component": "health",
       "canonical_tasks": [
         "P3-T13",
-        "P3-T14"
+        "P3-T14",
+        "P3-T14A"
       ]
     },
     {

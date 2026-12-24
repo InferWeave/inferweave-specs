@@ -94,6 +94,7 @@ Total tasks: **168**
 | `P3-T12` | 3 | C75 | P1-T07, P2-T22 | PromptStore object-storage tiering |
 | `P3-T13` | 3 | C80 | P2-T03, P2-T10 | Resource health baseline and degradation detector |
 | `P3-T14` | 3 | C75 | P3-T13, P2-T09 | Quarantine, diagnostics and recovery canaries |
+| `P3-T14A` | 3 | C80 | P1-T13, P1-T15, P1-T20 | Passive routing health: evidence, ejection and canary recovery |
 | `P3-T15` | 3 | C75 | P2-T07, P3-T02, P3-T03 | Demand forecasting and explainable pre-staging |
 | `P3-T16` | 3 | C80 | P2-T14, P2-T18, P0-T11 | Control-plane MCP read server |
 | `P3-T17` | 3 | C75 | P3-T16, P0-T04, P3-T01 | Local node/site diagnostic MCP |

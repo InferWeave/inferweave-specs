@@ -62,7 +62,7 @@ Features: **92**
 | `IW-MCP-002` Local node/site diagnostic MCP server | P1 | 3 | mcp+node | `P3-T17`, `P3-T18` |
 | `IW-WORK-001` Explicit workload scheduling contracts | P0 | 2 | routing | `P2-T01` |
 | `IW-EVENT-001` Persistent resource lifecycle event log | P0 | 2 | telemetry | `P2-T10` |
-| `IW-HEALTH-001` Automatic resource degradation/quarantine/recovery | P0 | 3 | health | `P3-T13`, `P3-T14` |
+| `IW-HEALTH-001` Automatic resource degradation/quarantine/recovery | P0 | 3 | health | `P3-T13`, `P3-T14`, `P3-T14A` |
 | `IW-FORECAST-001` Demand forecasting and model artifact pre-staging | P1 | 3 | deployments+routing | `P3-T15` |
 | `IW-BENCH-003` Resumable preemption-safe benchmark DAG | P0 | 2 | benchmarks | `P2-T19` |
 | `IW-PROMPT-002` Backend-independent PromptStore with encrypted object tiering | P0 | 3 | prompt-ledger | `P3-T12` |

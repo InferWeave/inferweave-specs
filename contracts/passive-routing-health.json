@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "spec": "specs/31_RESOURCE_HEALTH_QUARANTINE.md",
+  "status": "proposed",
+  "decision": "decisions/2026-12-24-proposed-passive-routing-health.md",
+  "features": [
+    "IW-HEALTH-001"
+  ],
+  "canonical_tasks": [
+    "P3-T14A"
+  ],
+  "states": [
+    "healthy",
+    "suspect",
+    "ejected",
+    "recovering"
+  ],
+  "evidence_classes": [
+    "unreachable",
+    "unconfirmed",
+    "ignored"
+  ],
+  "canary_results": [
+    "passed",
+    "failed",
+    "inconclusive"
+  ],
+  "routing_reasons": [
+    "health_ejected",
+    "health_suppressed"
+  ],
+  "modes": [
+    "off",
+    "observe",
+    "enforce"
+  ],
+  "scope": "one gateway process, in memory, per (service instance, model)",
+  "configuration": {
+    "mode": {
+      "default": "observe",
+      "basis": "proposal"
+    },
+    "failure_threshold": {
+      "default": 3,
+      "min": 2,
+      "max": 20,
+      "basis": "proposal"
+    },
+    "evidence_ttl_seconds": {
+      "default": 600,
+      "min": 60,
+      "max": 3600,
+      "basis": "proposal"
+    },
+    "canary_timeout_seconds": {
+      "default": 30,
+      "min": 5,
+      "max": 180,
+      "basis": "proposal"
+    },
+    "canary_min_interval_seconds": {
+      "default": 10,
+      "min": 5,
+      "max": 300,
+      "basis": "proposal"
+    },
+    "max_concurrent_canaries": {
+      "default": 4,
+      "min": 1,
+      "max": 32,
+      "basis": "proposal"
+    },
+    "cooloff_initial_seconds": {
+      "default": 30,
+      "min": 5,
+      "max": 300,
+      "basis": "proposal"
+    },
+    "cooloff_max_seconds": {
+      "default": 300,
+      "min": 30,
+      "max": 3600,
+      "basis": "proposal",
+      "constraint": "not below cooloff_initial_seconds"
+    },
+    "recovery_successes": {
+      "default": 1,
+      "min": 1,
+      "max": 5,
+      "basis": "proposal"
+    },
+    "max_ejected_fraction": {
+      "default": 0.5,
+      "min": 0,
+      "max": 0.9,
+      "basis": "proposal"
+    }
+  },
+  "configuration_rule": "Operator-set per gateway. An out-of-range value is refused at startup, never clamped. No default is measured.",
+  "acceptance": [
+    {
+      "id": "AC-PHEALTH-01",
+      "scenario": "With two instances of a model under concurrent load, one failing every request at once, no client request is dispatched to it after its first canary fails, until its cool-off ends. Without ejection it keeps receiving requests.",
+      "proof_status": "owed"
+    },
+    {
+      "id": "AC-PHEALTH-02",
+      "scenario": "Refused dials with a heartbeat after each one still eject at failure_threshold, and heartbeats during the cool-off do not return the instance. Clearing the count or the ejection on heartbeat fails the test.",
+      "proof_status": "owed"
+    },
+    {
+      "id": "AC-PHEALTH-03",
+      "scenario": "A client sends any number of requests that each make a healthy node answer 5xx, break the stream or time out; the canary passes and the node is never ejected. Ejecting on the count alone fails the test.",
+      "proof_status": "owed"
+    },
+    {
+      "id": "AC-PHEALTH-04",
+      "scenario": "More than failure_threshold of each ignored outcome cause neither a count, a canary nor an ejection, and do not reset an existing count.",
+      "proof_status": "owed"
+    },
+    {
+      "id": "AC-PHEALTH-05",
+      "scenario": "A request carrying every client-settable probe marker is never treated as a canary: its failure does not eject and its success does not recover.",
+      "proof_status": "owed"
+    },
+    {
+      "id": "AC-PHEALTH-06",
+      "scenario": "While recovering, at most one probe is outstanding and no client request is dispatched; the configured passes restore full weight.",
+      "proof_status": "owed"
+    },
+    {
+      "id": "AC-PHEALTH-07",
+      "scenario": "Successive failed recoveries hold for the initial cool-off, then double up to and never past the maximum; re-registration in a loop neither resets the doubling nor exceeds the canary interval.",
+      "proof_status": "owed"
+    },
+    {
+      "id": "AC-PHEALTH-08",
+      "scenario": "A sole failing instance stays eligible. With N instances all failing, no more than the permitted fraction is ejected, and a suppressed instance is chosen only when no unsuppressed instance has room.",
+      "proof_status": "owed"
+    },
+    {
+      "id": "AC-PHEALTH-09",
+      "scenario": "A canary that times out while the instance streams output for another request, or while it reports no free seat, is inconclusive and does not eject.",
+      "proof_status": "owed"
+    },
+    {
+      "id": "AC-PHEALTH-10",
+      "scenario": "Quarantine, drain, operator hold and benchmark lease each prevent canaries and survive passive recovery; canary results leave a tokenless node's trust score unchanged.",
+      "proof_status": "owed"
+    },
+    {
+      "id": "AC-PHEALTH-11",
+      "scenario": "A session pinned to an instance that becomes ejected is served elsewhere on its next request, while a response already streaming from that instance completes.",
+      "proof_status": "owed"
+    },
+    {
+      "id": "AC-PHEALTH-12",
+      "scenario": "A canary adds no demand, last-use, billing or autoscaling input and never causes a model load.",
+      "proof_status": "owed"
+    },
+    {
+      "id": "AC-PHEALTH-13",
+      "scenario": "Restarting the gateway clears ejections; ejection in one gateway changes nothing in another.",
+      "proof_status": "owed"
+    },
+    {
+      "id": "AC-PHEALTH-14",
+      "scenario": "Route explanation, status, events and metrics report an ejection with the frozen vocabulary, and the metric series count does not grow with nodes, models or callers.",
+      "proof_status": "owed"
+    },
+    {
+      "id": "AC-PHEALTH-15",
+      "scenario": "In observe mode the same evidence and canaries are reported while the routing choices equal those of off.",
+      "proof_status": "owed"
+    }
+  ]
+}
