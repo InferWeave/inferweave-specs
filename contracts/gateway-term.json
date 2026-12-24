@@ -14,7 +14,7 @@
   "wire": {
     "register_request": "acceptedGateway{instanceId,term}, only with the offer and once a term was accepted",
     "register_response": "gatewayInstanceId and gatewayTerm, if and only if negotiated",
-    "occupancy": "foreignBusySlots beside every busySlots (heartbeat status and telemetry report models[]), only while negotiated; absent means not stated, never zero"
+    "occupancy": "foreignBusySlots, a member of the heartbeat and telemetry bodies beside status and report: an object from model id to the number of requests running for it that another gateway instance sent. Only while negotiated. A model left out has none; the member left out means not stated, never zero. The foreign load of an engine that serves several models is their sum"
   },
   "refusal": {
     "status": 503,
@@ -255,7 +255,7 @@
     ]
   },
   "cold_start": {
-    "description": "Free slots of one node in a newly active instance. occupancies are the measured busySlots reported since the holds were met, oldest first; foreign is the last foreignBusySlots, or null where not stated.",
+    "description": "Free slots of one node in a newly active instance. occupancies are the measured busySlots reported since the holds were met, oldest first; foreign is the last stated foreign load, or null where not stated.",
     "vectors": [
       {
         "name": "no report yet",

@@ -99,7 +99,8 @@ fixed by the vectors in `contracts/gateway-term.json`. For a node that negotiate
    identity; an operator can reset it.
 3. A node's occupancy report counts every request its engine is running, whichever gateway sent it,
    and states separately how many came from another gateway instance (its **foreign load**), as
-   `foreignBusySlots` beside every `busySlots` it sends. Absent means not stated, never zero.
+   the member `foreignBusySlots` of its heartbeat and telemetry bodies: an object from model id to a
+   count, where a model left out has none. The member left out means not stated, never zero.
 4. A response that did not negotiate the capability is accepted and leaves the stored term alone, so a
    gateway can be rolled back to a version without it. Every instance of a pair MUST negotiate it.
 
