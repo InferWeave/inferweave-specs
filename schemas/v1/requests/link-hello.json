@@ -25,6 +25,7 @@
     },
     "link_roles": {"type": "array", "minItems": 1, "maxItems": 2, "uniqueItems": true, "items": {"enum": ["serve", "upstream"]}, "description": "Spec 63. Roles the dialer asks for; absence means serve. An api_key Hello carries exactly [upstream] (see link-upstream-hello.json); a registration Hello never carries upstream."},
     "credential_type": {"enum": ["registration", "api_key"], "description": "Spec 63. Which store the acceptor validates credential against; absence means registration."},
+    "accepted_gateway": {"type": "object", "additionalProperties": true, "required": ["instance_id", "term"], "description": "The highest gateway term the node has accepted, and from which instance (specs/17). A gateway holding a lower term, or the same term as another instance, refuses the link.", "properties": {"instance_id": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"}, "term": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}}},
     "channel_binding": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "Spec 63. Lowercase hex SHA-256 over the transport exporter, the incarnation id and the dialer id; api_key Hellos only."}
   },
   "allOf": [

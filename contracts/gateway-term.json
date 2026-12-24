@@ -13,6 +13,7 @@
   "capability": "iw.gateway-term/1",
   "wire": {
     "register_request": "acceptedGateway{instanceId,term}, only with the offer and once a term was accepted",
+    "link_hello": "accepted_gateway{instance_id,term}, whenever the node has accepted a term; the gateway applies gateway_decision to it and closes a refused link before any request",
     "register_response": "gatewayInstanceId and gatewayTerm, if and only if negotiated",
     "occupancy": "foreignBusySlots, a member of the heartbeat and telemetry bodies beside status and report: an object from model id to the number of requests running for it that another gateway instance sent. Only while negotiated. A model left out has none; the member left out means not stated, never zero. The foreign load of an engine that serves several models is their sum"
   },

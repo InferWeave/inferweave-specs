@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,729,824 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,730,204 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -26,7 +26,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `.semgrepignore` — `81c5def09b50` — ~86t
 - `AGENTS.md` — `62b52b92bd18` — ~1,253t
 - `CANONICAL_IMPLEMENTATION_HANDOFF.md` — `fce9fb0109d4` — ~407t
-- `CHANGELOG.md` — `573bda5f2e69` — ~6,185t
+- `CHANGELOG.md` — `3d28d9589b35` — ~6,195t
 - `CONTRIBUTING.md` — `afbd4102ee4c` — ~405t
 - `FEATURE_GAPS_AND_CONFLICT_RESOLUTIONS.md` — `750ece083a57` — ~641t
 - `FEATURE_PRESERVATION_MATRIX.md` — `fe04be99b1a2` — ~980t
@@ -101,7 +101,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `contracts/dynamic-alias-acceptance.json` — `bb8b1516edf3` — ~3,803t
 - `contracts/error.example.json` — `fa977ed47913` — ~111t
 - `contracts/feature-registry.json` — `35aa56c4337d` — ~9,356t
-- `contracts/gateway-term.json` — `d157bacc22d8` — ~2,205t
+- `contracts/gateway-term.json` — `e27a8c1a9ed7` — ~2,251t
 - `contracts/gpu-memory/01-b200-primary-whisper-pack.fleet.json` — `b41b6dd4151c` — ~4,130t
 - `contracts/gpu-memory/02-a100x4-vllm-tp4-slurm.fleet.json` — `699cb3543660` — ~6,637t
 - `contracts/gpu-memory/03-r9700x2-rocm-layer-split-no-slots.fleet.json` — `13fb12227d16` — ~3,322t
@@ -409,6 +409,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `fixtures/invalid/gpu-memory-report-zero-unknown.json` — `f7f55b2c131a` — ~3,396t
 - `fixtures/invalid/heartbeat-bad-health.json` — `f2d94e9a6173` — ~27t
 - `fixtures/invalid/job-bad-state.json` — `67c057277873` — ~11t
+- `fixtures/invalid/link-hello-accepted-gateway-zero.json` — `a3cf06fe464f` — ~56t
 - `fixtures/invalid/link-hello-ack-bound-empty.json` — `e603586e1abb` — ~56t
 - `fixtures/invalid/link-hello-native-missing-incarnation.json` — `e48e641fe4ca` — ~62t
 - `fixtures/invalid/link-http-request-traffic-class-non-string.json` — `191e69146850` — ~101t
@@ -711,6 +712,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `fixtures/valid/job.json` — `586d1137e3db` — ~35t
 - `fixtures/valid/link-end-legacy.json` — `9d188b6f5019` — ~14t
 - `fixtures/valid/link-end-native-response.json` — `6cd6c018fb6d` — ~81t
+- `fixtures/valid/link-hello-accepted-gateway.json` — `dddf37cb22d9` — ~56t
 - `fixtures/valid/link-hello-ack-native-response-v1.json` — `2f06ec3b2f74` — ~73t
 - `fixtures/valid/link-hello-ack-native-v1.json` — `57ac1864ad06` — ~64t
 - `fixtures/valid/link-hello-ack-unbound-v1.json` — `db0c3aee932d` — ~66t
@@ -911,7 +913,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `schemas/v1/requests/link-consume-dispatch.json` — `746864eb1833` — ~536t
 - `schemas/v1/requests/link-end.json` — `23393bd42e56` — ~179t
 - `schemas/v1/requests/link-hello-ack.json` — `2c2d36e20065` — ~488t
-- `schemas/v1/requests/link-hello.json` — `b2b898b4f8dd` — ~857t
+- `schemas/v1/requests/link-hello.json` — `913cbc8fb57d` — ~982t
 - `schemas/v1/requests/link-http-end.json` — `8e827c2bf362` — ~130t
 - `schemas/v1/requests/link-http-failure.json` — `8b5beb26f725` — ~127t
 - `schemas/v1/requests/link-http-meta.json` — `2745f2b426c6` — ~433t
@@ -1000,7 +1002,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/14_IMAGE_GENERATION.md` — `0dcb3a4c8bff` — ~1,732t
 - `specs/15_ASYNC_JOBS_ARTIFACTS.md` — `8a995543424c` — ~307t
 - `specs/16_SECURITY_PRIVACY_TRUST.md` — `9aa2011d43ec` — ~370t
-- `specs/17_SCALING_HA_REGIONS.md` — `c168f830b085` — ~3,293t
+- `specs/17_SCALING_HA_REGIONS.md` — `d4812a029f40` — ~3,380t
 - `specs/18_SOLANA_DEV_ACCOUNTING.md` — `436369519dbb` — ~268t
 - `specs/19_CI_CD_LIVING_SPECS.md` — `4bed745d8e28` — ~320t
 - `specs/20_NODE_AUTOCONFIG_DISCOVERY.md` — `0d0646f28dab` — ~424t

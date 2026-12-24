@@ -101,7 +101,11 @@ fixed by the vectors in `contracts/gateway-term.json`. For a node that negotiate
    and states separately how many came from another gateway instance (its **foreign load**), as
    the member `foreignBusySlots` of its heartbeat and telemetry bodies: an object from model id to a
    count, where a model left out has none. The member left out means not stated, never zero.
-4. A response that did not negotiate the capability is accepted and leaves the stored term alone, so a
+4. A node that has accepted a term states it in the Hello of every link (`accepted_gateway`), and a
+   gateway that the term fences closes the link without sending work. The link is dialled separately
+   from the registration, so a link address that still leads to the former active would otherwise
+   give it a link its registration was refused.
+5. A response that did not negotiate the capability is accepted and leaves the stored term alone, so a
    gateway can be rolled back to a version without it. Every instance of a pair MUST negotiate it.
 
 A gateway MUST NOT step down because a node reports a higher term (one node could then stop the
