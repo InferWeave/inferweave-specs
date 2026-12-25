@@ -1667,3 +1667,20 @@ lands, a credentialed node whose engine answers its metrics scrape but fails inf
 `iw.gateway-term/1` schema and fixtures, all seven required tests and both recovery figures are
 **owed**. Until it is proven, two gateway instances over the same nodes are unsupported.
 No deployment is authorized.
+
+## Hosted speech — 2026-12-25 (proposed)
+
+**BLOCKED for production.** `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` (`IW-SPEECH-001`, `P4-T18`) is a **proposal**;
+its [decision](decisions/2026-12-25-proposed-speech-hosting.md) is not accepted. The Rust gateway, node, relay and the
+runtime are implemented on a branch, tested with a stand-in runtime, and were run once by hand with the real model on a
+processor. UNSATISFIED:
+
+- **the Go gateway**, which serves production, was neither read nor changed for this: whether it accepts the engine value
+  `speech`, offers `iw.link-http-audio/1`, relays the audio and counts it is unknown;
+- everything on an NVIDIA GPU: memory, load time, speed, and whether a moved voice sounds the same there. The random
+  numbers are drawn on the processor so that it should; that is a reason, not a measurement;
+- the Apptainer image and the Slurm job were written and not built or run; the CUDA image was not built;
+- the on-demand swap controller and the `upstream` link role do not carry speech (spec 72 section 6);
+- speech requests are counted per principal and model in the gateway's process, not in the history store.
+
+No deployment, enrollment or fleet change is authorized.
