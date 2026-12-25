@@ -6,6 +6,13 @@ versioning rules and the protocol change workflow.
 
 ## 1.1.0 — GPU memory accounting (in progress)
 
+- Spec 17, active/standby pair: `iw.gateway-term/1` (additive). Registration response members `gatewayInstanceId` and
+  `gatewayTerm`, request member `acceptedGateway`, Link Hello member `accepted_gateway`, heartbeat and telemetry body member `foreignBusySlots`, `GET /readyz`
+  (`gateway-readiness.json`), and the node, gateway and cold-start vectors in `contracts/gateway-term.json`. Spec 17 also
+  says when a dialable node is fenced (never), when a cold start ends, what a confirmation is worth after a restart, and
+  that the foreign load is counted by link, and only for link-only nodes. `/readyz` has a `promoting` role, announced before
+  the peer is asked. Capacity changes wait for a confirmed promotion and one freshness bound. Vectors for a refused heartbeat
+  and for the cold-start times. Not implemented.
 - Spec 72, hosted speech (accepted 2026-12-25; additive): capability `iw.link-http-audio/1` with
   `contracts/protocol-v1/link-http-audio.json`, the optional response-head member `body_encoding`, the header
   `x-inferweave-audio-ms`, the target `/v1/audio/speech`, engine value `speech`; task `P4-T18` under `IW-SPEECH-001`,

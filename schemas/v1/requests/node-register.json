@@ -43,6 +43,7 @@
     "hardware": {"$ref": "node-hardware.json"},
     "dynamic": {"$ref": "node-dynamic-facts.json"},
     "systemone": {"type": "array", "maxItems": 256, "items": {"$ref": "node-systemone-advert.json"}},
+    "acceptedGateway": {"type": "object", "additionalProperties": true, "required": ["instanceId", "term"], "description": "The highest gateway term this node has accepted and from which instance (specs/17). Sent only with an iw.gateway-term/1 offer, and absent until a term has been accepted.", "properties": {"instanceId": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"}, "term": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}}},
     "runtimeObservations": {"$ref": "runtime-observation-report.json"}
   },
   "oneOf": [

@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://inferweave.dev/schemas/v1/requests/gateway-readiness.json",
+  "title": "GET /readyz response",
+  "description": "The role of one gateway instance (specs/17). 200 only when role is active, 503 otherwise. It says nothing about models or nodes. promoting: it is taking the role, and term is the one it is taking. Otherwise term is the one stored, 0 when the instance has never stored one, which includes a gateway that is not half of a pair.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "role",
+    "term"
+  ],
+  "properties": {
+    "role": {
+      "type": "string",
+      "enum": [
+        "active",
+        "standby",
+        "promoting",
+        "draining"
+      ]
+    },
+    "term": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  }
+}

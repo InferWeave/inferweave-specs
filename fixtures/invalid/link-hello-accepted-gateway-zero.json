@@ -1,0 +1,11 @@
+{
+  "kind": "hello",
+  "node_id": "node-legacy-01",
+  "role": "node",
+  "credential": "credential-example",
+  "session": "process-session-legacy-01",
+  "accepted_gateway": {
+    "instance_id": "gw-b",
+    "term": 0
+  }
+}
