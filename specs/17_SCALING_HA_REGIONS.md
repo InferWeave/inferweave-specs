@@ -139,7 +139,7 @@ fixed by the vectors in `contracts/gateway-term.json`. For a node that negotiate
    one belongs to a newer copy of the node. Within that second the order is not known. That case, its own instance and a missing member mean what
    the answer always did: the node ends. A peer gateway stands down in every case, as before.
 7. A request refused on a replaced link that has no response head of its own is answered with one whole
-   server-sent error event (`data: {"error":{"code":"unavailable",...}}`), whether or not it asked for
+   server-sent error event (code `capacity_unavailable`, `retryable` true), whether or not it asked for
    a stream, so that it is neither shown nor recorded as an answer.
 
 A gateway MUST NOT step down because a node reports a higher term (one node could then stop the
