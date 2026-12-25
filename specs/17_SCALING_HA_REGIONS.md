@@ -82,7 +82,8 @@ failure class the recording decision of 2026-09-28 removed.
    reachable, does not report an equal or higher term. Otherwise it starts as standby. An instance
    configured as half of a pair with no stored term starts as standby. A stored confirmation holds
    after a restart only if the peer answers as a standby (a draining one still runs requests); otherwise the promotion is unconfirmed
-   again until the operator confirms it.
+   again until the operator confirms it. A confirmation, like a promotion as confirmed, is refused while
+   the peer answers as active.
 
 ### Fencing
 
@@ -114,10 +115,14 @@ fixed by the vectors in `contracts/gateway-term.json`. For a node that negotiate
 5. A response that did not negotiate the capability is accepted and leaves the stored term alone, so a
    gateway can be rolled back to a version without it. Every instance of a pair MUST negotiate it.
 6. Where an active instance of a pair refuses a heartbeat because it names a connection other than the
-   node's current one, the error object carries its `gatewayInstanceId`. A node that is registered with
-   another instance registers again and lets the term decide: behind a shared address this is the
-   other gateway holding an earlier registration, not a newer copy of the node. From its own instance,
-   or without the member, the answer means what it always did.
+   node's current one, the error object carries its `gatewayInstanceId` and `connectionAgeSecs`, the
+   age of the connection it holds. If that is another instance than the one the node is registered
+   with, **and** the connection is older than the node's own registration, it is the node's earlier
+   registration behind a shared address: the node registers again and lets the term decide. A younger
+   one belongs to a newer copy of the node. That case, its own instance and a missing member mean what
+   the answer always did: the node ends. A peer gateway stands down in every case, as before.
+7. A request refused on a replaced link that has no response head of its own is answered with one whole
+   server-sent error event, so that it is neither shown nor recorded as an answer.
 
 A gateway MUST NOT step down because a node reports a higher term (one node could then stop the
 gateway); it refuses that node with `503 unavailable` and raises an operator alert.
@@ -151,12 +156,12 @@ This is sufficient because the node, or the freshness bound, has stopped new wor
 active, so the foreign load can only fall. No admission ramp is needed.
 
 Once the promotion is confirmed, the freshness bound and the request deadline count from the later of
-the promotion and the confirmation, not from when a node or worker first appears: a former active that
-has stopped sends nothing to a node that arrives later. When both have passed since then, the instance
-is no longer newly active and every hold ends for good. It stores that. A later restart whose
-confirmation still holds is an ordinary restart; any other applies the holds again. While the
-promotion is unconfirmed, the bound counts from the node's registration here and the deadline from
-the end of that bound, because the former active may dial until then.
+the promotion and the confirmation, or from the node's registration here if that was earlier: a former
+active that has stopped sends nothing to a node that arrives later. When both have passed since the
+confirmation, the instance is no longer newly active and every hold ends for good. It stores that. A
+later restart whose confirmation still holds is an ordinary restart; any other applies the holds
+again. While the promotion is unconfirmed, the bound counts from the node's registration here and the
+deadline from the end of that bound, because the former active may dial until then.
 
 ### What survives
 
