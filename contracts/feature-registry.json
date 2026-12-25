@@ -1428,6 +1428,17 @@
       ]
     },
     {
+      "id": "IW-SPEECH-001",
+      "name": "Hosted text-to-speech over the Held Link",
+      "phase": 4,
+      "priority": "P1",
+      "status": "required_later",
+      "owner_component": "gateway+node+runtime",
+      "canonical_tasks": [
+        "P4-T18"
+      ]
+    },
+    {
       "id": "IW-SCALE-002",
       "name": "Active/standby gateway pair",
       "phase": 5,

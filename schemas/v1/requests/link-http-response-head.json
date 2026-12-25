@@ -36,6 +36,52 @@
         "retry-after": {
           "type": "string",
           "pattern": "^(0|[1-9][0-9]{0,9})(?![\\s\\S])"
+        },
+        "x-inferweave-audio-ms": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]{0,9})(?![\\s\\S])",
+          "description": "Spec 72. Length of the audio in whole milliseconds; audio heads only."
+        }
+      }
+    },
+    "body_encoding": {
+      "const": "base64",
+      "description": "Spec 72. Present exactly for an audio body: every body token is standard padded base64 that decodes by itself. Requires iw.link-http-audio/1."
+    }
+  },
+  "if": {
+    "required": [
+      "body_encoding"
+    ]
+  },
+  "then": {
+    "properties": {
+      "status": {
+        "const": 200
+      },
+      "content_type": {
+        "enum": [
+          "audio/mpeg",
+          "audio/ogg",
+          "audio/flac",
+          "audio/wav",
+          "audio/pcm"
+        ]
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "content_type": {
+        "not": {
+          "pattern": "^[Aa][Uu][Dd][Ii][Oo]/"
+        }
+      },
+      "headers": {
+        "not": {
+          "required": [
+            "x-inferweave-audio-ms"
+          ]
         }
       }
     }

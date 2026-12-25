@@ -4853,6 +4853,32 @@
       "proof_owed_by": "P4-T17"
     },
     {
+      "id": "P4-T18",
+      "phase": 4,
+      "title": "Host a speech model behind /v1/audio/speech",
+      "depends_on": [
+        "P1-T18"
+      ],
+      "specs": [
+        "72_SPEECH_RUNTIME_AND_AUDIO_LINK",
+        "59_LINK_HTTP_JSON",
+        "48_RUNTIME_FAMILIES_AND_CAPABILITIES",
+        "45_PROTOCOL_V1"
+      ],
+      "features": [
+        "IW-SPEECH-001"
+      ],
+      "context_class": "C85",
+      "outcome": "A client gets speech from a hosted model through any gateway with an API key, byte for byte, in a voice the operator chose.",
+      "required_tests": [
+        "Run spec 72 section 7, including both gateways, a second gateway in between and the relay.",
+        "Measure memory, load time and speed on an NVIDIA GPU and compare a moved voice with its processor output."
+      ],
+      "notes": "Proposed (decisions/2026-12-25-proposed-speech-hosting.md). No deployment is authorized.",
+      "proof_status": "owed",
+      "proof_owed_by": "P4-T18"
+    },
+    {
       "id": "P5-T40",
       "phase": 5,
       "title": "Active/standby pair: roles, promotion, node fencing and cold start in the Rust gateway and node",
