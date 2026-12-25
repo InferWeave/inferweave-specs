@@ -81,7 +81,7 @@ failure class the recording decision of 2026-09-28 removed.
 3. A restarted instance resumes `active` only if its own stored term says so and its peer, when
    reachable, does not report an equal or higher term. Otherwise it starts as standby. An instance
    configured as half of a pair with no stored term starts as standby. A stored confirmation holds
-   after a restart only if the peer answers and is not active; otherwise the promotion is unconfirmed
+   after a restart only if the peer answers as a standby (a draining one still runs requests); otherwise the promotion is unconfirmed
    again until the operator confirms it.
 
 ### Fencing
@@ -113,6 +113,11 @@ fixed by the vectors in `contracts/gateway-term.json`. For a node that negotiate
    give it a link its registration was refused.
 5. A response that did not negotiate the capability is accepted and leaves the stored term alone, so a
    gateway can be rolled back to a version without it. Every instance of a pair MUST negotiate it.
+6. Where an active instance of a pair refuses a heartbeat because it names a connection other than the
+   node's current one, the error object carries its `gatewayInstanceId`. A node that is registered with
+   another instance registers again and lets the term decide: behind a shared address this is the
+   other gateway holding an earlier registration, not a newer copy of the node. From its own instance,
+   or without the member, the answer means what it always did.
 
 A gateway MUST NOT step down because a node reports a higher term (one node could then stop the
 gateway); it refuses that node with `503 unavailable` and raises an operator alert.
@@ -128,7 +133,9 @@ In a newly active instance a registered node has zero capacity until:
 - it has registered with **this** instance and then reported a **measured** occupancy; and
 - unless it is link-only **and** negotiated the term, the former active's registration freshness
   bound (the larger one configured in the pair) has passed since it registered here. A node that
-  holds a link but can also be dialled is not fenced: the former active can still dial it.
+  holds a link but can also be dialled is not fenced: the former active can still dial it. A gateway
+  cannot see that a node was dialable at the former active, so an operator does not restart a node
+  from dialable to link-only between a promotion and its confirmation.
 
 Its free capacity is then its bound less this instance's reservations **and** less the foreign load.
 Where the node does not state the foreign load, it is the smallest occupancy reported since those
@@ -148,7 +155,8 @@ the promotion and the confirmation, not from when a node or worker first appears
 has stopped sends nothing to a node that arrives later. When both have passed since then, the instance
 is no longer newly active and every hold ends for good. It stores that. A later restart whose
 confirmation still holds is an ordinary restart; any other applies the holds again. While the
-promotion is unconfirmed, both count from the node's registration here.
+promotion is unconfirmed, the bound counts from the node's registration here and the deadline from
+the end of that bound, because the former active may dial until then.
 
 ### What survives
 
