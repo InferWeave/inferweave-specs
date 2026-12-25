@@ -31,7 +31,8 @@ NOT derive that a model speaks from its name (spec 48, invariant 1).
   bounds nothing for this family.
 - **Readiness.** The runtime answers `GET /health` with 200 only while it can speak: weights present, model loaded,
   and one line really synthesized and checked since the last load. Otherwise it answers 503. The node MUST take this
-  status, not mere reachability, as the engine's answer. A model whose runtime is missing, loading or broken is not
+  status, not mere reachability, as the engine's answer, and MUST say so in its report (`engineAnswered`) and in its
+  heartbeat (`occupancyUnmeasured`), because a gateway may read only one of them. A model whose runtime is missing, loading or broken is not
   routed to and not listed as hot.
 - **What comes out is checked.** A runtime MUST NOT return silence, noise or an even tone as speech. After repeated
   failures it withdraws itself through `/health` and reloads.
@@ -125,6 +126,7 @@ whether the characters of the input are counted beside it; they are not here.
 | sound larger than a JSON answer's limit passes the relay | proven in Rust |
 | a recording that is missing or altered stops the start; no request carries one | proven |
 | a real model speaks through a real gateway process and node container | run by hand on a processor, 2026-12-25 |
-| the same through the Go gateway | **owed** |
+| negotiation, the shared vectors, byte-exact relay, refusals and withdrawal in the Go gateway (`metabolomics-us/inferweave-gateway`, branch `claude/speech-hosting`) | proven in Go with a stand-in node |
+| a real model speaks through a real Go gateway process and Rust node | run by hand on a processor, 2026-12-25 |
 | the same on an NVIDIA GPU: memory, load time, speed, the same voice as on a processor | **owed** |
 | Slurm under Apptainer | **owed** |

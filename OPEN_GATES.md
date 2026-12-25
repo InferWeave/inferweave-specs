@@ -1675,8 +1675,10 @@ its [decision](decisions/2026-12-25-proposed-speech-hosting.md) is not accepted.
 runtime are implemented on a branch, tested with a stand-in runtime, and were run once by hand with the real model on a
 processor. UNSATISFIED:
 
-- **the Go gateway**, which serves production, was neither read nor changed for this: whether it accepts the engine value
-  `speech`, offers `iw.link-http-audio/1`, relays the audio and counts it is unknown;
+- **the Go gateway**, which serves production, implements the route on a branch and was run once by hand the same way.
+  Three differences stand: its own refusals carry its `inferweave_backpressure` error type, not OpenAI's; it counts
+  audio-seconds per model and card and not per principal; it refuses `linkOnly` for a speech node that joined with an
+  enrolment code (a node with its own key and an approval works);
 - everything on an NVIDIA GPU: memory, load time, speed, and whether a moved voice sounds the same there. The random
   numbers are drawn on the processor so that it should; that is a reason, not a measurement;
 - the Apptainer image and the Slurm job were written and not built or run; the CUDA image was not built;
