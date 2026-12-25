@@ -1,0 +1,23 @@
+{
+  "spec": "72_SPEECH_RUNTIME_AND_AUDIO_LINK",
+  "feature": "link_http_audio",
+  "level": "1",
+  "capability": "iw.link-http-audio/1",
+  "requires": "iw.link-http-json/1",
+  "targets": [
+    "/v1/audio/speech"
+  ],
+  "method": "POST",
+  "audio_status": 200,
+  "content_types": [
+    "audio/mpeg",
+    "audio/ogg",
+    "audio/flac",
+    "audio/wav",
+    "audio/pcm"
+  ],
+  "body_encoding": "base64",
+  "length_header": "x-inferweave-audio-ms",
+  "accounting_unit": "audio-seconds",
+  "proof_status": "owed"
+}

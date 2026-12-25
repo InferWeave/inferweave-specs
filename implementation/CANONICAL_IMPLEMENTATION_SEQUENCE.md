@@ -1725,6 +1725,16 @@ Rules:
 - Run spec 71 section 11 including streaming, cancellation, deadlines and ledger recovery.
 - Compare protocol, console and MCP policy state and verify placement, fallback and measured ETA under load.
 
+### P4-T18 — Host a speech model behind /v1/audio/speech
+
+**Depends on:** P1-T18
+
+**Outcome:** A client gets speech from a hosted model through any gateway with an API key, byte for byte, in a voice the operator chose.
+
+**Required tests:**
+- Run spec 72 section 7, including both gateways, a second gateway in between and the relay.
+- Measure memory, load time and speed on an NVIDIA GPU and compare a moved voice with its processor output.
+
 ## Phase 5 — Regional / Federated Production
 
 ### P5-T01 — Sharding by model across gateway pairs

@@ -80,6 +80,13 @@ acceptor granted the `upstream` role; a receiver that predates it ignores it, wh
 undeclared, that is `private`. An `upstream` link also carries the `refused` frame for every
 admission refusal (spec 63); that is the second exception spec 63 names to this spec.
 
+### Audio answers
+
+`/v1/audio/speech` is legal only while `iw.link-http-audio/1` is in force on the same binding (spec 72). Its
+200 answer is not text: the head then carries `body_encoding: "base64"` and an exact `audio/*` type, and each body token
+is base64 that decodes by itself. The rules below that require JSON or event-stream types and UTF-8 bodies hold for
+every other answer. The earlier text of this spec had no place for a binary answer; spec 72 states what that caused.
+
 ## Request bytes and limits
 
 The closed `schemas/v1/requests/link-http-request.json` describes the logical

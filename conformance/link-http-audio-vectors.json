@@ -1,0 +1,605 @@
+{
+  "schema_version": 1,
+  "spec": "72_SPEECH_RUNTIME_AND_AUDIO_LINK",
+  "cases": [
+    {
+      "name": "ok_mpeg",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/mpeg",
+            "body_encoding": "base64",
+            "headers": {
+              "x-inferweave-audio-ms": "1840"
+            }
+          }
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 1,
+          "payload": "UklGRg=="
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 2,
+          "payload": "AP+AfwA="
+        },
+        {
+          "kind": "end",
+          "request_id": "r1"
+        }
+      ],
+      "invalid": false,
+      "body_hex": "5249464600ff807f00"
+    },
+    {
+      "name": "ok_ogg",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/ogg",
+            "body_encoding": "base64",
+            "headers": {
+              "x-inferweave-audio-ms": "1840"
+            }
+          }
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 1,
+          "payload": "UklGRg=="
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 2,
+          "payload": "AP+AfwA="
+        },
+        {
+          "kind": "end",
+          "request_id": "r1"
+        }
+      ],
+      "invalid": false,
+      "body_hex": "5249464600ff807f00"
+    },
+    {
+      "name": "ok_flac",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/flac",
+            "body_encoding": "base64",
+            "headers": {
+              "x-inferweave-audio-ms": "1840"
+            }
+          }
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 1,
+          "payload": "UklGRg=="
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 2,
+          "payload": "AP+AfwA="
+        },
+        {
+          "kind": "end",
+          "request_id": "r1"
+        }
+      ],
+      "invalid": false,
+      "body_hex": "5249464600ff807f00"
+    },
+    {
+      "name": "ok_wav",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64",
+            "headers": {
+              "x-inferweave-audio-ms": "1840"
+            }
+          }
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 1,
+          "payload": "UklGRg=="
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 2,
+          "payload": "AP+AfwA="
+        },
+        {
+          "kind": "end",
+          "request_id": "r1"
+        }
+      ],
+      "invalid": false,
+      "body_hex": "5249464600ff807f00"
+    },
+    {
+      "name": "ok_pcm",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/pcm",
+            "body_encoding": "base64",
+            "headers": {
+              "x-inferweave-audio-ms": "1840"
+            }
+          }
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 1,
+          "payload": "UklGRg=="
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 2,
+          "payload": "AP+AfwA="
+        },
+        {
+          "kind": "end",
+          "request_id": "r1"
+        }
+      ],
+      "invalid": false,
+      "body_hex": "5249464600ff807f00"
+    },
+    {
+      "name": "ok_without_a_length",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64"
+          }
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 1,
+          "payload": "AA=="
+        },
+        {
+          "kind": "end",
+          "request_id": "r1"
+        }
+      ],
+      "invalid": false,
+      "body_hex": "00"
+    },
+    {
+      "name": "ok_error_is_plain_json",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 429,
+            "content_type": "application/json",
+            "headers": {
+              "retry-after": "30"
+            }
+          }
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 1,
+          "payload": "{\"error\":{}}"
+        },
+        {
+          "kind": "end",
+          "request_id": "r1"
+        }
+      ],
+      "invalid": false,
+      "body_hex": "7b226572726f72223a7b7d7d"
+    },
+    {
+      "name": "undeclared_encoding",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav"
+          }
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "declared_on_json",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "application/json",
+            "body_encoding": "base64"
+          }
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "unknown_audio_type",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/x-unknown",
+            "body_encoding": "base64"
+          }
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "audio_type_with_parameter",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/pcm; rate=24000",
+            "body_encoding": "base64"
+          }
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "audio_error_status",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 500,
+            "content_type": "audio/wav",
+            "body_encoding": "base64"
+          }
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "audio_on_a_chat_target",
+      "target": "/v1/chat/completions",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64"
+          }
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "length_on_json",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "application/json",
+            "headers": {
+              "x-inferweave-audio-ms": "1"
+            }
+          }
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "length_\"\"",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64",
+            "headers": {
+              "x-inferweave-audio-ms": ""
+            }
+          }
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "length_\"-1\"",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64",
+            "headers": {
+              "x-inferweave-audio-ms": "-1"
+            }
+          }
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "length_\"1.5\"",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64",
+            "headers": {
+              "x-inferweave-audio-ms": "1.5"
+            }
+          }
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "length_\"007\"",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64",
+            "headers": {
+              "x-inferweave-audio-ms": "007"
+            }
+          }
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "length_\"12345678901\"",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64",
+            "headers": {
+              "x-inferweave-audio-ms": "12345678901"
+            }
+          }
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "length_\"1\\n\"",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64",
+            "headers": {
+              "x-inferweave-audio-ms": "1\n"
+            }
+          }
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "body_not_base64",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64"
+          }
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 1,
+          "payload": "not base64!"
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "body_unpadded",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64"
+          }
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 1,
+          "payload": "UklGRg"
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "body_newline",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64"
+          }
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 1,
+          "payload": "UklG\nRg=="
+        }
+      ],
+      "invalid": true
+    },
+    {
+      "name": "body_url_alphabet",
+      "target": "/v1/audio/speech",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64"
+          }
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 1,
+          "payload": "_-8="
+        }
+      ],
+      "invalid": true
+    }
+  ]
+}

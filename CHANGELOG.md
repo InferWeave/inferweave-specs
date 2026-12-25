@@ -13,6 +13,10 @@ versioning rules and the protocol change workflow.
   that the foreign load is counted by link, and only for link-only nodes. `/readyz` has a `promoting` role, announced before
   the peer is asked. Capacity changes wait for a confirmed promotion and one freshness bound. Vectors for a refused heartbeat
   and for the cold-start times. Not implemented.
+- Spec 72, hosted speech (accepted 2026-12-25; additive): capability `iw.link-http-audio/1` with
+  `contracts/protocol-v1/link-http-audio.json`, the optional response-head member `body_encoding`, the header
+  `x-inferweave-audio-ms`, the target `/v1/audio/speech`, engine value `speech`; task `P4-T18` under `IW-SPEECH-001`,
+  decision `decisions/2026-12-25-proposed-speech-hosting.md`. A peer without the capability sees no change.
 - Spec 31, passive routing health (accepted 2026-12-24, `observe` first; no wire change): `contracts/passive-routing-health.json`, task `P3-T14A` under
   `IW-HEALTH-001`, decision `decisions/2026-12-24-proposed-passive-routing-health.md`. All proof owed; not implemented.
 - Capability Bench v1 extension, Drift Watch (traceability only; no wire or protocol change): frozen

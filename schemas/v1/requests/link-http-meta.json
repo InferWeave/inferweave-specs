@@ -22,7 +22,8 @@
         "/v1/chat/completions",
         "/v1/completions",
         "/v1/systemone",
-        "/v1/systemone/batch"
+        "/v1/systemone/batch",
+        "/v1/audio/speech"
       ]
     },
     "content_type": {
