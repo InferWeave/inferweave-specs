@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,734,889 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,734,918 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -26,14 +26,14 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `.semgrepignore` — `81c5def09b50` — ~86t
 - `AGENTS.md` — `62b52b92bd18` — ~1,253t
 - `CANONICAL_IMPLEMENTATION_HANDOFF.md` — `fce9fb0109d4` — ~407t
-- `CHANGELOG.md` — `07df7e3ddf90` — ~6,202t
+- `CHANGELOG.md` — `193a2695cd14` — ~6,202t
 - `CONTRIBUTING.md` — `afbd4102ee4c` — ~405t
 - `FEATURE_GAPS_AND_CONFLICT_RESOLUTIONS.md` — `750ece083a57` — ~641t
 - `FEATURE_PRESERVATION_MATRIX.md` — `fe04be99b1a2` — ~980t
 - `GETTING_STARTED.md` — `2d786173fd79` — ~580t
 - `INFERWEAVE_DYNAMIC_ALIASES_MASTER_SPEC.md` — `29ba2583c13f` — ~11,826t
 - `Makefile` — `4ac16eb54065` — ~113t
-- `OPEN_GATES.md` — `4a5e2f2f9232` — ~33,201t
+- `OPEN_GATES.md` — `ea0b62413cee` — ~33,192t
 - `README.md` — `bfdb06ecbcf4` — ~898t
 - `SOURCE_AUDIT.md` — `655a39d50187` — ~387t
 - `SOURCE_NOTES_CURRENT.md` — `be95fa740a29` — ~441t
@@ -172,7 +172,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `decisions/2026-12-22-bender-swap-qualification.md` — `0310cef4d632` — ~1,483t
 - `decisions/2026-12-24-proposed-active-standby-gateways.md` — `45a63e2829e4` — ~1,110t
 - `decisions/2026-12-24-proposed-passive-routing-health.md` — `798bd50e70a6` — ~1,083t
-- `decisions/2026-12-25-proposed-speech-hosting.md` — `b61c5c50c710` — ~645t
+- `decisions/2026-12-25-proposed-speech-hosting.md` — `436fcd812c92` — ~679t
 - `decisions/ADR_TEMPLATE.md` — `377f554a7e0f` — ~399t
 - `decisions/DECISIONS_REQUIRED.md` — `a144f22f0a4c` — ~4,320t
 - `dev/LOCAL_DEV_STACK.md` — `c3d7b7b8b1ab` — ~266t
@@ -1024,7 +1024,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/45_PROTOCOL_V1.md` — `e5c92740ad0b` — ~11,352t
 - `specs/46_GPU_MEMORY_INTELLIGENCE.md` — `e26904a4867b` — ~13,514t
 - `specs/47_NODE_JOIN_AND_HARDWARE_REGISTRATION.md` — `fcea209e5340` — ~11,348t
-- `specs/48_RUNTIME_FAMILIES_AND_CAPABILITIES.md` — `77779a992a41` — ~4,292t
+- `specs/48_RUNTIME_FAMILIES_AND_CAPABILITIES.md` — `2aa5adcdfdd8` — ~4,290t
 - `specs/49_NATIVE_CONTROL_PLANE_ENDPOINTS.md` — `387132ce71c0` — ~2,005t
 - `specs/50_TRANSACTIONAL_RUNTIME_LIFECYCLE.md` — `24d9f61452a1` — ~3,315t
 - `specs/51_PIPELINES_AND_DURABLE_JOBS.md` — `ab9f8df6a816` — ~624t
@@ -1035,7 +1035,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/56_RUNTIME_INSTANCE_OBSERVATIONS.md` — `b9a968f727dc` — ~6,011t
 - `specs/57_ALIAS_EXECUTION_IDENTITY_AND_CLAIMS.md` — `3659d1492b01` — ~10,487t
 - `specs/58_MODEL_INTELLIGENCE_UI_COHESION.md` — `4b8cf6631159` — ~5,063t
-- `specs/59_LINK_HTTP_JSON.md` — `35f2ea640503` — ~4,695t
+- `specs/59_LINK_HTTP_JSON.md` — `63b461d9ea5e` — ~4,692t
 - `specs/60_CAPABILITY_ROUTING_AND_MISSION_EVENTS.md` — `4fc9e27aded3` — ~3,135t
 - `specs/61_ALIAS_PRECISION_ADHOC_SELECTION_AND_RESOLUTION_TREES.md` — `77414c142add` — ~7,385t
 - `specs/62_FEDERATED_PROVISIONING_HOSTING_REQUESTS.md` — `943ff4bb28a1` — ~7,197t
@@ -1048,7 +1048,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/69_QWEN_IMAGE_EDITS_AND_PROFILES.md` — `a7421d9b960e` — ~11,915t
 - `specs/70_NODE_MODEL_SWAP_CONTROLLER.md` — `e094e6040f2c` — ~15,355t
 - `specs/71_GATEWAY_SWAP_FEEDBACK_LEDGER.md` — `f2959cb8d69f` — ~13,434t
-- `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `b5c17e5644bc` — ~2,269t
+- `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `150abc09024a` — ~2,278t
 - `state-machines/README.md` — `3d080bd39b4d` — ~144t
 - `state-machines/allocation.md` — `28e3db0859d8` — ~470t
 - `state-machines/job.md` — `99f922c820cb` — ~544t

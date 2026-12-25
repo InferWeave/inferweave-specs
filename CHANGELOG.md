@@ -6,7 +6,7 @@ versioning rules and the protocol change workflow.
 
 ## 1.1.0 — GPU memory accounting (in progress)
 
-- Spec 72, hosted speech (proposed 2026-12-25; additive): capability `iw.link-http-audio/1` with
+- Spec 72, hosted speech (accepted 2026-12-25; additive): capability `iw.link-http-audio/1` with
   `contracts/protocol-v1/link-http-audio.json`, the optional response-head member `body_encoding`, the header
   `x-inferweave-audio-ms`, the target `/v1/audio/speech`, engine value `speech`; task `P4-T18` under `IW-SPEECH-001`,
   decision `decisions/2026-12-25-proposed-speech-hosting.md`. A peer without the capability sees no change.

@@ -1668,10 +1668,10 @@ lands, a credentialed node whose engine answers its metrics scrape but fails inf
 **owed**. Until it is proven, two gateway instances over the same nodes are unsupported.
 No deployment is authorized.
 
-## Hosted speech — 2026-12-25 (proposed)
+## Hosted speech — 2026-12-25
 
-**BLOCKED for production.** `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` (`IW-SPEECH-001`, `P4-T18`) is a **proposal**;
-its [decision](decisions/2026-12-25-proposed-speech-hosting.md) is not accepted. The Rust gateway, node, relay and the
+**BLOCKED for production.** `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` (`IW-SPEECH-001`, `P4-T18`) is accepted
+([decision](decisions/2026-12-25-proposed-speech-hosting.md)). The Rust gateway, node, relay and the
 runtime are implemented on a branch, tested with a stand-in runtime, and were run once by hand with the real model on a
 processor. UNSATISFIED:
 

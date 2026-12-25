@@ -77,8 +77,8 @@ allocation workers under Apptainer. A child adapter process may execute inside o
 containers. The isolation boundary does not authorize an unmanaged persistent bare-host service or
 arbitrary adapter code in the Rust node process.
 
-A runtime that is operated outside the node may state its own readiness. Where it does (`speech`: `GET /health`, proposed
-spec 72), the node reports that statement; that a port answers is not evidence that a model is loaded.
+A runtime that is operated outside the node may state its own readiness. Where it does (`speech`: `GET /health`, spec
+72), the node reports that statement; that a port answers is not evidence that a model is loaded.
 
 ## Canonical modality enum
 

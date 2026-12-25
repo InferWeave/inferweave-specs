@@ -1,9 +1,9 @@
 # Hosted speech
 
-**Status:** Proposed. The owner asked for hosted speech models; the choices below are not accepted yet.  
+**Status:** Accepted by the owner 2026-12-25, as written.  
 **Decision owner:** Protocol owner  
 **Date:** 2026-12-25  
-**Authorizes:** Nothing. Implementation is on a branch for review; no deployment.  
+**Authorizes:** the contract and its implementation task. No deployment, enrollment or fleet change, and no gate opens.  
 **Relationship:** Extends specs 45, 48 and 59. Leaves 63, 70 and 71 as they are and says what they lack (spec 72 section 6).
 
 ## Measured basis
@@ -38,7 +38,8 @@ on an RTX 4090; that is their figure.
 | Voices | operator files only; a request cannot carry a recording |
 | Full | 429 with `Retry-After`, as the queue answers chat today; no node able to serve is 503 (invariant 12) |
 
-## Questions for the owner
+## Questions for the owner, and the answers
 
-1. Accept `iw.link-http-audio/1` and the engine value `speech` as above?
+1. Accept `iw.link-http-audio/1` and the engine value `speech` as above? **Accepted.**
 2. Count input characters beside audio-seconds? OpenAI bills some speech models by them. Spec 45 does not say.
+   **Not answered separately.** The text accepted does not count them; counting them later is an additive change.

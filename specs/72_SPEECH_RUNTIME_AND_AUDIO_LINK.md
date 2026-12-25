@@ -2,7 +2,8 @@
 
 ## Status
 
-**Proposed. Not accepted, not deployed.** Implemented on a branch of `inferweave` for review. Feature
+**Accepted by the owner 2026-12-25. Not deployed.** Implemented on branches of `inferweave` and `inferweave-gateway`
+for review. Feature
 `IW-SPEECH-001`, task `P4-T18`; decision
 [2026-12-25](../decisions/2026-12-25-proposed-speech-hosting.md); what is unproven is in `OPEN_GATES.md`.
 Music, transcription and streamed synthesis are not covered.
