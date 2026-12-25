@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,730,861 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,733,110 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -26,14 +26,14 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `.semgrepignore` — `81c5def09b50` — ~86t
 - `AGENTS.md` — `62b52b92bd18` — ~1,253t
 - `CANONICAL_IMPLEMENTATION_HANDOFF.md` — `fce9fb0109d4` — ~407t
-- `CHANGELOG.md` — `4c0afc72c499` — ~6,239t
+- `CHANGELOG.md` — `da6e50184265` — ~6,299t
 - `CONTRIBUTING.md` — `afbd4102ee4c` — ~405t
 - `FEATURE_GAPS_AND_CONFLICT_RESOLUTIONS.md` — `750ece083a57` — ~641t
 - `FEATURE_PRESERVATION_MATRIX.md` — `fe04be99b1a2` — ~980t
 - `GETTING_STARTED.md` — `2d786173fd79` — ~580t
 - `INFERWEAVE_DYNAMIC_ALIASES_MASTER_SPEC.md` — `29ba2583c13f` — ~11,826t
 - `Makefile` — `4ac16eb54065` — ~113t
-- `OPEN_GATES.md` — `e3717f2e1599` — ~32,856t
+- `OPEN_GATES.md` — `8a812d7a4ccc` — ~32,856t
 - `README.md` — `bfdb06ecbcf4` — ~898t
 - `SOURCE_AUDIT.md` — `655a39d50187` — ~387t
 - `SOURCE_NOTES_CURRENT.md` — `be95fa740a29` — ~441t
@@ -101,7 +101,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `contracts/dynamic-alias-acceptance.json` — `bb8b1516edf3` — ~3,803t
 - `contracts/error.example.json` — `fa977ed47913` — ~111t
 - `contracts/feature-registry.json` — `35aa56c4337d` — ~9,356t
-- `contracts/gateway-term.json` — `94ce4b506f82` — ~2,257t
+- `contracts/gateway-term.json` — `22cd98d3c0b3` — ~3,202t
 - `contracts/gpu-memory/01-b200-primary-whisper-pack.fleet.json` — `b41b6dd4151c` — ~4,130t
 - `contracts/gpu-memory/02-a100x4-vllm-tp4-slurm.fleet.json` — `699cb3543660` — ~6,637t
 - `contracts/gpu-memory/03-r9700x2-rocm-layer-split-no-slots.fleet.json` — `13fb12227d16` — ~3,322t
@@ -905,7 +905,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `schemas/v1/observability/rollups.json` — `60694f697d72` — ~1,631t
 - `schemas/v1/pipelines/pipeline.json` — `2499487246b4` — ~894t
 - `schemas/v1/requests/embeddings.json` — `3c95a99f486d` — ~116t
-- `schemas/v1/requests/gateway-readiness.json` — `b6954839e935` — ~192t
+- `schemas/v1/requests/gateway-readiness.json` — `963de413110d` — ~221t
 - `schemas/v1/requests/heartbeat.json` — `d932fa926479` — ~214t
 - `schemas/v1/requests/link-alias-executable.json` — `e6e1380ed1cb` — ~545t
 - `schemas/v1/requests/link-alias-request.json` — `4305119a9b85` — ~281t
@@ -913,7 +913,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `schemas/v1/requests/link-consume-dispatch.json` — `746864eb1833` — ~536t
 - `schemas/v1/requests/link-end.json` — `23393bd42e56` — ~179t
 - `schemas/v1/requests/link-hello-ack.json` — `2c2d36e20065` — ~488t
-- `schemas/v1/requests/link-hello.json` — `913cbc8fb57d` — ~982t
+- `schemas/v1/requests/link-hello.json` — `f618c98c472e` — ~997t
 - `schemas/v1/requests/link-http-end.json` — `8e827c2bf362` — ~130t
 - `schemas/v1/requests/link-http-failure.json` — `8b5beb26f725` — ~127t
 - `schemas/v1/requests/link-http-meta.json` — `2745f2b426c6` — ~433t
@@ -1002,7 +1002,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/14_IMAGE_GENERATION.md` — `0dcb3a4c8bff` — ~1,732t
 - `specs/15_ASYNC_JOBS_ARTIFACTS.md` — `8a995543424c` — ~307t
 - `specs/16_SECURITY_PRIVACY_TRUST.md` — `9aa2011d43ec` — ~370t
-- `specs/17_SCALING_HA_REGIONS.md` — `4e533edbf8bb` — ~3,987t
+- `specs/17_SCALING_HA_REGIONS.md` — `f5169e3838b6` — ~4,948t
 - `specs/18_SOLANA_DEV_ACCOUNTING.md` — `436369519dbb` — ~268t
 - `specs/19_CI_CD_LIVING_SPECS.md` — `4bed745d8e28` — ~320t
 - `specs/20_NODE_AUTOCONFIG_DISCOVERY.md` — `0d0646f28dab` — ~424t
@@ -1254,7 +1254,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `tests/smoke/test_dynamic_alias_contract.py` — `7d28f77b6c38` — ~4,396t
 - `tests/smoke/test_failure_rollups.py` — `c0f46e2ed960` — ~2,408t
 - `tests/smoke/test_family_routing.py` — `d44eef95e64a` — ~457t
-- `tests/smoke/test_gateway_term.py` — `e65cdb61092f` — ~469t
+- `tests/smoke/test_gateway_term.py` — `dd74bad4a5ad` — ~708t
 - `tests/smoke/test_jobs.py` — `a7c0900840ea` — ~400t
 - `tests/smoke/test_jobs_endpoint.py` — `36a80b52a28b` — ~348t
 - `tests/smoke/test_link_http_json.py` — `2684b36335b1` — ~2,687t

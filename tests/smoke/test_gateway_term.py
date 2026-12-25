@@ -48,3 +48,21 @@ def test_gateway_decision_vectors():
 def test_cold_start_vectors():
     for v in CONTRACT["cold_start"]["vectors"]:
         assert free_slots(v) == v["free"], v["name"]
+
+
+def test_heartbeat_refusal_vectors():
+    for v in CONTRACT["heartbeat_refusal"]["vectors"]:
+        held, instance = v["held_age_secs"], v["held_instance"]
+        earlier = None not in (held, instance) and instance != "gw-b" and held > v["own_age_secs"] + 1
+        assert v["action"] == ("register_again" if earlier else "end"), v["name"]
+
+
+def test_cold_start_timing_vectors():
+    for v in CONTRACT["cold_start_timing"]["vectors"]:
+        freshness, deadline, confirmed = v["freshness"], v["deadline"], v["confirmed"]
+        since = v["registered"] if confirmed is None else min(v["registered"], confirmed)
+        end = None if confirmed is None else confirmed + max(freshness, deadline)
+        drained = since + freshness + deadline
+        assert v["undialled_at"] == since + freshness, v["name"]
+        assert v["holds_end_at"] == end, v["name"]
+        assert v["drained_at"] == (drained if end is None else min(drained, end)), v["name"]

@@ -1664,6 +1664,6 @@ lands, a credentialed node whose engine answers its metrics scrape but fails inf
 **BLOCKED. Unsatisfied.** The pair in `specs/17_SCALING_HA_REGIONS.md` is accepted
 ([decision](decisions/2026-12-24-proposed-active-standby-gateways.md), `IW-SCALE-002`, `P5-T40`,
 `P5-T41`). Neither gateway implements a role, promotion, a term or `/readyz`; the
-`iw.gateway-term/1` schemas, fixtures and vectors exist (`contracts/gateway-term.json`); all seven
+`iw.gateway-term/1` schemas, fixtures and vectors exist (`contracts/gateway-term.json`); all ten
 required tests and both recovery figures are **owed**. Until it is proven, two gateway instances over the same nodes are unsupported.
 No deployment is authorized.

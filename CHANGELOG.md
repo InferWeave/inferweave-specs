@@ -10,7 +10,9 @@ versioning rules and the protocol change workflow.
   `gatewayTerm`, request member `acceptedGateway`, Link Hello member `accepted_gateway`, heartbeat and telemetry body member `foreignBusySlots`, `GET /readyz`
   (`gateway-readiness.json`), and the node, gateway and cold-start vectors in `contracts/gateway-term.json`. Spec 17 also
   says when a dialable node is fenced (never), when a cold start ends, what a confirmation is worth after a restart, and
-  that the foreign load is counted by link. Not implemented.
+  that the foreign load is counted by link, and only for link-only nodes. `/readyz` has a `promoting` role, announced before
+  the peer is asked. Capacity changes wait for a confirmed promotion and one freshness bound. Vectors for a refused heartbeat
+  and for the cold-start times. Not implemented.
 - Spec 31, passive routing health (accepted 2026-12-24, `observe` first; no wire change): `contracts/passive-routing-health.json`, task `P3-T14A` under
   `IW-HEALTH-001`, decision `decisions/2026-12-24-proposed-passive-routing-health.md`. All proof owed; not implemented.
 - Capability Bench v1 extension, Drift Watch (traceability only; no wire or protocol change): frozen

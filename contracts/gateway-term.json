@@ -13,9 +13,10 @@
   "capability": "iw.gateway-term/1",
   "wire": {
     "register_request": "acceptedGateway{instanceId,term}, only with the offer and once a term was accepted",
-    "link_hello": "accepted_gateway{instance_id,term}, whenever the node has accepted a term; the gateway applies gateway_decision to it and closes a refused link before any request",
+    "link_hello": "accepted_gateway{instance_id,term}, whenever the node has accepted a term; the gateway applies gateway_decision to it and closes a refused link before any request. A gateway that is not half of a pair ignores it",
     "register_response": "gatewayInstanceId and gatewayTerm, if and only if negotiated",
-    "occupancy": "foreignBusySlots, a member of the heartbeat and telemetry bodies beside status and report: an object from model id to the number of requests running for it that arrived on a link other than the one the node holds now. Only while negotiated. A model left out has none; the member left out means not stated, never zero. The foreign load of an engine that serves several models is their sum"
+    "occupancy": "foreignBusySlots, a member of the heartbeat and telemetry bodies beside status and report: an object from model id to the number of requests running for it that arrived on a link other than the one the node holds now. Only while negotiated. A model left out has none; the member left out means not stated, never zero. The foreign load of an engine that serves several models is their sum. A node that can be dialled without a link leaves it out, and a gateway ignores it from a node that is not link-only",
+    "heartbeat_refusal": "401 error object members gatewayInstanceId and connectionAgeSecs (whole seconds, rounded down), only from an active instance of a pair"
   },
   "refusal": {
     "status": 503,
@@ -366,6 +367,132 @@
         "foreign": 4,
         "deadline_passed": false,
         "free": 0
+      }
+    ]
+  },
+  "heartbeat_refusal": {
+    "description": "What a node does with a refused heartbeat. own_age_secs: how long ago it registered. held: the refusal's instance and connection age, null where the member is missing. The node is registered with gw-b.",
+    "vectors": [
+      {
+        "name": "older, at another instance",
+        "own_age_secs": 10,
+        "held_instance": "gw-a",
+        "held_age_secs": 300,
+        "action": "register_again"
+      },
+      {
+        "name": "older by more than a second",
+        "own_age_secs": 10,
+        "held_instance": "gw-a",
+        "held_age_secs": 12,
+        "action": "register_again"
+      },
+      {
+        "name": "within a second: not known",
+        "own_age_secs": 10,
+        "held_instance": "gw-a",
+        "held_age_secs": 11,
+        "action": "end"
+      },
+      {
+        "name": "same age",
+        "own_age_secs": 10,
+        "held_instance": "gw-a",
+        "held_age_secs": 10,
+        "action": "end"
+      },
+      {
+        "name": "younger: a newer copy",
+        "own_age_secs": 10,
+        "held_instance": "gw-a",
+        "held_age_secs": 3,
+        "action": "end"
+      },
+      {
+        "name": "own instance",
+        "own_age_secs": 10,
+        "held_instance": "gw-b",
+        "held_age_secs": 300,
+        "action": "end"
+      },
+      {
+        "name": "no instance named",
+        "own_age_secs": 10,
+        "held_instance": null,
+        "held_age_secs": 300,
+        "action": "end"
+      },
+      {
+        "name": "no age stated",
+        "own_age_secs": 10,
+        "held_instance": "gw-a",
+        "held_age_secs": null,
+        "action": "end"
+      }
+    ]
+  },
+  "cold_start_timing": {
+    "description": "Seconds since the promotion. undialled_at: the former active dials the node no more (a node that is not fenced). drained_at: nothing it sent there is still running. holds_end_at: every hold ends for good, null while unconfirmed.",
+    "vectors": [
+      {
+        "name": "unconfirmed",
+        "freshness": 30,
+        "deadline": 60,
+        "registered": 5,
+        "confirmed": null,
+        "undialled_at": 35,
+        "drained_at": 95,
+        "holds_end_at": null
+      },
+      {
+        "name": "confirmed at the promotion",
+        "freshness": 30,
+        "deadline": 60,
+        "registered": 5,
+        "confirmed": 0,
+        "undialled_at": 30,
+        "drained_at": 60,
+        "holds_end_at": 60
+      },
+      {
+        "name": "dialled until the confirmation",
+        "freshness": 30,
+        "deadline": 60,
+        "registered": 0,
+        "confirmed": 21,
+        "undialled_at": 30,
+        "drained_at": 81,
+        "holds_end_at": 81
+      },
+      {
+        "name": "registered long before the confirmation",
+        "freshness": 30,
+        "deadline": 60,
+        "registered": 0,
+        "confirmed": 500,
+        "undialled_at": 30,
+        "drained_at": 90,
+        "holds_end_at": 560
+      },
+      {
+        "name": "registered after the confirmation",
+        "freshness": 30,
+        "deadline": 60,
+        "registered": 400,
+        "confirmed": 100,
+        "undialled_at": 130,
+        "drained_at": 160,
+        "holds_end_at": 160
+      },
+      {
+        "name": "freshness longer than the deadline",
+        "freshness": 90,
+        "deadline": 60,
+        "registered": 10,
+        "confirmed": 20,
+        "undialled_at": 100,
+        "drained_at": 110,
+        "holds_end_at": 110
       }
     ]
   }
