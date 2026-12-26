@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://inferweave.dev/schemas/v1/requests/node-voice-entry.json",
+  "title": "One entry of `voices` on a register or heartbeat answer",
+  "description": "What the gateway's voice library asks a speech node to hold or to remove (specs/72 section 8.4). An empty or missing list removes nothing. That `digest` is the one of section 8.1 is a rule the schema cannot express.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "version",
+    "kind",
+    "name",
+    "digest"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "kind": {
+      "enum": [
+        "hold",
+        "remove"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "manner": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "recording": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 45,
+          "maximum": 5760044
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "description",
+        "seed"
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "kind": {
+        "const": "hold"
+      }
+    }
+  },
+  "then": {
+    "oneOf": [
+      {
+        "required": [
+          "recording"
+        ]
+      },
+      {
+        "required": [
+          "design"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "spec": "72_SPEECH_RUNTIME_AND_AUDIO_LINK",
+  "feature": "voice_library",
+  "level": "1",
+  "capability": "iw.voice-library/1",
+  "engine": "speech",
+  "member": "voices",
+  "fetch": {
+    "method": "POST",
+    "path": "/v1/node/voice-recording",
+    "content_type": "audio/wav"
+  },
+  "list": {
+    "method": "GET",
+    "path": "/v1/audio/voices"
+  },
+  "name_pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+  "reserved_prefix": "new-",
+  "digest_tag": "iw.voice/1",
+  "recording": {
+    "channels": 1,
+    "bits": 16,
+    "rate_min": 8000,
+    "rate_max": 48000,
+    "seconds_min": 2,
+    "seconds_max": 60,
+    "header_bytes": 44,
+    "bytes_max": 5760044
+  },
+  "description_max_chars": 1000,
+  "manner_max_chars": 500,
+  "seed_max": 4294967295,
+  "voices_max": 256,
+  "entries_max": 32,
+  "report_max": 512,
+  "patterns_max": 8,
+  "kinds": [
+    "hold",
+    "remove"
+  ],
+  "sources": [
+    "library",
+    "runtime"
+  ],
+  "states": [
+    "ready",
+    "preparing",
+    "failed"
+  ],
+  "reasons": [
+    "refused",
+    "recording_unavailable",
+    "digest_mismatch",
+    "invalid_recording",
+    "disk_full",
+    "runtime_refused"
+  ],
+  "retry_secs": {
+    "first": 30,
+    "most": 600
+  },
+  "proof_status": "owed"
+}

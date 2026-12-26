@@ -1439,6 +1439,17 @@
       ]
     },
     {
+      "id": "IW-SPEECH-002",
+      "name": "Central voice library on the gateway",
+      "phase": 4,
+      "priority": "P1",
+      "status": "required_later",
+      "owner_component": "gateway+node+runtime",
+      "canonical_tasks": [
+        "P4-T19"
+      ]
+    },
+    {
       "id": "IW-SCALE-002",
       "name": "Active/standby gateway pair",
       "phase": 5,

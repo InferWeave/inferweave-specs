@@ -17,6 +17,7 @@
       "items": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^iw\\.[a-z0-9-]+/(0|[1-9][0-9]*)$"}
     },
     "assignments": {"type": "array", "maxItems": 8, "items": {"$ref": "node-assignment.json"}},
+    "voices": {"type": "array", "maxItems": 32, "items": {"$ref": "node-voice-entry.json"}, "description": "What the voice library asks a speech node to hold or remove (specs/72 section 8). Only while iw.voice-library/1 is negotiated; absent or empty removes nothing."},
     "gatewayInstanceId": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$", "description": "Which half of an active/standby pair answered (specs/17). Present if and only if iw.gateway-term/1 is negotiated."},
     "gatewayTerm": {"type": "integer", "minimum": 1, "maximum": 9007199254740991, "description": "The term the answering gateway holds (specs/17). Present if and only if iw.gateway-term/1 is negotiated."}
   },

@@ -1,0 +1,650 @@
+{
+ "capability": "iw.voice-library/1",
+ "digests": [
+  {
+   "name": "recording",
+   "voice": {
+    "name": "narrator",
+    "recording": {
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "bytes": 96044
+    }
+   },
+   "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4"
+  },
+  {
+   "name": "recording_with_manner",
+   "voice": {
+    "name": "narrator",
+    "manner": "calm, unhurried",
+    "recording": {
+     "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+     "bytes": 96044
+    }
+   },
+   "digest": "a3ac389359d451817caf4b12ac33ec90460ba92370bc48d97a8e264e68e0324a"
+  },
+  {
+   "name": "design_utf8",
+   "voice": {
+    "name": "oak",
+    "design": {
+     "description": "A deep, wärm voice",
+     "seed": 41
+    }
+   },
+   "digest": "d137e4280459b03f94b47157c1d6e82df9f9aa756bcb27a0a5a70c3a4c876646"
+  },
+  {
+   "name": "other_recording",
+   "voice": {
+    "name": "narrator",
+    "recording": {
+     "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+     "bytes": 96044
+    }
+   },
+   "digest": "bcd0b33a7c5c9c5c2d03c0fab0e4a2c3d62afa1c66c3fc13b1dc8a18757928d6"
+  }
+ ],
+ "entries": [
+  {
+   "name": "nothing_reported_everything_asked",
+   "library": [
+    {
+     "name": "narrator",
+     "recording": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 96044
+     }
+    },
+    {
+     "name": "oak",
+     "design": {
+      "description": "A deep, wärm voice",
+      "seed": 41
+     }
+    }
+   ],
+   "removed": [],
+   "report": {
+    "version": 1,
+    "voices": [],
+    "patterns": []
+   },
+   "entries": [
+    {
+     "version": 1,
+     "kind": "hold",
+     "name": "narrator",
+     "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4",
+     "recording": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 96044
+     }
+    },
+    {
+     "version": 1,
+     "kind": "hold",
+     "name": "oak",
+     "digest": "d137e4280459b03f94b47157c1d6e82df9f9aa756bcb27a0a5a70c3a4c876646",
+     "design": {
+      "description": "A deep, wärm voice",
+      "seed": 41
+     }
+    }
+   ]
+  },
+  {
+   "name": "ready_is_not_repeated",
+   "library": [
+    {
+     "name": "narrator",
+     "recording": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 96044
+     }
+    },
+    {
+     "name": "oak",
+     "design": {
+      "description": "A deep, wärm voice",
+      "seed": 41
+     }
+    }
+   ],
+   "removed": [],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "narrator",
+      "source": "library",
+      "state": "ready",
+      "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4"
+     },
+     {
+      "name": "oak",
+      "source": "library",
+      "state": "ready",
+      "digest": "d137e4280459b03f94b47157c1d6e82df9f9aa756bcb27a0a5a70c3a4c876646"
+     }
+    ],
+    "patterns": []
+   },
+   "entries": []
+  },
+  {
+   "name": "preparing_and_failed_are_repeated",
+   "library": [
+    {
+     "name": "narrator",
+     "recording": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 96044
+     }
+    },
+    {
+     "name": "oak",
+     "design": {
+      "description": "A deep, wärm voice",
+      "seed": 41
+     }
+    }
+   ],
+   "removed": [],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "narrator",
+      "source": "library",
+      "state": "preparing",
+      "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4"
+     },
+     {
+      "name": "oak",
+      "source": "library",
+      "state": "failed",
+      "digest": "d137e4280459b03f94b47157c1d6e82df9f9aa756bcb27a0a5a70c3a4c876646",
+      "reason": "refused"
+     }
+    ],
+    "patterns": []
+   },
+   "entries": [
+    {
+     "version": 1,
+     "kind": "hold",
+     "name": "narrator",
+     "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4",
+     "recording": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 96044
+     }
+    },
+    {
+     "version": 1,
+     "kind": "hold",
+     "name": "oak",
+     "digest": "d137e4280459b03f94b47157c1d6e82df9f9aa756bcb27a0a5a70c3a4c876646",
+     "design": {
+      "description": "A deep, wärm voice",
+      "seed": 41
+     }
+    }
+   ]
+  },
+  {
+   "name": "another_digest_is_replaced",
+   "library": [
+    {
+     "name": "narrator",
+     "recording": {
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bytes": 96044
+     }
+    }
+   ],
+   "removed": [],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "narrator",
+      "source": "library",
+      "state": "ready",
+      "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4"
+     }
+    ],
+    "patterns": []
+   },
+   "entries": [
+    {
+     "version": 1,
+     "kind": "hold",
+     "name": "narrator",
+     "digest": "bcd0b33a7c5c9c5c2d03c0fab0e4a2c3d62afa1c66c3fc13b1dc8a18757928d6",
+     "recording": {
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bytes": 96044
+     }
+    }
+   ]
+  },
+  {
+   "name": "the_runtimes_own_voice_does_not_count",
+   "library": [
+    {
+     "name": "oak",
+     "design": {
+      "description": "A deep, wärm voice",
+      "seed": 41
+     }
+    }
+   ],
+   "removed": [],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "oak",
+      "source": "runtime",
+      "state": "ready"
+     }
+    ],
+    "patterns": []
+   },
+   "entries": [
+    {
+     "version": 1,
+     "kind": "hold",
+     "name": "oak",
+     "digest": "d137e4280459b03f94b47157c1d6e82df9f9aa756bcb27a0a5a70c3a4c876646",
+     "design": {
+      "description": "A deep, wärm voice",
+      "seed": 41
+     }
+    }
+   ]
+  },
+  {
+   "name": "removed_is_removed_by_the_digest_held",
+   "library": [],
+   "removed": [
+    "narrator"
+   ],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "narrator",
+      "source": "library",
+      "state": "ready",
+      "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4"
+     }
+    ],
+    "patterns": []
+   },
+   "entries": [
+    {
+     "version": 1,
+     "kind": "remove",
+     "name": "narrator",
+     "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4"
+    }
+   ]
+  },
+  {
+   "name": "a_removal_leaves_the_runtimes_own_voice",
+   "library": [],
+   "removed": [
+    "oak"
+   ],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "oak",
+      "source": "runtime",
+      "state": "ready"
+     }
+    ],
+    "patterns": []
+   },
+   "entries": []
+  },
+  {
+   "name": "unknown_to_the_library_is_left_alone",
+   "library": [],
+   "removed": [],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "narrator",
+      "source": "library",
+      "state": "ready",
+      "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4"
+     }
+    ],
+    "patterns": []
+   },
+   "entries": []
+  },
+  {
+   "name": "no_report_asks_for_everything_and_removes_nothing",
+   "library": [
+    {
+     "name": "oak",
+     "design": {
+      "description": "A deep, wärm voice",
+      "seed": 41
+     }
+    }
+   ],
+   "removed": [
+    "narrator"
+   ],
+   "report": null,
+   "entries": [
+    {
+     "version": 1,
+     "kind": "hold",
+     "name": "oak",
+     "digest": "d137e4280459b03f94b47157c1d6e82df9f9aa756bcb27a0a5a70c3a4c876646",
+     "design": {
+      "description": "A deep, wärm voice",
+      "seed": 41
+     }
+    }
+   ]
+  }
+ ],
+ "routing": [
+  {
+   "name": "library_voice_ready",
+   "library": [
+    {
+     "name": "narrator",
+     "recording": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 96044
+     }
+    }
+   ],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "narrator",
+      "source": "library",
+      "state": "ready",
+      "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4"
+     }
+    ],
+    "patterns": []
+   },
+   "voice": "narrator",
+   "may_serve": true
+  },
+  {
+   "name": "library_voice_with_an_old_digest",
+   "library": [
+    {
+     "name": "narrator",
+     "recording": {
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "bytes": 96044
+     }
+    }
+   ],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "narrator",
+      "source": "library",
+      "state": "ready",
+      "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4"
+     }
+    ],
+    "patterns": []
+   },
+   "voice": "narrator",
+   "may_serve": false
+  },
+  {
+   "name": "library_voice_preparing",
+   "library": [
+    {
+     "name": "narrator",
+     "recording": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 96044
+     }
+    }
+   ],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "narrator",
+      "source": "library",
+      "state": "preparing",
+      "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4"
+     }
+    ],
+    "patterns": []
+   },
+   "voice": "narrator",
+   "may_serve": false
+  },
+  {
+   "name": "library_voice_failed",
+   "library": [
+    {
+     "name": "narrator",
+     "recording": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 96044
+     }
+    }
+   ],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "narrator",
+      "source": "library",
+      "state": "failed",
+      "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4",
+      "reason": "digest_mismatch"
+     }
+    ],
+    "patterns": []
+   },
+   "voice": "narrator",
+   "may_serve": false
+  },
+  {
+   "name": "library_voice_and_only_the_runtimes_own",
+   "library": [
+    {
+     "name": "oak",
+     "design": {
+      "description": "A deep, wärm voice",
+      "seed": 41
+     }
+    }
+   ],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "oak",
+      "source": "runtime",
+      "state": "ready"
+     }
+    ],
+    "patterns": []
+   },
+   "voice": "oak",
+   "may_serve": false
+  },
+  {
+   "name": "library_voice_and_no_report",
+   "library": [
+    {
+     "name": "narrator",
+     "recording": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 96044
+     }
+    }
+   ],
+   "report": null,
+   "voice": "narrator",
+   "may_serve": false
+  },
+  {
+   "name": "own_voice_ready",
+   "library": [
+    {
+     "name": "narrator",
+     "recording": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 96044
+     }
+    }
+   ],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "oak",
+      "source": "runtime",
+      "state": "ready"
+     }
+    ],
+    "patterns": []
+   },
+   "voice": "oak",
+   "may_serve": true
+  },
+  {
+   "name": "own_voice_failed",
+   "library": [],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "oak",
+      "source": "runtime",
+      "state": "failed",
+      "reason": "digest_mismatch"
+     }
+    ],
+    "patterns": []
+   },
+   "voice": "oak",
+   "may_serve": false
+  },
+  {
+   "name": "pattern",
+   "library": [],
+   "report": {
+    "version": 1,
+    "voices": [],
+    "patterns": [
+     "new-"
+    ]
+   },
+   "voice": "new-ada",
+   "may_serve": true
+  },
+  {
+   "name": "pattern_does_not_cover",
+   "library": [],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "oak",
+      "source": "runtime",
+      "state": "ready"
+     }
+    ],
+    "patterns": [
+     "new-"
+    ]
+   },
+   "voice": "newer",
+   "may_serve": false
+  },
+  {
+   "name": "held_but_not_of_this_library",
+   "library": [],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "narrator",
+      "source": "library",
+      "state": "ready",
+      "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4"
+     }
+    ],
+    "patterns": []
+   },
+   "voice": "narrator",
+   "may_serve": false
+  },
+  {
+   "name": "unknown_name",
+   "library": [
+    {
+     "name": "narrator",
+     "recording": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 96044
+     }
+    }
+   ],
+   "report": {
+    "version": 1,
+    "voices": [
+     {
+      "name": "narrator",
+      "source": "library",
+      "state": "ready",
+      "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4"
+     },
+     {
+      "name": "oak",
+      "source": "runtime",
+      "state": "ready"
+     }
+    ],
+    "patterns": []
+   },
+   "voice": "nobody",
+   "may_serve": false
+  },
+  {
+   "name": "unknown_name_and_no_report",
+   "library": [
+    {
+     "name": "narrator",
+     "recording": {
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "bytes": 96044
+     }
+    }
+   ],
+   "report": null,
+   "voice": "nobody",
+   "may_serve": true
+  }
+ ]
+}

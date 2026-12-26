@@ -17,6 +17,11 @@ versioning rules and the protocol change workflow.
   `contracts/protocol-v1/link-http-audio.json`, the optional response-head member `body_encoding`, the header
   `x-inferweave-audio-ms`, the target `/v1/audio/speech`, engine value `speech`; task `P4-T18` under `IW-SPEECH-001`,
   decision `decisions/2026-12-25-proposed-speech-hosting.md`. A peer without the capability sees no change.
+- Spec 72 section 8, central voice library (proposed 2026-12-26; additive): capability `iw.voice-library/1` with
+  `contracts/protocol-v1/voice-library.json`, the member `voices` on register and heartbeat in both directions
+  (`node-voice-report.json`, `node-voice-entry.json`), `POST /v1/node/voice-recording`, `GET /v1/audio/voices` and the error code
+  `voice_not_ready`; task `P4-T19` under `IW-SPEECH-002`, decision `decisions/2026-12-26-proposed-central-voice-library.md`. Section 2 no
+  longer says that there is no route to add a voice: an operator has one, a request and an API key have none.
 - Spec 31, passive routing health (accepted 2026-12-24, `observe` first; no wire change): `contracts/passive-routing-health.json`, task `P3-T14A` under
   `IW-HEALTH-001`, decision `decisions/2026-12-24-proposed-passive-routing-health.md`. All proof owed; not implemented.
 - Capability Bench v1 extension, Drift Watch (traceability only; no wire or protocol change): frozen
