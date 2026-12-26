@@ -1735,6 +1735,16 @@ Rules:
 - Run spec 72 section 7, including both gateways, a second gateway in between and the relay.
 - Measure memory, load time and speed on an NVIDIA GPU and compare a moved voice with its processor output.
 
+### P4-T19 — Hand the gateway's voices to speech nodes
+
+**Depends on:** P4-T18
+
+**Outcome:** An operator adds a voice once on the gateway, and every speech node that joins speaks with it, with no login to a speech machine.
+
+**Required tests:**
+- Run the voice library rows of spec 72 section 7 against both gateways, with a real gateway process, node and runtime.
+- Prove that an ordinary key is refused on every voice-changing route and that a damaged recording never speaks.
+
 ## Phase 5 — Regional / Federated Production
 
 ### P5-T01 — Sharding by model across gateway pairs

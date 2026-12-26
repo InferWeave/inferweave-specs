@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://inferweave.dev/schemas/v1/requests/node-voice-report.json",
+  "title": "`voices` on POST /v1/node/register and POST /v1/node/heartbeat",
+  "description": "Every voice the node's speech runtime knows (specs/72 section 8.6). Read after the beat is accepted; a report that cannot be read is dropped and never costs the beat. Names are unique, a rule the schema cannot express.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "version",
+    "voices"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "patterns": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      }
+    },
+    "voices": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "name",
+          "source",
+          "state"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "source": {
+            "enum": [
+              "library",
+              "runtime"
+            ]
+          },
+          "state": {
+            "enum": [
+              "ready",
+              "preparing",
+              "failed"
+            ]
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "hides": {
+            "type": "boolean"
+          },
+          "reason": {
+            "enum": [
+              "refused",
+              "recording_unavailable",
+              "digest_mismatch",
+              "invalid_recording",
+              "disk_full",
+              "runtime_refused"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "source": {
+                  "const": "library"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "digest"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "failed"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reason"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

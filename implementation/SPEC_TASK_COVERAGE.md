@@ -96,3 +96,5 @@ feature/task dependency order and explicit owed runtime proofs.
 **owed:** `specs/71_GATEWAY_SWAP_FEEDBACK_LEDGER.md` maps to `P4-T17` (`IW-SWAP-002`). [Decision](../decisions/2026-12-22-bender-swap-qualification.md) proposed. Acceptance and all live proof remain open in OPEN_GATES.md.
 
 **owed:** `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` maps to `P4-T18` (`IW-SPEECH-001`). [Decision](../decisions/2026-12-25-proposed-speech-hosting.md) proposed. Acceptance, the Go gateway and all GPU proof remain open in OPEN_GATES.md.
+
+**owed:** `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` section 8 maps to `P4-T19` (`IW-SPEECH-002`). [Decision](../decisions/2026-12-26-proposed-central-voice-library.md) proposed. Acceptance and all proof remain open in OPEN_GATES.md.

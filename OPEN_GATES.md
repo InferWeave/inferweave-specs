@@ -1686,3 +1686,14 @@ processor. UNSATISFIED:
 - speech requests are counted per principal and model in the gateway's process, not in the history store.
 
 No deployment, enrollment or fleet change is authorized.
+
+## Central voice library — 2026-12-26
+
+**BLOCKED.** `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` section 8 (`IW-SPEECH-002`, `P4-T19`) is proposed
+([decision](decisions/2026-12-26-proposed-central-voice-library.md)) and not accepted. UNSATISFIED:
+
+- both gateways, the node and the runtime: implementation and every test marked owed in section 7;
+- whether a designed voice is the same person on two kinds of card: not measured;
+- a real model with a library voice on a GPU: not run.
+
+No deployment, enrollment or fleet change is authorized.

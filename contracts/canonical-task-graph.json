@@ -4879,6 +4879,31 @@
       "proof_owed_by": "P4-T18"
     },
     {
+      "id": "P4-T19",
+      "phase": 4,
+      "title": "Hand the gateway's voices to speech nodes",
+      "depends_on": [
+        "P4-T18"
+      ],
+      "specs": [
+        "72_SPEECH_RUNTIME_AND_AUDIO_LINK",
+        "64_DYNAMIC_NODES_AND_GATEWAY_PROVISIONING",
+        "47_NODE_JOIN_AND_HARDWARE_REGISTRATION"
+      ],
+      "features": [
+        "IW-SPEECH-002"
+      ],
+      "context_class": "C85",
+      "outcome": "An operator adds a voice once on the gateway, and every speech node that joins speaks with it, with no login to a speech machine.",
+      "required_tests": [
+        "Run the voice library rows of spec 72 section 7 against both gateways, with a real gateway process, node and runtime.",
+        "Prove that an ordinary key is refused on every voice-changing route and that a damaged recording never speaks."
+      ],
+      "notes": "Proposed (decisions/2026-12-26-proposed-central-voice-library.md). No deployment is authorized.",
+      "proof_status": "owed",
+      "proof_owed_by": "P4-T19"
+    },
+    {
       "id": "P5-T40",
       "phase": 5,
       "title": "Active/standby pair: roles, promotion, node fencing and cold start in the Rust gateway and node",

@@ -28,6 +28,7 @@ Features: **92**
 | `IW-SWAP-001` Qualify exclusive node model switching | P1 | 4 | control-plane+node | `P4-T16` |
 | `IW-SWAP-002` Verify gateway swap feedback and ledger | P1 | 4 | control-plane+node | `P4-T17` |
 | `IW-SPEECH-001` Hosted text-to-speech over the Held Link | P1 | 4 | gateway+node+runtime | `P4-T18` |
+| `IW-SPEECH-002` Central voice library on the gateway | P1 | 4 | gateway+node+runtime | `P4-T19` |
 | `IW-IMG-002` Deterministic annotated technical images + vision QA | P2 | 4 | node | `P4-T12` |
 | `IW-JOB-001` Durable async jobs/events/artifacts | P1 | 3 | control-plane | `P4-T01`, `P4-T02` |
 | `IW-CI-001` Build history/logs/Pi review dashboard | P1 | 3 | control-plane | `P4-T06` |
