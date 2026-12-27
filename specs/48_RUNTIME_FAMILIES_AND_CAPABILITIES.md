@@ -32,7 +32,7 @@ understands by its capability contract. The canonical registry:
 | `reranking`      | text           | score           | ranking quality               | RAG re-rank           |
 | `stt`            | audio          | text            | WER                           | transcription         |
 | `tts`            | text           | audio           | naturalness, latency          | speech synthesis      |
-| `audio`          | audio          | audio           | MOS                           | music/audio gen       |
+| `audio`          | text,audio     | audio           | MOS                           | music/audio gen       |
 | `prediction`     | numeric,text   | numeric,label   | calibration, AUC              | forecasting           |
 | `image`          | text,image     | image           | image quality                 | image generation      |
 | `video`          | text,image     | video           | temporal coherence            | video generation      |
@@ -77,8 +77,8 @@ allocation workers under Apptainer. A child adapter process may execute inside o
 containers. The isolation boundary does not authorize an unmanaged persistent bare-host service or
 arbitrary adapter code in the Rust node process.
 
-A runtime that is operated outside the node may state its own readiness. Where it does (`speech`: `GET /health`, spec
-72), the node reports that statement; that a port answers is not evidence that a model is loaded.
+A runtime that is operated outside the node may state its own readiness. Where it does (`speech` and `music`: `GET /health`, specs
+72 and 73), the node reports that statement; that a port answers is not evidence that a model is loaded.
 
 ## Canonical modality enum
 

@@ -27,6 +27,9 @@ versioning rules and the protocol change workflow.
   reads the new reason as any other.
 - Spec 72 section 8.13, one voice store for several gateways (accepted 2026-12-27; additive): `contracts/protocol-v1/voice-store.json`, the routes
   `POST /v1/voice-store/sync` and `POST /v1/voice-store/recording` with their schemas; decision `decisions/2026-12-27-proposed-voice-store.md`.
+- Spec 73, hosted music and sound effects (proposed 2026-12-27; additive): capability `iw.link-http-music/1` with
+  `contracts/protocol-v1/link-http-music.json`, the target and route `/v1/audio/music`, engine value `music`; task `P4-T20` under
+  `IW-MUSIC-001`, decision `decisions/2026-12-27-proposed-music-hosting.md`. A peer without the capability sees no change.
 - Spec 31, passive routing health (accepted 2026-12-24, `observe` first; no wire change): `contracts/passive-routing-health.json`, task `P3-T14A` under
   `IW-HEALTH-001`, decision `decisions/2026-12-24-proposed-passive-routing-health.md`. All proof owed; not implemented.
 - Capability Bench v1 extension, Drift Watch (traceability only; no wire or protocol change): frozen

@@ -4904,6 +4904,32 @@
       "proof_owed_by": "P4-T19"
     },
     {
+      "id": "P4-T20",
+      "phase": 4,
+      "title": "Host music and sound effects behind /v1/audio/music",
+      "depends_on": [
+        "P4-T18"
+      ],
+      "specs": [
+        "73_MUSIC_AND_SOUND_EFFECTS",
+        "72_SPEECH_RUNTIME_AND_AUDIO_LINK",
+        "59_LINK_HTTP_JSON",
+        "48_RUNTIME_FAMILIES_AND_CAPABILITIES"
+      ],
+      "features": [
+        "IW-MUSIC-001"
+      ],
+      "context_class": "C85",
+      "outcome": "A client gets instrumental music or a sound effect made from words by a hosted model through any gateway with an API key, byte for byte.",
+      "required_tests": [
+        "Run spec 73 section 5, including both gateways and a second gateway in between.",
+        "Measure memory, load time and speed of a real music model on a GPU and of a real effects model on a processor."
+      ],
+      "notes": "Proposed (decisions/2026-12-27-proposed-music-hosting.md). No deployment is authorized.",
+      "proof_status": "owed",
+      "proof_owed_by": "P4-T20"
+    },
+    {
       "id": "P5-T40",
       "phase": 5,
       "title": "Active/standby pair: roles, promotion, node fencing and cold start in the Rust gateway and node",

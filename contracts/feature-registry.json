@@ -1450,6 +1450,17 @@
       ]
     },
     {
+      "id": "IW-MUSIC-001",
+      "name": "Hosted music and sound effects over the Held Link",
+      "phase": 4,
+      "priority": "P1",
+      "status": "required_later",
+      "owner_component": "gateway+node+runtime",
+      "canonical_tasks": [
+        "P4-T20"
+      ]
+    },
+    {
       "id": "IW-SCALE-002",
       "name": "Active/standby gateway pair",
       "phase": 5,

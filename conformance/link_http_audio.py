@@ -1,4 +1,4 @@
-"""Offline spec72 oracle: audio answers over the spec59 transport. No network, runtime or routing."""
+"""Offline oracle of specs 72 and 73: audio answers over the spec59 transport. No network, runtime or routing."""
 import base64
 import json
 import re
@@ -10,12 +10,16 @@ from conformance.link_http_json import mime_valid, strict_json, validate
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACT = json.loads((ROOT / 'contracts/protocol-v1/link-http-audio.json').read_text())
 CAPABILITY = CONTRACT['capability']
+MUSIC = json.loads((ROOT / 'contracts/protocol-v1/link-http-music.json').read_text())
+TARGETS = CONTRACT['targets'] + MUSIC['targets']
 
 
 def negotiated(*offers):
-    """What is in force given what every side names: audio never without the transport it extends."""
+    """What is in force given what every side names: audio never without the transport it extends, nor music without audio."""
     common = set(offers[0]).intersection(*offers[1:])
-    return common if HTTP_JSON in common else common - {CAPABILITY}
+    if HTTP_JSON not in common:
+        common -= {CAPABILITY}
+    return common if CAPABILITY in common else common - {MUSIC['capability']}
 
 
 def body_of(target, frames):
@@ -32,7 +36,7 @@ def body_of(target, frames):
             typed = head['content_type'] in CONTRACT['content_types']
             if audio != typed or (not audio and not mime_valid(head['content_type'], response=True)):
                 raise ValueError('content type and encoding disagree')
-            if audio and (target not in CONTRACT['targets'] or head['status'] != CONTRACT['audio_status']):
+            if audio and (target not in TARGETS or head['status'] != CONTRACT['audio_status']):
                 raise ValueError('audio is not an answer to this')
             length = head.get('headers', {}).get(CONTRACT['length_header'])
             if length is not None and not (audio and re.fullmatch(r'0|[1-9][0-9]{0,9}', length)):

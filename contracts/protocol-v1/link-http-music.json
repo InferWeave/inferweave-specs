@@ -1,0 +1,23 @@
+{
+  "spec": "73_MUSIC_AND_SOUND_EFFECTS",
+  "feature": "link_http_music",
+  "level": "1",
+  "capability": "iw.link-http-music/1",
+  "requires": "iw.link-http-audio/1",
+  "targets": [
+    "/v1/audio/music"
+  ],
+  "method": "POST",
+  "audio_status": 200,
+  "content_types": [
+    "audio/mpeg",
+    "audio/ogg",
+    "audio/flac",
+    "audio/wav",
+    "audio/pcm"
+  ],
+  "body_encoding": "base64",
+  "length_header": "x-inferweave-audio-ms",
+  "accounting_unit": "audio-seconds",
+  "proof_status": "owed"
+}

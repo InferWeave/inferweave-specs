@@ -600,6 +600,81 @@
         }
       ],
       "invalid": true
+    },
+    {
+      "name": "ok_music",
+      "target": "/v1/audio/music",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64",
+            "headers": {
+              "x-inferweave-audio-ms": "1840"
+            }
+          }
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 1,
+          "payload": "UklGRg=="
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 2,
+          "payload": "AP+AfwA="
+        },
+        {
+          "kind": "end",
+          "request_id": "r1"
+        }
+      ],
+      "invalid": false,
+      "body_hex": "5249464600ff807f00"
+    },
+    {
+      "name": "audio_near_the_music_target",
+      "target": "/v1/audio/music/",
+      "frames": [
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 0,
+          "payload": "",
+          "response_head": {
+            "status": 200,
+            "content_type": "audio/wav",
+            "body_encoding": "base64",
+            "headers": {
+              "x-inferweave-audio-ms": "1840"
+            }
+          }
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 1,
+          "payload": "UklGRg=="
+        },
+        {
+          "kind": "token",
+          "request_id": "r1",
+          "seq": 2,
+          "payload": "AP+AfwA="
+        },
+        {
+          "kind": "end",
+          "request_id": "r1"
+        }
+      ],
+      "invalid": true
     }
   ]
 }
