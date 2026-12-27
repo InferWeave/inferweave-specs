@@ -10,7 +10,8 @@ Music, transcription and streamed synthesis are not covered.
 
 **Section 8, the voice library, and the parts of sections 2, 3 and 7 that name it were accepted by the owner
 2026-12-27**: feature `IW-SPEECH-002`, task `P4-T19`, decision
-[2026-12-26](../decisions/2026-12-26-proposed-central-voice-library.md). Not deployed.
+[2026-12-26](../decisions/2026-12-26-proposed-central-voice-library.md). Sections 8.1 to 8.12 and the store of 8.13 run on the
+public Go gateway since 2026-12-27. No gateway follows it yet, and no library voice has been spoken on a card yet.
 "One folder" in section 8.5 with the reason `no_shared_folder`, and sections 8.12 and 8.13, were accepted by the owner
 2026-12-27: decision [2026-12-27](../decisions/2026-12-27-proposed-voice-store.md).
 
@@ -160,9 +161,9 @@ whether the characters of the input are counted beside it; they are not here.
 | speech moves to a fresh machine that was told no folder, the first is switched off, and each library voice, the access to it and the version in use work there | proven with real processes of the Go gateway, node and runtime; only the model is a stand-in (same file, not in CI) |
 | a node and a runtime without a common folder say so, and nobody speaks in another voice | proven in Rust, and with the same real processes |
 | a machine's own voice is taken into the library, by an operator only, and not before the right to use it is confirmed | proven in Go and Chromium, and with the same real processes |
-| one store and a gateway that follows it, with a node each: one upload is the same digest and is spoken on both; a new version, a limit, a removal and a withdrawn gateway reach both, also when one was off | **owed** |
-| a following gateway whose store is away keeps what it has, and one that never reached its store sends no speech | **owed** |
-| no API key, node credential or shared secret gets anything from the store's routes for gateways | **owed** |
+| one store and a gateway that follows it, with a node each: one upload is the same digest and is spoken on both; a new version, a limit, a removal and a withdrawn gateway reach both, also when one was off | proven with real processes of both gateways, nodes and runtimes; only the model is a stand-in (`deploy/runtime/speech/test_voice_library_e2e.py`, not in CI). Over a real network between gateways: **owed** |
+| a following gateway whose store is away keeps what it has, and one that never reached its store sends no speech | proven in Rust, and with the same real processes |
+| no API key, node credential or shared secret gets anything from the store's routes for gateways | proven in Go for an API key, the client token, the registration token and an unknown key; everything without the store's own prefix is refused before it is looked up |
 | a real person's voice is locked from the moment it is saved; a gateway that has not read its library sends no speech | proven in Go and Rust |
 | a voice recorded with a (fake) microphone in a real browser | proven in Chromium |
 | candidates, preview, cancelling, and ordinary speech going first | proven in Go; candidates, preview and keeping also with real processes and a stand-in model. The Rust gateway has no studio |
