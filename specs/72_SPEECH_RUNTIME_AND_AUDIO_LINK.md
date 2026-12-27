@@ -147,16 +147,16 @@ whether the characters of the input are counted beside it; they are not here.
 | the same on an NVIDIA GPU: memory, load time, speed, the same voice as on a processor | **owed** |
 | Slurm under Apptainer | **owed** |
 | the digest layout, what an answer asks for and which node may speak (`conformance/voice-library-vectors.json`) | proven offline |
-| a voice uploaded to a gateway process reaches two nodes and is used by a speech request, through damage, another version, a gateway restart and removal | **owed** against this text |
-| the same through the Rust gateway | **owed** against this text |
-| no API key can add, change, assign, remove or download; no speech request can carry a recording or `studio` | **owed** against this text |
-| a damaged or missing recording does not speak, and nothing is designed in its place | **owed** against this text |
-| an empty, missing or unreadable list removes nothing; a removal is carried out once and by digest, also by a node that was offline | **owed** against this text |
+| a voice uploaded to a gateway process reaches two nodes and is used by a speech request, through damage, another version, a gateway restart and removal | proven with real processes of the Go gateway, node and runtime; only the model is a stand-in (`deploy/runtime/speech/test_voice_library_e2e.py`, not in CI) |
+| the same through the Rust gateway | proven in Rust with one node and a stand-in runtime, without damage on the node and without a gateway restart |
+| no API key can add, change, assign, remove or download; no speech request can carry a recording or `studio` | proven in Go and Rust |
+| a damaged or missing recording does not speak, and nothing is designed in its place | proven in the runtime with a stand-in model |
+| an empty, missing or unreadable list removes nothing; a removal is carried out once and by digest, also by a node that was offline | proven in Rust, and with real processes of the Go gateway, node and runtime; only the model is a stand-in (`deploy/runtime/speech/test_voice_library_e2e.py`, not in CI) |
 | a real model speaks with a library voice, on a processor and on a GPU | **owed** |
-| no access, access by user, by key and withdrawn; the filtered list; a voice without access and one that does not exist answered byte for byte alike, also where the runtime listed its names | **owed** |
-| a real person's voice is locked from the moment it is saved; a gateway that has not read its library sends no speech | **owed** |
-| a voice recorded with a (fake) microphone in a real browser | **owed** |
-| candidates, preview, cancelling, and ordinary speech going first | **owed** |
+| no access, access by user, by key and withdrawn; the filtered list; a voice without access and one that does not exist answered byte for byte alike, also where the runtime listed its names | proven in Go and Rust. The request id differs, as for any two requests |
+| a real person's voice is locked from the moment it is saved; a gateway that has not read its library sends no speech | proven in Go and Rust |
+| a voice recorded with a (fake) microphone in a real browser | proven in Chromium |
+| candidates, preview, cancelling, and ordinary speech going first | proven in Go; candidates, preview and keeping also with real processes and a stand-in model. The Rust gateway has no studio |
 
 ## 8. The voice library
 
@@ -317,9 +317,10 @@ A gateway asks a speech node with `iw.voice-studio/1` in force beside `iw.voice-
 
 - `{"design": {"description", "seed", "pitch"}}`: say `input` as the person described. `description` is 1 to 1000 characters, `seed` 0 to 4294967295, `pitch` an optional range in Hz, two whole numbers from 60 to 400. The answer is the candidate. **The node keeps nothing.**
 - `{"recording": {"sha256", "bytes"}}`: say `input` held to this recording, with `instructions` as the manner: the preview of a candidate or of a version that is not in use. The node fetches
-  it by 8.5, checks it the same, and deletes it at the latest 10 minutes after its last use. For this the fetch route also serves versions not in use and candidates.
+  it by 8.5, checks it the same, and deletes it at the latest 10 minutes after its last use. For this the fetch route also serves that recording, to nodes with the capability and only while the request runs.
 
-**No client can send `studio`**: a gateway refuses it with 400 `unsupported_parameter` from every key and from a gateway in front of it. The member names a digest and never carries a recording, path or URL.
+**No client can send `studio`**: a gateway refuses it with 400 `unsupported_parameter` from every key and from a gateway in front of it, whether it has a studio or not. A node refuses it the same way unless its registration has the capability in force, because an
+older gateway would hand on whatever a client sent. The member names a digest and never carries a recording, path or URL. A gateway without a page for it need not name the capability.
 
 - **Ordinary speech goes first.** A gateway sends a studio request only to a node with no speech running or waiting for it, one at a time per gateway. A request that arrives meanwhile waits for one candidate at most.
 - One order makes at most 6 candidates. An operator can cancel it: what has not begun is dropped, and what is being spoken is cancelled over the link.

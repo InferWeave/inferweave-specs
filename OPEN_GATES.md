@@ -1692,7 +1692,7 @@ No deployment, enrollment or fleet change is authorized.
 **BLOCKED.** `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` section 8 (`IW-SPEECH-002`, `P4-T19`) is accepted
 ([decision](decisions/2026-12-26-proposed-central-voice-library.md)). UNSATISFIED:
 
-- access by user and key, versions, the browser recording and section 8.10 are written and not implemented; an implementation of an earlier text of this section is on branches;
+- the implementations (metabolomics-us/inferweave-gateway#1108, InferWeave/inferweave#1897) are drafts on branches; the test over real processes is run by hand, not by CI; the Rust gateway has no page and no studio;
 - backups of the database hold a removed recording until they expire, and a node that never comes back keeps it;
 - a real model with a library voice: not run.
 
