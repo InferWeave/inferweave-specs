@@ -11,7 +11,8 @@ Music, transcription and streamed synthesis are not covered.
 **Section 8, the voice library, and the parts of sections 2, 3 and 7 that name it were accepted by the owner
 2026-12-27**: feature `IW-SPEECH-002`, task `P4-T19`, decision
 [2026-12-26](../decisions/2026-12-26-proposed-central-voice-library.md). Not deployed.
-**Proposed, not accepted yet**: "One folder" in section 8.5 with the reason `no_shared_folder`, and section 8.12.
+"One folder" in section 8.5 with the reason `no_shared_folder`, and sections 8.12 and 8.13, were accepted by the owner
+2026-12-27: decision [2026-12-27](../decisions/2026-12-27-proposed-voice-store.md).
 
 The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
@@ -159,6 +160,9 @@ whether the characters of the input are counted beside it; they are not here.
 | speech moves to a fresh machine that was told no folder, the first is switched off, and each library voice, the access to it and the version in use work there | proven with real processes of the Go gateway, node and runtime; only the model is a stand-in (same file, not in CI) |
 | a node and a runtime without a common folder say so, and nobody speaks in another voice | proven in Rust, and with the same real processes |
 | a machine's own voice is taken into the library, by an operator only, and not before the right to use it is confirmed | proven in Go and Chromium, and with the same real processes |
+| one store and a gateway that follows it, with a node each: one upload is the same digest and is spoken on both; a new version, a limit, a removal and a withdrawn gateway reach both, also when one was off | **owed** |
+| a following gateway whose store is away keeps what it has, and one that never reached its store sends no speech | **owed** |
+| no API key, node credential or shared secret gets anything from the store's routes for gateways | **owed** |
 | a real person's voice is locked from the moment it is saved; a gateway that has not read its library sends no speech | proven in Go and Rust |
 | a voice recorded with a (fake) microphone in a real browser | proven in Chromium |
 | candidates, preview, cancelling, and ordinary speech going first | proven in Go; candidates, preview and keeping also with real processes and a stand-in model. The Rust gateway has no studio |
@@ -312,9 +316,8 @@ recording. The runtime does not use it: the model's authors offer a mode that do
 
 ### 8.9 What this does not do
 
-- A library does not pass through a gateway in front of a gateway: each gateway has its own, and a parent has no access to limited voices of its child.
+- A gateway in front of another one passes no voices on and has no access to limited voices of its child. Gateways share voices by 8.13 only.
 - Training a model on many minutes of one person is not part of this.
-- Voices are not shared between gateways that have no database in common.
 
 ### 8.10 Second step: generating and adjusting
 
@@ -353,3 +356,36 @@ the file of a machine, and offers two ways to take one into the library. Both en
 - **The original file**, which the operator uploads. It is the closest copy, and somebody has to fetch it from the machine.
 
 A gateway does not fetch the original from a node: recordings go from the gateway to nodes and never back. That would be a new direction for recordings of real people, for the little that the first way loses.
+
+### 8.13 One store for several gateways
+
+An installation can have more than one gateway. One of them is **the store**: voices are added, changed and removed there and nowhere else. The others **follow** it: they
+download the voices, keep them in their own database and hand them to their own nodes by 8.4 to 8.7. A node talks to its own gateway only. A gateway follows at most one store, and a store follows nobody.
+
+**Letting a gateway follow.** An operator of the store names the gateway and gets a credential, shown once, of which the store keeps only a digest. It opens the two routes below and nothing else, and nothing else opens them:
+no API key, node credential or shared secret. The operator of the other gateway sets the store's address and that credential. It goes over HTTPS, except on loopback. At most 64 gateways.
+
+**`POST /v1/voice-store/sync`**, at least every 15 seconds, with the credential as Bearer token. The body (`voice-store-sync.json`) says which revision the gateway has taken up whole and what it and each of its nodes have. The answer
+(`voice-store-answer.json`) has the store's revision and, if that is another one, **every name the store knows**, with the version in use, its digest, whether it is limited or a real person's, and whether it was removed.
+Remarks, speakers, texts that were read, notes on rights and assignments stay in the store.
+
+**`POST /v1/voice-store/recording`** with `{"sha256"}` answers one recording that is in use now, as 8.5 does for a node, and the gateway checks it the same way before it stores it.
+
+A following gateway:
+
+1. **Takes limits before recordings.** From the moment it has the answer a name is limited as the store says and the version the store names is the one in use. Until its recording is there the voice is `voice_not_ready`; the version before is not spoken.
+2. **Removes only what the store says is removed**, on itself and on its nodes, also on those that were off. An answer that lacks a name, an empty one, one it cannot read, and a store that is away remove nothing.
+3. **Keeps what it has while the store is away**, limits and assignments included, also across a restart. The store's page says since when it was not heard of.
+4. **Sends no speech before it has reached its store for the first time**: 503 `model_not_ready`. It does not know which names are limited, and a machine's own voice can have such a name.
+5. **Changes nothing of a voice.** Its operator cannot add, change or remove a voice of the store there: 409 `voice_follows_store`. They can limit an open one.
+6. **Does not overwrite a voice of its own.** If it had one of the same name before it followed, neither is spoken there and it reports `failed` with `name_taken`, until its operator removes its own one. Its other voices keep working and are its own.
+
+**Who may use a limited voice at a following gateway** is decided there, by assigning it to that gateway's own users and keys. The store's assignments are for the store's callers and are not sent: two gateways can know the same person
+under two names, or two people under one. So **a voice that is limited in the store is closed at every other gateway until an operator opens it there for somebody**, and withdrawing it from somebody in the store
+does not withdraw it elsewhere; the store's page says both. To close it everywhere, remove it or withdraw the gateway. When a name begins to be somebody else -- it was removed and added again, or a made-up voice turned out to be a real
+person's -- its `epoch` changes, and the following gateway drops its assignments.
+
+**Withdrawing a gateway.** From then on it gets 403 `voice_follower_withdrawn` and no recording. It MUST then remove every voice of the store, on itself and on its nodes; the names stay limited. The store still reads its reports, so that the page says
+whether it did. A credential the store does not know is 401 and removes nothing: it can be a mistake in the settings.
+
+**The page** shows for every voice which version each gateway and each of its machines has, what is behind, and which gateway was not heard of.

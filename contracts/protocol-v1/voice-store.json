@@ -1,0 +1,38 @@
+{
+  "spec": "72_SPEECH_RUNTIME_AND_AUDIO_LINK",
+  "feature": "voice_store",
+  "version": 1,
+  "sync": {
+    "method": "POST",
+    "path": "/v1/voice-store/sync"
+  },
+  "fetch": {
+    "method": "POST",
+    "path": "/v1/voice-store/recording",
+    "content_type": "audio/wav"
+  },
+  "credential_prefix": "iwvs_",
+  "poll_secs_most": 15,
+  "followers_max": 64,
+  "request_bytes_max": 1048576,
+  "answer_bytes_max": 4194304,
+  "gateway_states": [
+    "ready",
+    "preparing",
+    "failed",
+    "removed"
+  ],
+  "node_states": [
+    "ready",
+    "preparing",
+    "waiting",
+    "failed",
+    "away"
+  ],
+  "errors": {
+    "voice_store_unauthorized": 401,
+    "voice_follower_withdrawn": 403,
+    "voice_recording_not_found": 404,
+    "voice_library_unavailable": 503
+  }
+}
