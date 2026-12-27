@@ -1745,6 +1745,16 @@ Rules:
 - Run the voice library rows of spec 72 section 7 against both gateways, with a real gateway process, node and runtime.
 - Prove that an ordinary key is refused on every voice-changing route and that a damaged recording never speaks.
 
+### P4-T20 — Host music and sound effects behind /iw/v1/audio/music
+
+**Depends on:** P4-T18
+
+**Outcome:** A client gets instrumental music or a sound effect made from words by a hosted model through any gateway with an API key, byte for byte.
+
+**Required tests:**
+- Run spec 73 section 5, including both gateways and a second gateway in between.
+- Measure memory, load time and speed of a real music model on a GPU and of a real effects model on a processor.
+
 ## Phase 5 — Regional / Federated Production
 
 ### P5-T01 — Sharding by model across gateway pairs

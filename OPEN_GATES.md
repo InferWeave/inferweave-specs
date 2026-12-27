@@ -1697,3 +1697,16 @@ No deployment, enrollment or fleet change is authorized.
 - a real model with a library voice: not run.
 
 No deployment, enrollment or fleet change is authorized.
+
+## Hosted music and sound effects — 2026-12-27
+
+**BLOCKED.** `specs/73_MUSIC_AND_SOUND_EFFECTS.md` (`IW-MUSIC-001`, `P4-T20`) is proposed
+([decision](decisions/2026-12-27-proposed-music-hosting.md)). UNSATISFIED:
+
+- acceptance of the capability, the engine value and the route;
+- the implementations are drafts on branches, tested with stand-ins only; **no real model has made a sound through them**;
+- a card for the music model: memory, load time and speed of ACE-Step 1.5 are not measured by us, and no card that is
+  always on is documented to have room for it;
+- the images for the runtime were not built.
+
+No deployment, enrollment or fleet change is authorized.

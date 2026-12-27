@@ -98,3 +98,5 @@ feature/task dependency order and explicit owed runtime proofs.
 **owed:** `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` maps to `P4-T18` (`IW-SPEECH-001`). [Decision](../decisions/2026-12-25-proposed-speech-hosting.md) proposed. Acceptance, the Go gateway and all GPU proof remain open in OPEN_GATES.md.
 
 **owed:** `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` section 8 maps to `P4-T19` (`IW-SPEECH-002`). [Decision](../decisions/2026-12-26-proposed-central-voice-library.md) accepted 2026-12-27. All proof remains open in OPEN_GATES.md.
+
+**owed:** `specs/73_MUSIC_AND_SOUND_EFFECTS.md` maps to `P4-T20` (`IW-MUSIC-001`). [Decision](../decisions/2026-12-27-proposed-music-hosting.md) proposed. Acceptance and all proof with real models remain open in OPEN_GATES.md.
