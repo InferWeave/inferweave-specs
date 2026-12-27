@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://inferweave.dev/schemas/v1/requests/voice-store-sync.json",
+  "title": "POST /v1/voice-store/sync",
+  "description": "What a following gateway has of the voices of its store (specs/72 section 8.13). It never carries a recording, a speaker or an assignment.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "version",
+    "revision",
+    "voices"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "revision": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "voices": {
+      "type": "array",
+      "maxItems": 1024,
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "name",
+          "state",
+          "nodes"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "state": {
+            "enum": [
+              "ready",
+              "preparing",
+              "failed",
+              "removed"
+            ]
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "^[a-z_]{1,64}$"
+          },
+          "nodes": {
+            "type": "array",
+            "maxItems": 256,
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "required": [
+                "node",
+                "state"
+              ],
+              "properties": {
+                "node": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "state": {
+                  "enum": [
+                    "ready",
+                    "preparing",
+                    "waiting",
+                    "failed",
+                    "away"
+                  ]
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "reason": {
+                  "type": "string",
+                  "pattern": "^[a-z_]{1,64}$"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://inferweave.dev/schemas/v1/requests/voice-store-answer.json",
+  "title": "Answer of POST /v1/voice-store/sync",
+  "description": "Every name the store knows (specs/72 section 8.13), or only the revision when nothing changed. A remark, a speaker, a text that was read and who may use a voice are never in it.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "version",
+    "revision"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "revision": {
+      "type": "string",
+      "maxLength": 128,
+      "minLength": 1
+    },
+    "names": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "name",
+          "epoch",
+          "limited",
+          "personal",
+          "removed"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limited": {
+            "type": "boolean"
+          },
+          "personal": {
+            "type": "boolean"
+          },
+          "removed": {
+            "type": "boolean"
+          },
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "manner": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "recording": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "sha256",
+              "bytes"
+            ],
+            "properties": {
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 45,
+                "maximum": 5760044
+              }
+            }
+          }
+        },
+        "dependencies": {
+          "digest": [
+            "recording",
+            "n"
+          ],
+          "recording": [
+            "digest",
+            "n"
+          ]
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "personal": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "limited": {
+                  "const": true
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "removed": {
+                  "const": true
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "digest"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
