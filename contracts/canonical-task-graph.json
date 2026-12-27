@@ -4899,7 +4899,7 @@
         "Run the voice library rows of spec 72 section 7 against both gateways, with a real gateway process, node and runtime.",
         "Prove that an ordinary key is refused on every voice-changing route and that a damaged recording never speaks."
       ],
-      "notes": "Proposed (decisions/2026-12-26-proposed-central-voice-library.md). No deployment is authorized.",
+      "notes": "Accepted 2026-12-27 (decisions/2026-12-26-proposed-central-voice-library.md). No deployment is authorized.",
       "proof_status": "owed",
       "proof_owed_by": "P4-T19"
     },

@@ -8,8 +8,8 @@ for review. Feature
 [2026-12-25](../decisions/2026-12-25-proposed-speech-hosting.md); what is unproven is in `OPEN_GATES.md`.
 Music, transcription and streamed synthesis are not covered.
 
-**Section 8, the voice library, and the parts of sections 2, 3 and 7 that name it are proposed 2026-12-26 and not
-accepted**: feature `IW-SPEECH-002`, task `P4-T19`, decision
+**Section 8, the voice library, and the parts of sections 2, 3 and 7 that name it were accepted by the owner
+2026-12-27**: feature `IW-SPEECH-002`, task `P4-T19`, decision
 [2026-12-26](../decisions/2026-12-26-proposed-central-voice-library.md). Not deployed.
 
 The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.

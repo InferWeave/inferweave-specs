@@ -1,9 +1,9 @@
 # Central voice library
 
-**Status:** Proposed 2026-12-26. Not accepted.  
+**Status:** Accepted by the owner 2026-12-27, as written.  
 **Decision owner:** Protocol owner  
 **Date:** 2026-12-26  
-**Authorizes:** nothing until accepted. No deployment and no fleet change.  
+**Authorizes:** the contract and its implementation task. No deployment and no fleet change, and no gate opens.  
 **Relationship:** Changes spec 72 section 2 ("There is no route to add a voice") and adds section 8. Asked for in
 InferWeave/inferweave#1896.
 
@@ -38,5 +38,5 @@ recording, and no API key can add, change, remove or read one.
 ## Questions for the owner, and the answers
 
 1. Should a recorded personal voice be usable only by people or keys that are chosen? **Yes**, and an admin must be able to assign and manage it (2026-12-26).
-2. Accept section 8 as written? **Open.**
+2. Accept section 8 as written? **Yes** (2026-12-27).
 3. Defaults that nobody asked to change: 60 seconds per recording, 256 voices, 10 versions of each.
