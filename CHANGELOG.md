@@ -20,7 +20,7 @@ versioning rules and the protocol change workflow.
 - Spec 72 section 8, central voice library (proposed 2026-12-26; additive): capability `iw.voice-library/1` with
   `contracts/protocol-v1/voice-library.json`, the member `voices` on register and heartbeat in both directions
   (`node-voice-report.json`, `node-voice-entry.json`), `POST /v1/node/voice-recording`, `GET /v1/audio/voices` and the error code
-  `voice_not_ready`; task `P4-T19` under `IW-SPEECH-002`, decision `decisions/2026-12-26-proposed-central-voice-library.md`. Section 2 no
+  `voice_not_ready`; voices limited to users and keys; versions; `iw.voice-studio/1` and the request member `studio` for generating; task `P4-T19` under `IW-SPEECH-002`, decision `decisions/2026-12-26-proposed-central-voice-library.md`. Section 2 no
   longer says that there is no route to add a voice: an operator has one, a request and an API key have none.
 - Spec 31, passive routing health (accepted 2026-12-24, `observe` first; no wire change): `contracts/passive-routing-health.json`, task `P3-T14A` under
   `IW-HEALTH-001`, decision `decisions/2026-12-24-proposed-passive-routing-health.md`. All proof owed; not implemented.

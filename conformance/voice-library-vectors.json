@@ -13,27 +13,27 @@
    "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4"
   },
   {
-   "name": "recording_with_manner",
+   "name": "with_manner_utf8",
    "voice": {
     "name": "narrator",
-    "manner": "calm, unhurried",
+    "manner": "ruhig, wärmer",
     "recording": {
      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
      "bytes": 96044
     }
    },
-   "digest": "a3ac389359d451817caf4b12ac33ec90460ba92370bc48d97a8e264e68e0324a"
+   "digest": "9ffe4d280fce4a32dc50ed1f67b73e2efb2db53daa42db4075e4c71d174f9989"
   },
   {
-   "name": "design_utf8",
+   "name": "other_name",
    "voice": {
     "name": "oak",
-    "design": {
-     "description": "A deep, wärm voice",
-     "seed": 41
+    "recording": {
+     "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+     "bytes": 96044
     }
    },
-   "digest": "d137e4280459b03f94b47157c1d6e82df9f9aa756bcb27a0a5a70c3a4c876646"
+   "digest": "ec2dacc4bb128fcbe3ade6c35db2fe6f94d0f1d01e5277ddd6c7fedd7a81001b"
   },
   {
    "name": "other_recording",
@@ -60,9 +60,9 @@
     },
     {
      "name": "oak",
-     "design": {
-      "description": "A deep, wärm voice",
-      "seed": 41
+     "recording": {
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 96044
      }
     }
    ],
@@ -87,10 +87,10 @@
      "version": 1,
      "kind": "hold",
      "name": "oak",
-     "digest": "d137e4280459b03f94b47157c1d6e82df9f9aa756bcb27a0a5a70c3a4c876646",
-     "design": {
-      "description": "A deep, wärm voice",
-      "seed": 41
+     "digest": "ec2dacc4bb128fcbe3ade6c35db2fe6f94d0f1d01e5277ddd6c7fedd7a81001b",
+     "recording": {
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 96044
      }
     }
    ]
@@ -107,9 +107,9 @@
     },
     {
      "name": "oak",
-     "design": {
-      "description": "A deep, wärm voice",
-      "seed": 41
+     "recording": {
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 96044
      }
     }
    ],
@@ -127,7 +127,7 @@
       "name": "oak",
       "source": "library",
       "state": "ready",
-      "digest": "d137e4280459b03f94b47157c1d6e82df9f9aa756bcb27a0a5a70c3a4c876646"
+      "digest": "ec2dacc4bb128fcbe3ade6c35db2fe6f94d0f1d01e5277ddd6c7fedd7a81001b"
      }
     ],
     "patterns": []
@@ -135,7 +135,7 @@
    "entries": []
   },
   {
-   "name": "preparing_and_failed_are_repeated",
+   "name": "preparing_and_failed_are_repeated_in_this_order",
    "library": [
     {
      "name": "narrator",
@@ -146,9 +146,9 @@
     },
     {
      "name": "oak",
-     "design": {
-      "description": "A deep, wärm voice",
-      "seed": 41
+     "recording": {
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 96044
      }
     }
    ],
@@ -159,20 +159,30 @@
      {
       "name": "narrator",
       "source": "library",
-      "state": "preparing",
-      "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4"
+      "state": "failed",
+      "digest": "ced5b282f32a18e28d980863b5df045501e064767f3f510b37218d2ea473bda4",
+      "reason": "refused"
      },
      {
       "name": "oak",
       "source": "library",
-      "state": "failed",
-      "digest": "d137e4280459b03f94b47157c1d6e82df9f9aa756bcb27a0a5a70c3a4c876646",
-      "reason": "refused"
+      "state": "preparing",
+      "digest": "ec2dacc4bb128fcbe3ade6c35db2fe6f94d0f1d01e5277ddd6c7fedd7a81001b"
      }
     ],
     "patterns": []
    },
    "entries": [
+    {
+     "version": 1,
+     "kind": "hold",
+     "name": "oak",
+     "digest": "ec2dacc4bb128fcbe3ade6c35db2fe6f94d0f1d01e5277ddd6c7fedd7a81001b",
+     "recording": {
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 96044
+     }
+    },
     {
      "version": 1,
      "kind": "hold",
@@ -182,21 +192,11 @@
       "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "bytes": 96044
      }
-    },
-    {
-     "version": 1,
-     "kind": "hold",
-     "name": "oak",
-     "digest": "d137e4280459b03f94b47157c1d6e82df9f9aa756bcb27a0a5a70c3a4c876646",
-     "design": {
-      "description": "A deep, wärm voice",
-      "seed": 41
-     }
     }
    ]
   },
   {
-   "name": "another_digest_is_replaced",
+   "name": "another_version_is_asked_for",
    "library": [
     {
      "name": "narrator",
@@ -237,9 +237,9 @@
    "library": [
     {
      "name": "oak",
-     "design": {
-      "description": "A deep, wärm voice",
-      "seed": 41
+     "recording": {
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 96044
      }
     }
    ],
@@ -260,10 +260,10 @@
      "version": 1,
      "kind": "hold",
      "name": "oak",
-     "digest": "d137e4280459b03f94b47157c1d6e82df9f9aa756bcb27a0a5a70c3a4c876646",
-     "design": {
-      "description": "A deep, wärm voice",
-      "seed": 41
+     "digest": "ec2dacc4bb128fcbe3ade6c35db2fe6f94d0f1d01e5277ddd6c7fedd7a81001b",
+     "recording": {
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 96044
      }
     }
    ]
@@ -337,9 +337,9 @@
    "library": [
     {
      "name": "oak",
-     "design": {
-      "description": "A deep, wärm voice",
-      "seed": 41
+     "recording": {
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 96044
      }
     }
    ],
@@ -352,10 +352,10 @@
      "version": 1,
      "kind": "hold",
      "name": "oak",
-     "digest": "d137e4280459b03f94b47157c1d6e82df9f9aa756bcb27a0a5a70c3a4c876646",
-     "design": {
-      "description": "A deep, wärm voice",
-      "seed": 41
+     "digest": "ec2dacc4bb128fcbe3ade6c35db2fe6f94d0f1d01e5277ddd6c7fedd7a81001b",
+     "recording": {
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 96044
      }
     }
    ]
@@ -389,7 +389,7 @@
    "may_serve": true
   },
   {
-   "name": "library_voice_with_an_old_digest",
+   "name": "library_voice_of_another_version",
    "library": [
     {
      "name": "narrator",
@@ -472,9 +472,9 @@
    "library": [
     {
      "name": "oak",
-     "design": {
-      "description": "A deep, wärm voice",
-      "seed": 41
+     "recording": {
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "bytes": 96044
      }
     }
    ],
@@ -645,6 +645,119 @@
    "report": null,
    "voice": "nobody",
    "may_serve": true
+  }
+ ],
+ "access": [
+  {
+   "name": "open",
+   "limited": false,
+   "users": [],
+   "keys": [],
+   "caller": {
+    "user": "u1",
+    "key": "k1"
+   },
+   "may_use": true
+  },
+  {
+   "name": "open_to_a_shared_token",
+   "limited": false,
+   "users": [],
+   "keys": [],
+   "caller": {},
+   "may_use": true
+  },
+  {
+   "name": "limited_and_nobody_assigned",
+   "limited": true,
+   "users": [],
+   "keys": [],
+   "caller": {
+    "user": "u1",
+    "key": "k1"
+   },
+   "may_use": false
+  },
+  {
+   "name": "by_user_with_any_key",
+   "limited": true,
+   "users": [
+    "u1"
+   ],
+   "keys": [],
+   "caller": {
+    "user": "u1",
+    "key": "k9"
+   },
+   "may_use": true
+  },
+  {
+   "name": "by_key",
+   "limited": true,
+   "users": [],
+   "keys": [
+    "k1"
+   ],
+   "caller": {
+    "user": "u1",
+    "key": "k1"
+   },
+   "may_use": true
+  },
+  {
+   "name": "another_key_of_that_user",
+   "limited": true,
+   "users": [],
+   "keys": [
+    "k1"
+   ],
+   "caller": {
+    "user": "u1",
+    "key": "k2"
+   },
+   "may_use": false
+  },
+  {
+   "name": "another_user",
+   "limited": true,
+   "users": [
+    "u1"
+   ],
+   "keys": [
+    "k1"
+   ],
+   "caller": {
+    "user": "u2",
+    "key": "k2"
+   },
+   "may_use": false
+  },
+  {
+   "name": "limited_and_a_shared_token",
+   "limited": true,
+   "users": [
+    "u1"
+   ],
+   "keys": [
+    "k1"
+   ],
+   "caller": {},
+   "may_use": false
+  },
+  {
+   "name": "an_empty_identity_is_none",
+   "limited": true,
+   "users": [
+    ""
+   ],
+   "keys": [
+    ""
+   ],
+   "caller": {
+    "user": "",
+    "key": ""
+   },
+   "may_use": false
   }
  ]
 }

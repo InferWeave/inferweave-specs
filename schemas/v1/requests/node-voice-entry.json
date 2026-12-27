@@ -52,26 +52,6 @@
           "maximum": 5760044
         }
       }
-    },
-    "design": {
-      "type": "object",
-      "additionalProperties": true,
-      "required": [
-        "description",
-        "seed"
-      ],
-      "properties": {
-        "description": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 1000
-        },
-        "seed": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4294967295
-        }
-      }
     }
   },
   "if": {
@@ -82,17 +62,8 @@
     }
   },
   "then": {
-    "oneOf": [
-      {
-        "required": [
-          "recording"
-        ]
-      },
-      {
-        "required": [
-          "design"
-        ]
-      }
+    "required": [
+      "recording"
     ]
   }
 }

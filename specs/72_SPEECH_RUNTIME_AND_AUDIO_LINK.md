@@ -10,7 +10,7 @@ Music, transcription and streamed synthesis are not covered.
 
 **Section 8, the voice library, and the parts of sections 2, 3 and 7 that name it are proposed 2026-12-26 and not
 accepted**: feature `IW-SPEECH-002`, task `P4-T19`, decision
-[2026-12-26](../decisions/2026-12-26-proposed-central-voice-library.md).
+[2026-12-26](../decisions/2026-12-26-proposed-central-voice-library.md). Not deployed.
 
 The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
@@ -69,8 +69,8 @@ Request and errors are OpenAI's. `model`, `input` and `voice` are required; `ins
 | Condition | Answer |
 | --- | --- |
 | no valid key | 401 |
-| unknown voice | 400, `param: "voice"`, `code: "voice_not_found"`, the message lists the voices |
-| a library voice that no node able to serve has ready | 503, `param: "voice"`, `code: "voice_not_ready"`, with `Retry-After` |
+| unknown voice, or one the caller may not use (section 8.3) | 400, `param: "voice"`, `code: "voice_not_found"`, the message lists the voices the caller may use |
+| a library voice **the caller may use** that no node able to serve has ready | 503, `param: "voice"`, `code: "voice_not_ready"`, with `Retry-After` |
 | a member that would carry a recording | 400 `unsupported_parameter` with `param` |
 | unknown format, empty or too long input | 400 with `param` |
 | the model is known and does not speak | 400 `unsupported_model_capability` |
@@ -85,7 +85,7 @@ sent the exact model. Authorization is that of chat.
 `GET /v1/models` marks a model on a speech engine with `x_family: "tts"`, `x_input_modalities: ["text"]` and
 `x_output_modalities: ["audio"]`.
 
-`GET /v1/audio/voices`, with the authorization of `GET /v1/models`, lists the voices a request may name:
+`GET /v1/audio/voices`, with the authorization of `GET /v1/models`, lists the voices this caller may name:
 `{"object": "list", "data": [{"id", "object": "voice", "ready"}]}`. It carries names only: no recording, digest,
 description or note, and not which node has the voice.
 
@@ -147,56 +147,79 @@ whether the characters of the input are counted beside it; they are not here.
 | the same on an NVIDIA GPU: memory, load time, speed, the same voice as on a processor | **owed** |
 | Slurm under Apptainer | **owed** |
 | the digest layout, what an answer asks for and which node may speak (`conformance/voice-library-vectors.json`) | proven offline |
-| a voice uploaded to a gateway process reaches a node and runtime and is used by a speech request | **owed** |
-| no API key can add, replace, remove or download; no speech request can carry a recording | **owed** |
-| a damaged or missing recording does not speak, and nothing is designed in its place | **owed** |
-| an empty, missing or unreadable list removes nothing; a removal is carried out once and by digest | **owed** |
+| a voice uploaded to a gateway process reaches two nodes and is used by a speech request, through damage, another version, a gateway restart and removal | **owed** against this text |
+| the same through the Rust gateway | **owed** against this text |
+| no API key can add, change, assign, remove or download; no speech request can carry a recording or `studio` | **owed** against this text |
+| a damaged or missing recording does not speak, and nothing is designed in its place | **owed** against this text |
+| an empty, missing or unreadable list removes nothing; a removal is carried out once and by digest, also by a node that was offline | **owed** against this text |
+| a real model speaks with a library voice, on a processor and on a GPU | **owed** |
+| no access, access by user, by key and withdrawn; the filtered list; a voice without access and one that does not exist answered byte for byte alike, also where the runtime listed its names | **owed** |
+| a real person's voice is locked from the moment it is saved; a gateway that has not read its library sends no speech | **owed** |
+| a voice recorded with a (fake) microphone in a real browser | **owed** |
+| candidates, preview, cancelling, and ordinary speech going first | **owed** |
 
 ## 8. The voice library
 
 An operator keeps voices on the gateway once, and every node that hosts speech gets them. Capability
-`iw.voice-library/1`; machine-readable form `contracts/protocol-v1/voice-library.json`.
+`iw.voice-library/1`; machine-readable form `contracts/protocol-v1/voice-library.json`. Section 8.10 is a second step with a capability of its own.
+
+**Operator** here is the role the gateway already has for its console. No new role is made.
 
 ### 8.1 What a library voice is
 
-A name (`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`, not beginning with `new-`, unique without regard to case) and **exactly one**
-of:
+**A library voice is always a finished recording**, so it is the same person on every node. A name matches
+`^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`, does not begin with `new-`, and is unique without regard to case.
 
-- `recording`: a canonical WAV file, known by its SHA-256 and size: mono, 16 bit PCM, 8000 to 48000 samples a second, 2
-  to 60 seconds, the 44-byte header and nothing beside the samples. A gateway rewrites a file with other chunks into this form,
-  because they can hold personal data. At most 5760044 bytes;
-- `design`: a description in words (1 to 1000 characters) and a seed (0 to 4294967295).
+A `recording` is a canonical WAV file, known by its SHA-256 and size: mono, 16 bit PCM, 8000 to 48000 samples a second, 2 to 60
+seconds, the 44-byte header and nothing beside the samples. A gateway rewrites a file with other chunks into this form, because they can hold
+personal data. At most 5760044 bytes. A voice may have a `manner` (at most 500 characters), used when a request has no `instructions`.
 
-It may have a `manner` (at most 500 characters), used when a request has no `instructions`. A voice never carries both a recording and a
-design: a node that loses the recording then has nothing to design another voice from.
+A voice is **made up** or **a real person's**; the operator says which when it is first saved. The mark can be changed from made up to a
+real person's, never back.
 
-The gateway also keeps a note on the right to use a recording, who confirmed it and when. A recording MUST NOT be stored
-without that confirmation. The note, a remark for operators and the names of operators never leave the gateway.
+These stay on the gateway and are for operators only: a remark; for a real person's voice who the speaker is and
+whether that is the operator or somebody who agreed; for every recording who confirmed the right to use it, when, and a note; the text that was read, if known; and
+for a generated voice the description and seed it came from. A recording MUST NOT be stored without the confirmation.
 
-**The digest** names a voice by what it is. It is the lowercase hex SHA-256 of these parts, appended in order, where `S(x)` is the length
+**The digest** names what a node holds. It is the lowercase hex SHA-256 of these parts, appended in order, where `S(x)` is the length
 of the UTF-8 bytes of `x` as an unsigned 64-bit big-endian integer followed by those bytes, and `N(n)` is `n` as an unsigned
 64-bit big-endian integer:
 
 ```text
-S("iw.voice/1") S(name) S(manner, "" when absent)
-recording:  N(1) S(sha256 of the file, lowercase hex) N(bytes)
-design:     N(2) S(description) N(seed)
+S("iw.voice/1") S(name) S(manner, "" when absent) N(1) S(sha256 of the file, lowercase hex) N(bytes)
 ```
 
 A node MUST recompute it and MUST NOT act on an entry whose `digest` differs.
 
 ### 8.2 On the gateway
 
-- Adding, replacing, removing, listing with details and listening are for a signed-in operator only. No API key, no node
+- Everything about the library is for a signed-in operator only: listing with details, listening, adding, changing, removing, and who may use a voice. No API key, no node
   credential and no shared registration secret is accepted: the last is known to every node.
-- Replacing and removing name the digest they apply to; another one is 409. Every change is recorded with who, when, which name and both
-  digests, in the same transaction as the change.
-- A removed or replaced recording is deleted. That the name was removed is kept, because only that lets the gateway ask
-  a node to remove it.
-- A gateway holds at most 256 voices. Recordings are kept in the gateway's database, so that both halves of an active/standby pair (spec 17)
-  that share it have the same library with nothing to copy. A gateway without a database has no library and does not name the capability.
+- **Versions.** Saving a change of the recording or the manner makes a new version. The version in use stays in use until an operator chooses another, also an
+  earlier one. A gateway keeps at most 10 versions of a voice and drops the oldest that is not in use. Only the version in use is handed to nodes.
+- **Removing a voice deletes all its versions and their recordings** here, and on the nodes by 8.5. That the name was removed is kept, because only that lets the gateway ask a
+  node to remove it. The database's own backups hold a removed recording until they expire; the console says so.
+- A change names the state it applies to; another one is 409. Every change is recorded with who, when, what and which voice, in the same transaction as the change. No log line
+  and no audit record holds a recording, the speaker's name or the text that was read.
+- At most 256 voices. Recordings are kept in the gateway's database, so that both halves of an active/standby pair (spec 17)
+  that share it have the same library with nothing to copy. A gateway with no database configured has no library and does not name the capability.
+- **A gateway that has a database configured and has not read its library since it started MUST NOT send speech anywhere** and answers 503 `model_not_ready`: it does not know which voices are limited.
 
-### 8.3 Negotiation
+### 8.3 Who may use a voice
+
+- A **limited** voice may be used only by callers an operator assigned it to, by **user** (all keys of that user) or by **key**, using the identities the
+  gateway already has. An open voice may be used by every key that may use speech.
+- **A real person's voice is limited, always**, and nobody is assigned when it is first saved or first marked so. A made-up voice is open until an operator limits it.
+- The limit belongs to the name. An operator can limit any name, also one that only a machine's voices file has. When a limited voice is removed, its assignments go and the name stays
+  limited until an operator lifts it, so that a machine's own voice of that name is not opened by accident.
+- A caller without an identity of its own -- a shared token, or a gateway in front of this one -- may use no limited voice.
+- Assigning and withdrawing take effect with the next request. Another gateway process on the same database follows within 15 seconds.
+
+**Nothing tells a caller that a voice it may not use exists.** The gateway decides before the request reaches a node, and answers exactly as for a name nobody has: the same status, code,
+message and headers, never 503 `voice_not_ready`. `GET /v1/audio/voices` leaves it out. A runtime's own `voice_not_found` lists every voice on its machine, so a gateway
+MUST replace it with its own answer.
+
+### 8.4 Negotiation and entries
 
 A node whose engine is `speech` and which can hand voices to its runtime offers `iw.voice-library/1`; a gateway with a
 library names it. While it is in force for a registration:
@@ -210,24 +233,23 @@ library names it. While it is in force for a registration:
 provisioned. A node that waits for approval, or was let in automatically, gets none: its answers carry no entries and it
 can fetch nothing.
 
-### 8.4 Entries
-
 1. **Desired state, repeated.** For every voice of the library that the node's last report does not show as `source:
-   "library"`, `state: "ready"` with the same digest, the answer carries `kind: "hold"` with the whole voice. A lost answer costs one interval. A node treats
-   a repeated entry it is working on as already acted on.
+   "library"`, `state: "ready"` with the digest of the version in use, the answer carries `kind: "hold"` with name, manner and recording. A lost answer costs one
+   interval. A node treats a repeated entry it is working on as already acted on.
 2. **Removal is explicit.** `kind: "remove"` names a voice and the digest to remove. A gateway sends it only for a voice
    that the node reports as held from the library and that an operator removed from this library. A node acts on it only while it holds exactly that digest.
    It never touches the runtime's own voices.
 3. **Nothing else removes.** An empty or missing list, an entry that is not there, a gateway that restarted or lost its
    database, and a node that is offline remove nothing. A voice the node holds and the library does not know is left alone, not used by this gateway, and shown to the operator.
-4. **Bounded.** At most 32 entries per answer; the rest follows once these are reported. A node reads the first 32.
+4. **Bounded.** At most 32 entries per answer. Removals come first, then what the node does not know, then what it reports as
+   `preparing`, then what it reports as `failed`, so that a voice that cannot be fetched holds up no other. A node reads the first 32.
 5. An entry with an unknown `kind` or `version` is skipped. One that breaks a rule is reported once as `failed` with
    reason `refused` if its name is a name.
 
-### 8.5 Fetching
+### 8.5 Fetching, keeping and deleting
 
 `POST /v1/node/voice-recording` with `{"nodeId", "credential", "connectionId", "sha256"}` answers 200, `audio/wav` and the
-bytes, for a recording the library uses now and a connection the capability is in force on. Otherwise: 401 for the credential, 403
+bytes, for a recording in use now and a connection the capability is in force on. Otherwise: 401 for the credential, 403
 `voice_library_not_available` for a node that gets no voices, 404 `voice_recording_not_found`, 503 with `Retry-After` when
 the store cannot be read. The digest is the only thing asked for: no name, path or URL.
 
@@ -239,6 +261,10 @@ Voices a node holds stay across its restart and while the gateway is away. The r
 and without loading the model again, checks a recording against its digest each time it is used, and never falls back
 to the voice of the same name in its own file while the library's is held but cannot speak.
 
+**Deleting.** A node deletes the file of a recording as soon as no voice it holds uses it: when another version is chosen, and when the voice is removed. A node that was offline is asked
+on the first answer after it is back. A node that never comes back, or is no longer let in, keeps what it has: the operator's page says which nodes still held a removed voice when they were
+last heard of, and the machine has to be cleared by hand.
+
 ### 8.6 The report
 
 `{"version": 1, "voices": [...], "patterns": [...]}`: every name the runtime knows, once, at most 512. Per voice `name`, `source` (`library`, or
@@ -247,16 +273,19 @@ failed one, one of `refused`, `recording_unavailable`, `digest_mismatch`, `inval
 `runtime_refused`; `hides: true` where the library's voice stands in front of one in the runtime's file. `patterns` are
 prefixes under which the runtime makes up a voice for any name.
 
+The report shares a heartbeat with everything else on it, so its compact JSON is at most 49152 bytes. A node that knows more leaves out
+voices of the runtime's own file first: a voice that is not reported is not asked for.
+
 `ready` is what the runtime itself says of the voice after it has read it. A node that cannot ask the runtime sends no
 report, and the last one stands. A report the gateway cannot read is dropped and never costs the node the beat.
 
 ### 8.7 Routing
 
-A speech request names a voice. For each node that serves the model:
+First 8.3: a voice the caller may not use is a voice that does not exist. Then, for each node that serves the model:
 
 | The library | The node | May it serve? |
 | --- | --- | --- |
-| has the voice | reports it `ready` from the library with the current digest | yes |
+| has the voice | reports it `ready` from the library with the digest in use | yes |
 | has the voice | anything else, or has not negotiated the capability | no: it could speak as somebody else |
 | does not have it | reports it `ready` from the runtime, or a pattern covers it | yes |
 | does not have it | holds it from the library (removed, or of another gateway) | no |
@@ -264,19 +293,42 @@ A speech request names a voice. For each node that serves the model:
 | does not have it | has sent no report | yes: the runtime judges, as before this section |
 
 If no node may serve: 503 `voice_not_ready` for a library voice, 400 `voice_not_found` for any other. A gateway without
-a library sees no difference to section 3.
+a library sees no difference to section 3, but for the runtime's list of names.
 
-### 8.8 Compatibility
+### 8.8 Recording in the browser
 
-Additive. An old node ignores nothing it needs and gets no library voice; an old gateway never names the capability, and
-the node keeps what it holds. Either side can be updated first. Voices in a machine's `voices.yaml` keep working; when the library's
-voice of the same name is removed, the machine's own is heard again.
+The operator's page MAY record with the microphone and then saves the result like an uploaded file. This is cloning a voice from one recording; it is not training and is not
+called that. The microphone is allowed by `Permissions-Policy` on the console's own page and refused on every other answer of the gateway. A browser offers it over HTTPS (and on loopback) only. The text that was read is stored with the
+recording. The runtime does not use it: the model's authors offer a mode that does, and do not say that directions how to speak, which `instructions` and `manner` are, work in it.
 
 ### 8.9 What this does not do
 
-- A designed voice is designed on each node. The random numbers are the same, but that two kinds of card design the same person is not measured. Who needs
-  that certainty uses a recording.
-- A library does not pass through a gateway in front of a gateway: each gateway has its own. A parent sends a request for a voice of its own library
-  only to its own nodes.
-- There are no voices per key or group: every key that may use the model may name every voice.
-- Backups of the database hold a removed recording until they expire.
+- A library does not pass through a gateway in front of a gateway: each gateway has its own, and a parent has no access to limited voices of its child.
+- Training a model on many minutes of one person is not part of this.
+- Voices are not shared between gateways that have no database in common.
+
+### 8.10 Second step: generating and adjusting
+
+An operator describes a voice in words, has the model make candidates, compares them, and keeps one. The one that is kept becomes a version like any other: a **recording**. Its description and seed stay on
+the gateway, to start from when it is adjusted.
+
+A gateway asks a speech node with `iw.voice-studio/1` in force beside `iw.voice-library/1`, by an ordinary request to `/v1/audio/speech` (section 3, `response_format` `wav`) with a member
+`studio` instead of `voice`. Exactly one of:
+
+- `{"design": {"description", "seed", "pitch"}}`: say `input` as the person described. `description` is 1 to 1000 characters, `seed` 0 to 4294967295, `pitch` an optional range in Hz, two whole numbers from 60 to 400. The answer is the candidate. **The node keeps nothing.**
+- `{"recording": {"sha256", "bytes"}}`: say `input` held to this recording, with `instructions` as the manner: the preview of a candidate or of a version that is not in use. The node fetches
+  it by 8.5, checks it the same, and deletes it at the latest 10 minutes after its last use. For this the fetch route also serves versions not in use and candidates.
+
+**No client can send `studio`**: a gateway refuses it with 400 `unsupported_parameter` from every key and from a gateway in front of it. The member names a digest and never carries a recording, path or URL.
+
+- **Ordinary speech goes first.** A gateway sends a studio request only to a node with no speech running or waiting for it, one at a time per gateway. A request that arrives meanwhile waits for one candidate at most.
+- One order makes at most 6 candidates. An operator can cancel it: what has not begun is dropped, and what is being spoken is cancelled over the link.
+- Candidates are kept on the gateway for one hour, at most 24, and are then deleted. The one that is kept is copied into the voice.
+- With no speech node available the page says so at once instead of waiting.
+- What can be adjusted: description, seed and pitch of a generated voice, which makes a new person each time, and the manner of any voice. The sound of a recorded person is fixed by the recording.
+
+### 8.11 Compatibility
+
+Additive. An old node ignores nothing it needs and gets no library voice; an old gateway never names the capability, and
+the node keeps what it holds. Either side can be updated first. Voices in a machine's `voices.yaml` keep working; when the library's
+voice of the same name is removed, the machine's own is heard again, unless the name is limited.

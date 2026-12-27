@@ -1692,8 +1692,9 @@ No deployment, enrollment or fleet change is authorized.
 **BLOCKED.** `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` section 8 (`IW-SPEECH-002`, `P4-T19`) is proposed
 ([decision](decisions/2026-12-26-proposed-central-voice-library.md)) and not accepted. UNSATISFIED:
 
-- both gateways, the node and the runtime: implementation and every test marked owed in section 7;
-- whether a designed voice is the same person on two kinds of card: not measured;
-- a real model with a library voice on a GPU: not run.
+- acceptance;
+- access by user and key, versions, the browser recording and section 8.10 are written and not implemented; an implementation of an earlier text of this section is on branches;
+- backups of the database hold a removed recording until they expire, and a node that never comes back keeps it;
+- a real model with a library voice: not run.
 
 No deployment, enrollment or fleet change is authorized.

@@ -27,12 +27,11 @@
     "header_bytes": 44,
     "bytes_max": 5760044
   },
-  "description_max_chars": 1000,
   "manner_max_chars": 500,
-  "seed_max": 4294967295,
   "voices_max": 256,
   "entries_max": 32,
   "report_max": 512,
+  "report_bytes_max": 49152,
   "patterns_max": 8,
   "kinds": [
     "hold",
@@ -58,6 +57,24 @@
   "retry_secs": {
     "first": 30,
     "most": 600
+  },
+  "versions_max": 10,
+  "studio": {
+    "capability": "iw.voice-studio/1",
+    "requires": "iw.voice-library/1",
+    "member": "studio",
+    "kinds": [
+      "design",
+      "recording"
+    ],
+    "description_max_chars": 1000,
+    "seed_max": 4294967295,
+    "pitch_min": 60,
+    "pitch_max": 400,
+    "candidates_per_order_max": 6,
+    "candidates_kept_max": 24,
+    "candidate_secs": 3600,
+    "node_keeps_secs": 600
   },
   "proof_status": "owed"
 }

@@ -9,7 +9,7 @@ import jsonschema
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from conformance.voice_library import CONTRACT, digest, entries, may_serve  # noqa: E402
+from conformance.voice_library import CONTRACT, digest, entries, may_serve, may_use  # noqa: E402
 
 VECTORS = json.loads((ROOT / 'conformance/voice-library-vectors.json').read_text())
 ENTRY, REPORT = (json.loads((ROOT / f'schemas/v1/requests/node-voice-{x}.json').read_text()) for x in ('entry', 'report'))
@@ -38,16 +38,17 @@ class VoiceLibrary(unittest.TestCase):
                 self.assertEqual(may_serve(case['library'], case['report'], case['voice']), case['may_serve'])
 
     def test_an_answer_is_bounded(self):
-        many = [{'name': f'v{i}', 'design': {'description': 'x', 'seed': i}} for i in range(CONTRACT['voices_max'])]
+        many = [{'name': f'v{i}', 'recording': {'sha256': 'a' * 64, 'bytes': 96044 + i}} for i in range(CONTRACT['voices_max'])]
         self.assertEqual(len(entries(many, [], None)), CONTRACT['entries_max'])
 
-    def test_a_voice_never_has_both_a_recording_and_a_design(self):
-        both = {'name': 'a', 'recording': {'sha256': 'a' * 64, 'bytes': 96044}, 'design': {'description': 'x', 'seed': 1}}
-        with self.assertRaises(ValueError):
-            digest(both)
-        for wrong in (both, {'name': 'a'}):
-            with self.assertRaises(jsonschema.ValidationError):
-                jsonschema.validate({'version': 1, 'kind': 'hold', 'digest': 'a' * 64, **wrong}, ENTRY)
+    def test_access(self):
+        for case in VECTORS['access']:
+            with self.subTest(case=case['name']):
+                self.assertEqual(may_use(case['limited'], case['users'], case['keys'], case['caller']), case['may_use'])
+
+    def test_a_library_voice_is_a_recording(self):
+        with self.assertRaises(jsonschema.ValidationError):
+            jsonschema.validate({'version': 1, 'kind': 'hold', 'digest': 'a' * 64, 'name': 'a'}, ENTRY)
 
     def test_schemas_and_contract_agree(self):
         self.assertEqual(ENTRY['properties']['name']['pattern'], CONTRACT['name_pattern'])

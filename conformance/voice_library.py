@@ -17,13 +17,8 @@ def _n(number):
 
 
 def digest(voice):
-    if ('recording' in voice) == ('design' in voice):
-        raise ValueError('a voice is a recording or a design')
     out = _s(CONTRACT['digest_tag']) + _s(voice['name']) + _s(voice.get('manner', ''))
-    if 'recording' in voice:
-        out += _n(1) + _s(voice['recording']['sha256']) + _n(voice['recording']['bytes'])
-    else:
-        out += _n(2) + _s(voice['design']['description']) + _n(voice['design']['seed'])
+    out += _n(1) + _s(voice['recording']['sha256']) + _n(voice['recording']['bytes'])
     return hashlib.sha256(out).hexdigest()
 
 
@@ -38,8 +33,14 @@ def _has(voice, seen):
 def entries(library, removed, report):
     """What an answer to this report carries. Names in ``removed`` are those an operator removed."""
     seen, names = _reported(report), {v['name'] for v in library}
-    out = [{'version': 1, 'kind': 'hold', 'digest': digest(v), **v} for v in library if not _has(v, seen.get(v['name']))]
-    out += [{'version': 1, 'kind': 'remove', 'name': n, 'digest': v['digest']} for n, v in seen.items() if v['source'] == 'library' and n in removed and n not in names]
+    def turn(voice):
+        got = seen.get(voice['name'])
+        if not got or (got['source'], got.get('digest')) != ('library', digest(voice)):
+            return 1
+        return 2 if got['state'] == 'preparing' else 3
+
+    out = [{'version': 1, 'kind': 'remove', 'name': n, 'digest': v['digest']} for n, v in seen.items() if v['source'] == 'library' and n in removed and n not in names]
+    out += [{'version': 1, 'kind': 'hold', 'digest': digest(v), **v} for v in sorted(library, key=turn) if not _has(v, seen.get(v['name']))]
     return out[:CONTRACT['entries_max']]
 
 
@@ -54,3 +55,9 @@ def may_serve(library, report, name):
     if seen:
         return seen['source'] == 'runtime' and seen['state'] == 'ready'
     return any(name.startswith(p) for p in report.get('patterns', []))
+
+
+def may_use(limited, users, keys, caller):
+    """Whether a caller may use a voice, and may be told that it exists."""
+    user, key = caller.get('user'), caller.get('key')
+    return not limited or bool(user and user in users or key and key in keys)

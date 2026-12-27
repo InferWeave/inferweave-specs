@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,752,788 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,755,449 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -26,14 +26,14 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `.semgrepignore` — `81c5def09b50` — ~86t
 - `AGENTS.md` — `62b52b92bd18` — ~1,253t
 - `CANONICAL_IMPLEMENTATION_HANDOFF.md` — `fce9fb0109d4` — ~407t
-- `CHANGELOG.md` — `c89e7e062806` — ~6,558t
+- `CHANGELOG.md` — `a161d37bdba5` — ~6,586t
 - `CONTRIBUTING.md` — `afbd4102ee4c` — ~405t
 - `FEATURE_GAPS_AND_CONFLICT_RESOLUTIONS.md` — `750ece083a57` — ~641t
 - `FEATURE_PRESERVATION_MATRIX.md` — `fe04be99b1a2` — ~980t
 - `GETTING_STARTED.md` — `2d786173fd79` — ~580t
 - `INFERWEAVE_DYNAMIC_ALIASES_MASTER_SPEC.md` — `29ba2583c13f` — ~11,826t
 - `Makefile` — `4ac16eb54065` — ~113t
-- `OPEN_GATES.md` — `51a81e540a24` — ~33,340t
+- `OPEN_GATES.md` — `c0415a94955a` — ~33,368t
 - `README.md` — `bfdb06ecbcf4` — ~898t
 - `SOURCE_AUDIT.md` — `655a39d50187` — ~387t
 - `SOURCE_NOTES_CURRENT.md` — `be95fa740a29` — ~441t
@@ -87,8 +87,8 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `conformance/runtime-observation-vectors.json` — `199670cef5ac` — ~19,334t
 - `conformance/runtime_observations.py` — `d4b1c36d2a1f` — ~1,382t
 - `conformance/runtime_protocol.py` — `2a204d2a512d` — ~6,915t
-- `conformance/voice-library-vectors.json` — `48f66372ccb6` — ~3,272t
-- `conformance/voice_library.py` — `571576c3a036` — ~540t
+- `conformance/voice-library-vectors.json` — `bbe104e963fa` — ~3,794t
+- `conformance/voice_library.py` — `5813c0e7e94e` — ~602t
 - `contracts/README.md` — `82ce0097eabe` — ~467t
 - `contracts/backends.registry.example.json` — `262e45fa8fe3` — ~384t
 - `contracts/backpressure-action-codes.json` — `827d0e1d577d` — ~78t
@@ -135,7 +135,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `contracts/protocol-v1/link-upstream.json` — `3767caca1568` — ~421t
 - `contracts/protocol-v1/model-lifecycle-events.json` — `3908c9d493ae` — ~115t
 - `contracts/protocol-v1/provenance-sources.json` — `cdba40960903` — ~74t
-- `contracts/protocol-v1/voice-library.json` — `0b7f9785d595` — ~306t
+- `contracts/protocol-v1/voice-library.json` — `9bf66578c0df` — ~405t
 - `contracts/protocol-v1/workload-classes.json` — `1c11057ff94b` — ~77t
 - `contracts/recording-outcomes-v1.json` — `d1d46ebacf8c` — ~563t
 - `contracts/repository-map.json` — `ea1edd0197ad` — ~174t
@@ -177,7 +177,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `decisions/2026-12-24-proposed-active-standby-gateways.md` — `45a63e2829e4` — ~1,110t
 - `decisions/2026-12-24-proposed-passive-routing-health.md` — `798bd50e70a6` — ~1,083t
 - `decisions/2026-12-25-proposed-speech-hosting.md` — `436fcd812c92` — ~679t
-- `decisions/2026-12-26-proposed-central-voice-library.md` — `e98c5a36995e` — ~579t
+- `decisions/2026-12-26-proposed-central-voice-library.md` — `69d4a1eea5a1` — ~917t
 - `decisions/ADR_TEMPLATE.md` — `377f554a7e0f` — ~399t
 - `decisions/DECISIONS_REQUIRED.md` — `a144f22f0a4c` — ~4,320t
 - `dev/LOCAL_DEV_STACK.md` — `c3d7b7b8b1ab` — ~266t
@@ -944,7 +944,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `schemas/v1/requests/node-register.json` — `b175ba2849ee` — ~1,067t
 - `schemas/v1/requests/node-systemone-advert.json` — `4af7456bad7d` — ~307t
 - `schemas/v1/requests/node-systemone-status.json` — `dfcf8200d555` — ~276t
-- `schemas/v1/requests/node-voice-entry.json` — `83424c537f05` — ~511t
+- `schemas/v1/requests/node-voice-entry.json` — `6bbb09548a11` — ~379t
 - `schemas/v1/requests/node-voice-report.json` — `d02eade79f55` — ~624t
 - `schemas/v1/requests/prediction.json` — `1017ff013d83` — ~124t
 - `schemas/v1/requests/registration.json` — `52a9e052a087` — ~250t
@@ -1067,7 +1067,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/69_QWEN_IMAGE_EDITS_AND_PROFILES.md` — `a7421d9b960e` — ~11,915t
 - `specs/70_NODE_MODEL_SWAP_CONTROLLER.md` — `e094e6040f2c` — ~15,355t
 - `specs/71_GATEWAY_SWAP_FEEDBACK_LEDGER.md` — `f2959cb8d69f` — ~13,434t
-- `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `8ed4dfd99c4c` — ~4,819t
+- `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `ae692ef4e2c9` — ~6,534t
 - `state-machines/README.md` — `3d080bd39b4d` — ~144t
 - `state-machines/allocation.md` — `28e3db0859d8` — ~470t
 - `state-machines/job.md` — `99f922c820cb` — ~544t
@@ -1292,7 +1292,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `tests/smoke/test_systemone_native_physical_lifetime.py` — `85926165885b` — ~1,240t
 - `tests/smoke/test_systemone_wire.py` — `bf11221968d1` — ~748t
 - `tests/smoke/test_tool_call_compatibility.py` — `5f6b09bbc18a` — ~3,414t
-- `tests/smoke/test_voice_library.py` — `be86ef2e5f6e` — ~713t
+- `tests/smoke/test_voice_library.py` — `6e5ecb46b656` — ~714t
 - `tools/README.md` — `4ab4454accb3` — ~79t
 - `tools/gen_alias_execution_fixtures.py` — `011503f09523` — ~3,636t
 - `tools/gen_gpu_memory_fixtures.py` — `8cc9a2cfedd9` — ~8,576t
