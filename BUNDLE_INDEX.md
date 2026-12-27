@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,760,272 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,760,278 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -26,7 +26,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `.semgrepignore` — `81c5def09b50` — ~86t
 - `AGENTS.md` — `62b52b92bd18` — ~1,253t
 - `CANONICAL_IMPLEMENTATION_HANDOFF.md` — `fce9fb0109d4` — ~407t
-- `CHANGELOG.md` — `936e22709a94` — ~6,743t
+- `CHANGELOG.md` — `ff0acc824137` — ~6,743t
 - `CONTRIBUTING.md` — `afbd4102ee4c` — ~405t
 - `FEATURE_GAPS_AND_CONFLICT_RESOLUTIONS.md` — `750ece083a57` — ~641t
 - `FEATURE_PRESERVATION_MATRIX.md` — `fe04be99b1a2` — ~980t
@@ -179,7 +179,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `decisions/2026-12-24-proposed-passive-routing-health.md` — `798bd50e70a6` — ~1,083t
 - `decisions/2026-12-25-proposed-speech-hosting.md` — `436fcd812c92` — ~679t
 - `decisions/2026-12-26-proposed-central-voice-library.md` — `2327c67f7c96` — ~932t
-- `decisions/2026-12-27-proposed-voice-store.md` — `8958044fdd19` — ~589t
+- `decisions/2026-12-27-proposed-voice-store.md` — `2fe65406fa6d` — ~594t
 - `decisions/ADR_TEMPLATE.md` — `377f554a7e0f` — ~399t
 - `decisions/DECISIONS_REQUIRED.md` — `a144f22f0a4c` — ~4,320t
 - `dev/LOCAL_DEV_STACK.md` — `c3d7b7b8b1ab` — ~266t
@@ -1071,7 +1071,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/69_QWEN_IMAGE_EDITS_AND_PROFILES.md` — `a7421d9b960e` — ~11,915t
 - `specs/70_NODE_MODEL_SWAP_CONTROLLER.md` — `e094e6040f2c` — ~15,355t
 - `specs/71_GATEWAY_SWAP_FEEDBACK_LEDGER.md` — `f2959cb8d69f` — ~13,434t
-- `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `ddb3634807f3` — ~8,518t
+- `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `94f7309c5047` — ~8,519t
 - `state-machines/README.md` — `3d080bd39b4d` — ~144t
 - `state-machines/allocation.md` — `28e3db0859d8` — ~470t
 - `state-machines/job.md` — `99f922c820cb` — ~544t

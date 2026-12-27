@@ -11,8 +11,8 @@ Music, transcription and streamed synthesis are not covered.
 **Section 8, the voice library, and the parts of sections 2, 3 and 7 that name it were accepted by the owner
 2026-12-27**: feature `IW-SPEECH-002`, task `P4-T19`, decision
 [2026-12-26](../decisions/2026-12-26-proposed-central-voice-library.md). Not deployed.
-**Proposed, not accepted yet**: "One folder" in section 8.5 with the reason `no_shared_folder`, and sections 8.12 and
-8.13; the owner asked for both to be built 2026-12-27, before they are accepted.
+"One folder" in section 8.5 with the reason `no_shared_folder`, and sections 8.12 and 8.13, were accepted by the owner
+2026-12-27: decision [2026-12-27](../decisions/2026-12-27-proposed-voice-store.md).
 
 The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 

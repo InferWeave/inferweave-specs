@@ -1,9 +1,9 @@
 # One voice store for all gateways
 
-**Status:** Proposed 2026-12-27. The owner asked for it to be built ("build all these suggestions next") before accepting the text.  
+**Status:** Accepted by the owner 2026-12-27, as written.  
 **Decision owner:** Protocol owner  
 **Date:** 2026-12-27  
-**Authorizes:** drafts of the contract and its implementation. No merge, deployment or fleet change, and no gate opens.  
+**Authorizes:** the contract and its implementation. No deployment and no fleet change, and no gate opens.  
 **Relationship:** Adds sections 8.12 and 8.13 to spec 72 and changes 8.9, which said that gateways do not share voices. Asked for in
 InferWeave/inferweave#1896.
 
@@ -22,7 +22,8 @@ InferWeave/inferweave#1896.
 | A voice of the same name at the other gateway | neither speaks until an operator there decides. The store's could be another person, and deleting the own one would lose it |
 | The original of a machine's own voice | not fetched from the node (8.12) |
 
-## Questions for the owner
+## Questions for the owner, and the answers
 
-1. Accept sections 8.12 and 8.13 as written?
+1. Accept sections 8.12 and 8.13 as written? **Yes** (2026-12-27).
 2. A limited voice has to be assigned again at each gateway by an operator there. Is that right, or should an assignment in the store count everywhere for the same person? That needs one list of people for all gateways first.
+   **Accepted as written** (2026-12-27): assigned at each gateway.
