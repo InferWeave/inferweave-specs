@@ -84,7 +84,7 @@
     },
     "link_http_music": {
       "type": "string",
-      "description": "Level \"1\" names iw.link-http-music/1 (specs/73): audio answers to /v1/audio/music as link_http_audio carries them, which it requires on the same binding."
+      "description": "Level \"1\" names iw.link-http-music/1 (specs/73): audio answers to /iw/v1/audio/music as link_http_audio carries them, which it requires on the same binding."
     }
   }
 }

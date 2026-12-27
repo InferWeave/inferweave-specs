@@ -603,7 +603,7 @@
     },
     {
       "name": "ok_music",
-      "target": "/v1/audio/music",
+      "target": "/iw/v1/audio/music",
       "frames": [
         {
           "kind": "token",
@@ -641,7 +641,7 @@
     },
     {
       "name": "audio_near_the_music_target",
-      "target": "/v1/audio/music/",
+      "target": "/iw/v1/audio/music/",
       "frames": [
         {
           "kind": "token",

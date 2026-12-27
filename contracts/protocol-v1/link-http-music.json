@@ -5,7 +5,7 @@
   "capability": "iw.link-http-music/1",
   "requires": "iw.link-http-audio/1",
   "targets": [
-    "/v1/audio/music"
+    "/iw/v1/audio/music"
   ],
   "method": "POST",
   "audio_status": 200,

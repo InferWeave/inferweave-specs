@@ -9,7 +9,7 @@ change, and no gate opens.
 
 ## Measured basis
 
-Read at InferWeave/inferweave `691393a`: `/v1/audio/music` is refused by `link_http.rs` and its test
+Read at InferWeave/inferweave `691393a`: `/iw/v1/audio/music` is refused by `link_http.rs` and its test
 `link_http_audio.rs` asserts that; the `audio` family exists with a mock adapter. Read at
 metabolomics-us/inferweave-gateway `2cb8da7`: no such route. **No model was run.** Sizes below are those of the files at the
 pinned revisions.

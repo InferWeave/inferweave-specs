@@ -1,4 +1,4 @@
-# 73 — Hosted music and sound effects: runtime, `POST /v1/audio/music` and its place on the Held Link
+# 73 — Hosted music and sound effects: runtime, `POST /iw/v1/audio/music` and its place on the Held Link
 
 ## Status
 
@@ -13,7 +13,7 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
 Spec 48 names the family `audio` for "music/audio gen" with the input modality `audio`, and spec 45 lists music
 generation. No specification says how a client asks for music, and spec 72 says that music is not covered. Read at
-`inferweave` `691393a`: `iw-core/src/link_http.rs` refuses `/v1/audio/music`, and the `audio` adapter is a mock. An
+`inferweave` `691393a`: `iw-core/src/link_http.rs` refuses `/iw/v1/audio/music`, and the `audio` adapter is a mock. An
 implementer who followed spec 72 literally and sent such a request to a speech runtime would have the description read
 aloud.
 
@@ -29,9 +29,10 @@ The advert's `engine` is `music`, one value for every runtime with this API, who
 advert's `model`. Music and sound effects are one family: both turn a description into sound, and which of the two a model
 makes is the model's own matter. A model id SHOULD say it (`modality-music`, `modality-sfx`).
 
-## 2. `POST /v1/audio/music`
+## 2. `POST /iw/v1/audio/music`
 
-OpenAI has no such route. The names below are ours; errors have OpenAI's shape.
+OpenAI has no such route, so it is under `/iw/v1/` as spec 42 ("API naming") requires. The names below are ours; errors
+have OpenAI's shape. A gateway whose other `/iw/` routes are open to read MUST still ask for a key here.
 
 | Member | |
 | --- | --- |
@@ -71,7 +72,7 @@ chat. Authorization is that of chat.
 ## 3. On the Held Link
 
 `link_http_music: "1"` names `iw.link-http-music/1` (`contracts/protocol-v1/link-http-music.json`). It adds one target,
-`/v1/audio/music`, to `iw.link-http-audio/1` and means nothing without it: where only one of the two is agreed, music is
+`/iw/v1/audio/music`, to `iw.link-http-audio/1` and means nothing without it: where only one of the two is agreed, music is
 not in force. Everything else is spec 72 section 4.
 
 It is a capability of its own because `iw.link-http-audio/1` has a closed list of one target. A peer that agreed to that

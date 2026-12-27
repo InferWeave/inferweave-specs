@@ -1745,7 +1745,7 @@ Rules:
 - Run the voice library rows of spec 72 section 7 against both gateways, with a real gateway process, node and runtime.
 - Prove that an ordinary key is refused on every voice-changing route and that a damaged recording never speaks.
 
-### P4-T20 — Host music and sound effects behind /v1/audio/music
+### P4-T20 — Host music and sound effects behind /iw/v1/audio/music
 
 **Depends on:** P4-T18
 

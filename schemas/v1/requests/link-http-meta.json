@@ -24,7 +24,7 @@
         "/v1/systemone",
         "/v1/systemone/batch",
         "/v1/audio/speech",
-        "/v1/audio/music"
+        "/iw/v1/audio/music"
       ]
     },
     "content_type": {
