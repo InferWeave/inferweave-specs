@@ -65,7 +65,8 @@
               "digest_mismatch",
               "invalid_recording",
               "disk_full",
-              "runtime_refused"
+              "runtime_refused",
+              "no_shared_folder"
             ]
           }
         },
