@@ -11,6 +11,7 @@ Music, transcription and streamed synthesis are not covered.
 **Section 8, the voice library, and the parts of sections 2, 3 and 7 that name it were accepted by the owner
 2026-12-27**: feature `IW-SPEECH-002`, task `P4-T19`, decision
 [2026-12-26](../decisions/2026-12-26-proposed-central-voice-library.md). Not deployed.
+**Proposed, not accepted yet**: "One folder" in section 8.5 with the reason `no_shared_folder`, and section 8.12.
 
 The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
@@ -128,7 +129,8 @@ whether the characters of the input are counted beside it; they are not here.
 
 - The on-demand swap controller (proposed specs 70 and 71) accepts token engines only. A speech model is resident on
   the card it is given. Including it needs an occupancy probe (`requests_active` in `/health`) and a warm-up rule in
-  spec 70.
+  spec 70. Until then an operator starts speech on another machine, and the library's voices follow
+  (`InferWeave/inferweave#1898`).
 - The `upstream` link role (spec 63) has a closed feature list without this capability, so it carries no speech.
 - One synthesis at a time per runtime; streamed output is refused.
 
@@ -154,6 +156,9 @@ whether the characters of the input are counted beside it; they are not here.
 | an empty, missing or unreadable list removes nothing; a removal is carried out once and by digest, also by a node that was offline | proven in Rust, and with real processes of the Go gateway, node and runtime; only the model is a stand-in (`deploy/runtime/speech/test_voice_library_e2e.py`, not in CI) |
 | a real model speaks with a library voice, on a processor and on a GPU | **owed** |
 | no access, access by user, by key and withdrawn; the filtered list; a voice without access and one that does not exist answered byte for byte alike, also where the runtime listed its names | proven in Go and Rust. The request id differs, as for any two requests |
+| speech moves to a fresh machine that was told no folder, the first is switched off, and each library voice, the access to it and the version in use work there | proven with real processes of the Go gateway, node and runtime; only the model is a stand-in (same file, not in CI) |
+| a node and a runtime without a common folder say so, and nobody speaks in another voice | proven in Rust, and with the same real processes |
+| a machine's own voice is taken into the library, by an operator only, and not before the right to use it is confirmed | proven in Go and Chromium, and with the same real processes |
 | a real person's voice is locked from the moment it is saved; a gateway that has not read its library sends no speech | proven in Go and Rust |
 | a voice recorded with a (fake) microphone in a real browser | proven in Chromium |
 | candidates, preview, cancelling, and ordinary speech going first | proven in Go; candidates, preview and keeping also with real processes and a stand-in model. The Rust gateway has no studio |
@@ -261,6 +266,10 @@ Voices a node holds stay across its restart and while the gateway is away. The r
 and without loading the model again, checks a recording against its digest each time it is used, and never falls back
 to the voice of the same name in its own file while the library's is held but cannot speak.
 
+**One folder.** Voices belong to the model and not to a machine, so every speech node takes them unless it cannot. The runtime says which folder it reads. The node uses that one, or one an
+operator gave it, and MUST make sure that both see the same folder: the same path in two containers can be two folders. The reference node writes a mark there and has the runtime
+read it back. Without a common folder the node still negotiates the capability, reports each voice it is asked for as `failed` with `no_shared_folder`, and says so in its log.
+
 **Deleting.** A node deletes the file of a recording as soon as no voice it holds uses it: when another version is chosen, and when the voice is removed. A node that was offline is asked
 on the first answer after it is back. A node that never comes back, or is no longer let in, keeps what it has: the operator's page says which nodes still held a removed voice when they were
 last heard of, and the machine has to be cleared by hand.
@@ -270,7 +279,7 @@ last heard of, and the machine has to be cleared by hand.
 `{"version": 1, "voices": [...], "patterns": [...]}`: every name the runtime knows, once, at most 512. Per voice `name`, `source` (`library`, or
 `runtime` for its own file) and `state` (`ready`, `preparing`, `failed`); `digest` for a library voice; `reason` for a
 failed one, one of `refused`, `recording_unavailable`, `digest_mismatch`, `invalid_recording`, `disk_full`,
-`runtime_refused`; `hides: true` where the library's voice stands in front of one in the runtime's file. `patterns` are
+`runtime_refused`, `no_shared_folder`; `hides: true` where the library's voice stands in front of one in the runtime's file. `patterns` are
 prefixes under which the runtime makes up a voice for any name.
 
 The report shares a heartbeat with everything else on it, so its compact JSON is at most 49152 bytes. A node that knows more leaves out
@@ -333,3 +342,14 @@ older gateway would hand on whatever a client sent. The member names a digest an
 Additive. An old node ignores nothing it needs and gets no library voice; an old gateway never names the capability, and
 the node keeps what it holds. Either side can be updated first. Voices in a machine's `voices.yaml` keep working; when the library's
 voice of the same name is removed, the machine's own is heard again, unless the name is limited.
+
+### 8.12 Voices that a machine has in its own file
+
+Such a voice stays behind when the model moves. A designed one is made anew from its words on each machine, and can be another person on another card. The operator's page MUST show which voices exist only in
+the file of a machine, and offers two ways to take one into the library. Both end as an ordinary upload: the operator listens, says whose voice it is and confirms the right to use it.
+
+- **The machine speaks it.** At an operator's request the gateway has that machine say a text in its own voice, by an ordinary speech request to that node alone, and the answer is the recording. Nothing new goes over
+  the link and nobody logs in to the machine. It is a recording of what the model made of the original, so it can differ a little.
+- **The original file**, which the operator uploads. It is the closest copy, and somebody has to fetch it from the machine.
+
+A gateway does not fetch the original from a node: recordings go from the gateway to nodes and never back. That would be a new direction for recordings of real people, for the little that the first way loses.

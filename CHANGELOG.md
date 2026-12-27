@@ -22,6 +22,9 @@ versioning rules and the protocol change workflow.
   (`node-voice-report.json`, `node-voice-entry.json`), `POST /v1/node/voice-recording`, `GET /v1/audio/voices` and the error code
   `voice_not_ready`; voices limited to users and keys; versions; `iw.voice-studio/1` and the request member `studio` for generating; task `P4-T19` under `IW-SPEECH-002`, decision `decisions/2026-12-26-proposed-central-voice-library.md`. Section 2 no
   longer says that there is no route to add a voice: an operator has one, a request and an API key have none.
+- Spec 72, voices that move with the model (proposed 2026-12-27; additive): a speech node takes the library's voices without being told a folder, a new
+  reason `no_shared_folder` in the node's report, and section 8.12, how an operator takes a machine's own voice into the library. An older gateway
+  reads the new reason as any other.
 - Spec 31, passive routing health (accepted 2026-12-24, `observe` first; no wire change): `contracts/passive-routing-health.json`, task `P3-T14A` under
   `IW-HEALTH-001`, decision `decisions/2026-12-24-proposed-passive-routing-health.md`. All proof owed; not implemented.
 - Capability Bench v1 extension, Drift Watch (traceability only; no wire or protocol change): frozen

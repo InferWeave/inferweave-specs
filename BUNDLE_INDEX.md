@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,755,681 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,756,414 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -26,7 +26,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `.semgrepignore` — `81c5def09b50` — ~86t
 - `AGENTS.md` — `62b52b92bd18` — ~1,253t
 - `CANONICAL_IMPLEMENTATION_HANDOFF.md` — `fce9fb0109d4` — ~407t
-- `CHANGELOG.md` — `d303caee3f50` — ~6,586t
+- `CHANGELOG.md` — `f30b27dc342f` — ~6,670t
 - `CONTRIBUTING.md` — `afbd4102ee4c` — ~405t
 - `FEATURE_GAPS_AND_CONFLICT_RESOLUTIONS.md` — `750ece083a57` — ~641t
 - `FEATURE_PRESERVATION_MATRIX.md` — `fe04be99b1a2` — ~980t
@@ -135,7 +135,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `contracts/protocol-v1/link-upstream.json` — `3767caca1568` — ~421t
 - `contracts/protocol-v1/model-lifecycle-events.json` — `3908c9d493ae` — ~115t
 - `contracts/protocol-v1/provenance-sources.json` — `cdba40960903` — ~74t
-- `contracts/protocol-v1/voice-library.json` — `9bf66578c0df` — ~405t
+- `contracts/protocol-v1/voice-library.json` — `14e4775a7ced` — ~411t
 - `contracts/protocol-v1/workload-classes.json` — `1c11057ff94b` — ~77t
 - `contracts/recording-outcomes-v1.json` — `d1d46ebacf8c` — ~563t
 - `contracts/repository-map.json` — `ea1edd0197ad` — ~174t
@@ -945,7 +945,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `schemas/v1/requests/node-systemone-advert.json` — `4af7456bad7d` — ~307t
 - `schemas/v1/requests/node-systemone-status.json` — `dfcf8200d555` — ~276t
 - `schemas/v1/requests/node-voice-entry.json` — `6bbb09548a11` — ~379t
-- `schemas/v1/requests/node-voice-report.json` — `d02eade79f55` — ~624t
+- `schemas/v1/requests/node-voice-report.json` — `048b9bb1a7cc` — ~633t
 - `schemas/v1/requests/prediction.json` — `1017ff013d83` — ~124t
 - `schemas/v1/requests/registration.json` — `52a9e052a087` — ~250t
 - `schemas/v1/requests/request.json` — `2c893254aae6` — ~426t
@@ -1067,7 +1067,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/69_QWEN_IMAGE_EDITS_AND_PROFILES.md` — `a7421d9b960e` — ~11,915t
 - `specs/70_NODE_MODEL_SWAP_CONTROLLER.md` — `e094e6040f2c` — ~15,355t
 - `specs/71_GATEWAY_SWAP_FEEDBACK_LEDGER.md` — `f2959cb8d69f` — ~13,434t
-- `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `3144ab126aa7` — ~6,746t
+- `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `1deb13e77f00` — ~7,380t
 - `state-machines/README.md` — `3d080bd39b4d` — ~144t
 - `state-machines/allocation.md` — `28e3db0859d8` — ~470t
 - `state-machines/job.md` — `99f922c820cb` — ~544t
