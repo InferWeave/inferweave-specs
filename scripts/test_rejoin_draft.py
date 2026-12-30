@@ -18,6 +18,8 @@ class TestRejoinDraft(unittest.TestCase):
         self.assertIn("single-use", admission)
         self.assertIn("physical serial", admission)
         self.assertIn("pending claim takes precedence", spec(71))
+        self.assertIn("R6 only when `Alt` = `none`", " ".join(spec(71).split()))
+        self.assertIn("R3 for saturated alternatives", " ".join(spec(71).split()))
         self.assertIn("approval_mode", admission)
         for condition in range(1, 8):
             self.assertIn(f"**R{condition} ", admission)

@@ -209,7 +209,8 @@ Appendix A):
     record from spec 47 section 6.13 on every decision. While it is pending
     use (`AWAITING_APPROVAL`, `in_progress`, `pending_approval`) with the
     event's source and target, no served IDs, and `L` false. This produces
-    R6 when no alternative can serve and `C` holds. Start the wait clock at
+    R6 only when `Alt` = `none` and `C` holds. Apply R3 for saturated alternatives
+    and R2 for an admissible alternative. Start the wait clock at
     the first pending decision. Repeated claims cannot extend it.
     After approval, use (`JOINING`, `in_progress`, absent) until the current
     registration proves readiness. Keep `L` false through qualification.
