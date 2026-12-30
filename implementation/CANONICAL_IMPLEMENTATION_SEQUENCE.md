@@ -1724,6 +1724,8 @@ Rules:
 **Required tests:**
 - Run spec 71 section 11 including streaming, cancellation, deadlines and ledger recovery.
 - Compare protocol, console and MCP policy state and verify placement, fallback and measured ETA under load.
+- Prove each of R1–R7 in spec 47 section 6.13 with real registrations, controllers and PostgreSQL. Reject missing evidence, changed cards, revoked grants and proof-only identities.
+- Race rejoin, revocation, rate boundaries, lost acknowledgments and takeover. Check that one decision consumes one event and that an ordinary restart remains pending.
 
 ### P4-T18 — Host a speech model behind /v1/audio/speech
 

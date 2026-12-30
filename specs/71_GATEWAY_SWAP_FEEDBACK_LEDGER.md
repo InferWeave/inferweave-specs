@@ -104,15 +104,15 @@ All enums are closed and fixed; JSON values are exactly these spellings. Member 
   `requestedModelId` to a `ModelKey` through its `ids` lists and ignores an id in no list.
 - `swap` is absent on a proof-only credential: spec 70 discards it there and the node MUST NOT negotiate
   `iw.node-swap/1` on one, so the gateway treats such a connection as a plain node and sends no `swapInputs`.
-- **Controller swap report and auto-approval (spec 70, section 6.4, D6).** A re-join of the SAME node
-  identity auto-approves when: same node id and key; the operator-enrolled credential (never proof-only);
-  advertised ids and capabilities equal the last operator-approved record; hardware unchanged; a matching
-  controller swap report (`swap.state` `STARTING` or `JOINING` with `to` equal to this tenant) less than
-  1440 s old; the per-identity standing grant on; and at most 6 auto-approvals per identity per hour. Any
-  other join is `pending` (`AWAITING_APPROVAL`, `pending_approval`). The gateway consumes the heartbeat
-  `swap` report as input to this check, so it depends on the reporting channel of spec 70's Q2 (not this spec's Q2); without that
-  channel condition 5 cannot hold and nothing auto-approves. The rule itself is owed as a spec 47/64
-  amendment (console pending/approved state plus auto-approval), not applied (`OPEN_GATES.md`).
+- **Gateway-side inference during a swap.** Spec 47 section 6.13 supplies
+  the seven checks for spec 70 section 6.4. The source reports a planned
+  stop while authenticated. During the gap, the gateway retains evidence
+  of intent and withdrawal. It may infer a candidate join only on an
+  authenticated matching registration. Section 9 must persist the source
+  registration, target approval and grant revisions, term, allocation
+  generation, timestamps, withdrawal fence and consumption record under
+  the event ID. Do not estimate missing measurements into the ledger or
+  expose private credentials. All amendments remain drafts.
 - Substrate (spec 70, D5): the tenants of a swappable node are Docker Compose services and the controller
   drives `docker compose`; the gateway is unaffected and sees only the heartbeat `swap` object.
 - Capability `iw.node-swap/1` must be in both the node's offered and the gateway's returned
@@ -130,11 +130,10 @@ All enums are closed and fixed; JSON values are exactly these spellings. Member 
 - **D4 Auto-approval of same-identity re-joins (owner decision 2026-12-09, spec 70 D6).** The normal swap
   path has no approval wait: the re-joining node of the same identity auto-approves under the rule of
   spec 70 section 6.4 (section 2.1). The gateway evaluates the rule at `node join`, using the controller
-  swap report as input, and records `approval_mode` (`auto` or `operator`) on the ledger row (section 9).
-  `AWAITING_APPROVAL` and `pending_approval` therefore occur only for a non-matching identity (new
-  identity, changed hardware or ids, proof-only credential, no matching swap report, grant off or rate
-  limit exceeded) and are rare. Each auto-approval also writes an audit event, owned by spec 70 and the
-  owed spec 47 amendment, not by this spec.
+  pre-stop evidence and the gateway's withdrawal fence. Record the decision
+  and `approval_mode` with the audit and rate entry in the same transaction.
+  A non-match waits for manual approval. A restart without a plan cannot
+  authorize a swap. An inferred phase is never a measured timing sample.
 - **D5 Compose substrate (spec 70, D5).** Tenants are Docker Compose services; nothing in this spec
   addresses a bare-host unit.
 
@@ -488,7 +487,7 @@ once. With `alternative_serves` the request is routed to the alternative and ser
 gives `NO_CONTEXT_CAPACITY` with `IW-ACT-RETRY-ALTERNATE` only when every alternative is saturated or not
 admissible (R3). Interim mode asserts R5 to R10 give 503 `NO_CONTEXT_CAPACITY`, `IW-ACT-RETRY-ALTERNATE`,
 `NO_DEPLOYMENT` in `message`; proposed mode asserts the result column of section 4; `swapInputs` computation incl. `alternatives(modelId)` and `requestedAltServes` true/false with `requestedModelId` set in both cases and the `ModelKey`/`ModelId` split (the image tenant: two ids, one key); `from`/`to` presence per state (present in `GPU_DRAIN_WAIT` as in the other four carrying states, absent in `ACTIVE`); a `DeferredReason` legality assertion (no value is emitted outside its spec 70 legal states, and no consumer assumes a value means the swap has not started); a wire-name conformance test that the gateway parses a spec 70 `swap` example (`contracts/node-swap.example.json`) and emits a `swapInputs` example with exactly the camelCase names above;
-auto-approval check inputs (the seven conditions of spec 70 section 6.4 as evaluated by the gateway at `node join` against a real controller swap report; no report means no auto-approval; each non-match joins `pending`) and the `approval_mode` marker on the ledger row (`auto` versus `operator`); ETA estimator from recorded timing series (a `forced` row in the series does not change the median or `eta_sample_count`); ledger row mapping (`forced` outcome with `forcedInFlight`, `warmup_timeout`, camelCase-to-column mapping), flap definition and retention window
+auto-approval check inputs (the seven conditions of spec 70 section 6.4 as evaluated by the gateway at `node join` against real pre-stop evidence and a fenced withdrawal, with no automatic approval when evidence is missing; each non-match joins `pending`) and the `approval_mode` marker on the ledger row (`auto` versus `operator`); ETA estimator from recorded timing series (a `forced` row in the series does not change the median or `eta_sample_count`); ledger row mapping (`forced` outcome with `forcedInFlight`, `warmup_timeout`, camelCase-to-column mapping), flap definition and retention window
 computation.
 
 **Integration** (real processes, real HTTP): a real gateway with the real node-side controller of

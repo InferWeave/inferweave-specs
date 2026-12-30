@@ -328,13 +328,12 @@ expiry the controller rolls back to the default.
 
 ### 6.4 Same-identity re-join auto-approval (Q1, DECIDED 2026-12-09)
 
-**Owner decision (2026-12-09):** a re-join of the SAME node identity auto-approves. Nothing in this
-section is implemented, and none of it is in specs 03, 47 or 64: spec 47 and spec 64 define no console
-approval state (it appears only in operator notes, F4, and spec 03 states that enrollment has no approval
-step), so the rule needs an amendment of spec 47 (admission rules, section 6) and spec 64 (its
-operator-enrolled credential and re-registration rules) that DEFINES the pending/approved state it
-modifies. That amendment is OWED, tracked in `OPEN_GATES.md`, and not applied. Until it lands every join
-of a swapped tenant is `pending` and the section 6.1 budget of 2700 s applies.
+**Owner decisions.** D6 permits automatic reapproval only for a verified
+same-identity rejoin. On 2026-12-29 the owner selected gateway-side inference
+for the interval without a heartbeat. The amendments to spec 47 section 6.13
+and spec 64 section 4.1 are drafts. Until accepted and qualified, swapped
+tenants still require manual approval under the section 6.1 manual budget.
+Ordinary enrollment under spec 03 is unchanged.
 
 The gateway auto-approves a join only when ALL of the following hold, evaluated at `node join`:
 
@@ -350,12 +349,12 @@ The gateway auto-approves a join only when ALL of the following hold, evaluated 
    the config are therefore a non-match until an operator approves once more.
 4. **Hardware fingerprint unchanged.** The hardware facts of the registration (spec 47 section 3) equal
    those recorded at the last approval (GPU model, count and VRAM total; the exact comparison is defined by
-   the owed amendment).
-5. **Controller-initiated swap only.** The gateway holds a `swap` report for this host (section 9.1, via
-   the reporting channel of Q2) in state `STARTING` or `JOINING` with `to` equal to this tenant's `ModelKey`,
-   started less than 1440 s ago (the section 6.1 budget). A join without such a report (an arbitrary join, a
-   restart outside a swap) is not auto-approved. When the report channel does not exist (Q2 unresolved) this
-   condition cannot hold and nothing is auto-approved.
+   draft amendment in spec 47 section 6.13).
+5. **Planned swap only.** Apply R5 of spec 47 section 6.13. Before stopping,
+   the current operator-enrolled source must report the transition and the
+   gateway must bind it to a durable, single-use plan. Only a fenced source
+   withdrawal followed by an authenticated matching target join can justify
+   inferred `JOINING`. Never infer intent, GPU release or success from silence.
 6. **Standing grant.** An operator has switched auto-approval on for this identity (off by default, set
    at the identity's first operator approval or later) and has not switched it off.
 7. **Rate limit.** At most 6 auto-approvals per identity per rolling hour (ASSUMPTION, gateway
@@ -369,13 +368,13 @@ compare against.
 
 **Not auto-approved (joins `pending`, state `AWAITING_APPROVAL`, 2700 s worst case):** a new identity (new
 key or id); a changed hardware fingerprint; a capability set or advertised model ids beyond (or other than)
-the declared set; a credential that is not operator-enrolled (proof-only); a join with no matching swap
-report; a join with the standing grant off or the rate limit exceeded.
+the declared set; a credential that is not operator-enrolled (proof-only); a join with no matching pre-stop
+plan; a join with the standing grant off or the rate limit exceeded.
 
 **Security considerations.** Auto-approval only widens availability of what an operator already approved,
 never what is routable for a stranger: the identity, the credential and the model set must all match.
 Each auto-approval writes an audit event (identity, credential id, swap `startedAt`, the matched approval
-record) and the swap ledger row of proposed spec 71 records `approval = auto` versus `operator`. The operator
+record) and the swap ledger row of proposed spec 71 records `approval_mode = auto` versus `operator`. The operator
 can revoke it at any time by switching the standing grant off (effective at the next join) or by revoking the
 credential. It is not a general join policy: arbitrary joins and joins that follow no
 controller-initiated swap stay `pending`. The remaining risks are a stolen enrolled credential used during
@@ -479,9 +478,13 @@ returns to default first (D4) and `N` is served only if all six conditions pass 
 
 A small supervisor (language per repo convention; ASSUMPTION Rust, in `iw-node` or a sibling binary)
 that reads `swap-controller.toml`; takes the inputs of section 9.2; runs the state machine of section 6;
-measures each phase; and reports `swap` in every heartbeat of an operator-enrolled connection that negotiated `iw.node-swap/1` (section 9.3), including during the swap, by a lightweight
-keep-alive channel that does not depend on the stopping node's own heartbeat (ASSUMPTION: the controller
-registers as a sidecar identity; open question Q2). It MUST be idempotent and crash-safe: on start it
+measures each phase and reports `swap` through the current operator-enrolled
+connection while `iw.node-swap/1` is in force. Before stopping it submits
+the transition under spec 47 section 6.13. If the source cannot report
+the transition, or cannot confirm a durable plan, automatic reapproval is
+unavailable. The gateway uses only its recorded evidence during the gap.
+The newly registered tenant reports actual results once authorized.
+It MUST be idempotent and crash-safe: on start it
 determines the actual running tenant from Docker (`docker compose ps` and `docker inspect` of the configured services) and the GPU, not from a state file, and reconciles.
 
 ## 9. Protocol changes
@@ -517,7 +520,7 @@ the node does not swap; consumers treat absence as exactly today's behavior.
 
 The heartbeat response gains an optional, additive `swapInputs` object (camelCase) (absent = no input; the
 controller then makes no demand-driven swap). The controller resolves `requestedModelId` to a `ModelKey`
-through the `ids` lists of section 6.1 (the gateway never needs to know `ModelKey`s):
+through the `ids` lists of section 6.1 (the gateway must pin the approved tenant mapping for R5, but does not choose a tenant for the controller):
 
 ```
 swapInputs: { requestedModelId: Option<ModelId>,   // canonical id of the non-default model with waiting demand, if any (N > 0)
@@ -581,8 +584,8 @@ exit is awaited with `docker inspect`; services outside the configured set are u
 tenant is not restarted by Docker's restart policy); a re-join of the same identity against a real gateway
 is auto-approved with no `AWAITING_APPROVAL`, an audit event and a ledger approval marker (needs the owed
 amendment and the gateway side, issue 10), and each non-match is `pending`: a new identity, a changed
-hardware fingerprint, a widened capability set or model ids, a proof-only credential, no matching swap
-report, the standing grant off or revoked, the rate limit exceeded; join
+hardware fingerprint, a widened capability set or model ids, a proof-only credential, no matching pre-stop
+plan, the standing grant off or revoked, the rate limit exceeded; join
 `pending` and approval via a real approval flow (non-matching identities only); `join_timeout_secs` and `approval_timeout_secs` expiry
 each go to FAILED, roll back to the default and report `rolled_back`; idempotent reconcile after killing
 the controller mid-swap; default-wins return at keep-warm expiry and non-preemption of a running default
@@ -711,8 +714,9 @@ Open questions:
 - Q1. DECIDED (owner decision 2026-12-09, D6): a re-join of the same node identity is auto-approved under
   the exact rule of section 6.4; everything else joins `pending`. Residual: the owed spec 47/64
   amendment, and the numeric rate limit (ASSUMPTION).
-- Q2. How the controller reports state while its node is stopped (sidecar identity versus gateway-side
-  inference).
+- Q2. DECIDED for the draft on 2026-12-29. Use gateway-side inference under
+  spec 47 section 6.13 and spec 64 section 4.1. No sidecar identity or
+  synthetic heartbeat. Implementation and activation remain blocked.
 - Q3. Coordination with spec 36 watchdog and spec 43 hot-swap (this swap is a host-level runtime swap;
   whether it should be modeled as spec 43 placement is unresolved). The controller MUST NOT conflict
   with the watchdog.

@@ -4837,6 +4837,9 @@
         "P4-T16"
       ],
       "specs": [
+        "47_NODE_JOIN_AND_HARDWARE_REGISTRATION",
+        "64_DYNAMIC_NODES_AND_GATEWAY_PROVISIONING",
+        "70_NODE_MODEL_SWAP_CONTROLLER",
         "71_GATEWAY_SWAP_FEEDBACK_LEDGER"
       ],
       "features": [
@@ -4846,7 +4849,9 @@
       "outcome": "Expose measured availability and retry guidance with durable gateway audit history.",
       "required_tests": [
         "Run spec 71 section 11 including streaming, cancellation, deadlines and ledger recovery.",
-        "Compare protocol, console and MCP policy state and verify placement, fallback and measured ETA under load."
+        "Compare protocol, console and MCP policy state and verify placement, fallback and measured ETA under load.",
+        "Prove each of R1\u2013R7 in spec 47 section 6.13 with real registrations, controllers and PostgreSQL. Reject missing evidence, changed cards, revoked grants and proof-only identities.",
+        "Race rejoin, revocation, rate boundaries, lost acknowledgments and takeover. Check that one decision consumes one event and that an ordinary restart remains pending."
       ],
       "notes": "Proposal only. Acceptance, contract amendments and deployment remain gated.",
       "proof_status": "owed",

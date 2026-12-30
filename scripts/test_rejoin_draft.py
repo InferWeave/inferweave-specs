@@ -1,0 +1,43 @@
+"""Check the scope and traceability of the rejoin proposal, not runtime behavior."""
+
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def spec(number):
+    return next((ROOT / "specs").glob(f"{number}_*.md")).read_text()
+
+
+class TestRejoinDraft(unittest.TestCase):
+    def test_one_admission_rule(self):
+        admission = spec(47).split("### 6.13", 1)[-1].split("## 7.", 1)[0]
+        self.assertIn("gateway-side inference", admission)
+        self.assertIn("single-use", admission)
+        self.assertIn("approval_mode", admission)
+        for condition in range(1, 8):
+            self.assertIn(f"**R{condition} ", admission)
+        for number in (64, 70, 71):
+            self.assertIn("spec 47 section 6.13", spec(number).lower())
+        self.assertNotIn("Q2 unresolved", spec(70))
+        self.assertNotIn(
+            "controller registers as a sidecar identity", " ".join(spec(70).split())
+        )
+
+    def test_proof_and_activation_remain_gated(self):
+        record = "2026-12-29-gateway-inferred-rejoin.md"
+        decision = (ROOT / "decisions" / record).read_text()
+        self.assertIn("IW-SWAP-002", decision)
+        self.assertIn("activation blocked", decision)
+        self.assertIn(record, (ROOT / "OPEN_GATES.md").read_text())
+        graph = json.loads((ROOT / "contracts/canonical-task-graph.json").read_text())
+        task = next(t for t in graph["tasks"] if t["id"] == "P4-T17")
+        self.assertEqual(task["proof_status"], "owed")
+        for number in ("47", "64", "70", "71"):
+            self.assertTrue(any(s.startswith(number + "_") for s in task["specs"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
