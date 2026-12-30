@@ -81,8 +81,8 @@ Everything below is a proposal in another unaccepted spec; if it changes, this s
   non-default request does not preempt a running default request, and a text request does not force a
   swap-back while an image job runs (never preempt a running request wins over every timer, section 7.3). Start order: stop the running tenant, confirm GPU empty, start the
   other, wait for its endpoint, then `node join`; reverse on teardown. The re-joining node is approved
-  automatically only when it is the same identity under the rule of section 6.4 (D6); any other node
-  joins `pending` until console approval.
+  automatically only when it is the same identity under the rule of section 6.4 (D6); other authenticated claims
+  stay pending subject to the enrollment rules of section 6.4.
 - **D2 Keep-warm.** With no alternative node, a loaded non-default model stays loaded 10 minutes after
   its last request (each request resets the timer). If an alternative node exists, do not hold warm.
 - **D3 Anti-flapping.** After a swap, other healthy nodes are preferred for default-model work (proposed
@@ -102,7 +102,7 @@ Everything below is a proposal in another unaccepted spec; if it changes, this s
   (section 11), not performed by this spec.
 - **D6 Same-identity re-join auto-approves (owner decision 2026-12-09, Q1 DECIDED).** A re-join of the
   same node identity after a controller-initiated swap is approved without an operator, under the exact
-  rule and limits of section 6.4. Every other join stays `pending` until an operator approves it. The
+  rule and limits of section 6.4. Other authenticated claims stay pending under the enrollment rules below. The
   rule needs a spec 47/64 amendment that is owed and not applied (section 9.3, `OPEN_GATES.md`).
 
 ## 4. Architecture
@@ -393,6 +393,15 @@ and spec 64 section 4.1 are drafts. Until accepted and qualified, swapped
 tenants still require manual approval under the section 6.1 manual budget.
 Ordinary enrollment under spec 03 is unchanged.
 
+Authentication and eligibility precede admission. In all sections of
+this proposal, proof-only claims require separate operator enrollment
+and a new authenticated registration before they are eligible for
+manual approval. Their pending record can express a request only.
+No console action on that record can grant capacity, mint a credential
+or promote the proof. Reject invalid, expired or revoked credentials
+under existing authentication rules. Manual approval can authorize
+only an eligible operator-enrolled claim.
+
 The gateway auto-approves a join only when ALL of the following hold, evaluated at `node join`:
 
 1. **Same node key and id.** The registering `nodeId` and its persistent public key (spec 47 section 3 and
@@ -652,8 +661,11 @@ is auto-approved with no `AWAITING_APPROVAL`, an audit event and a ledger approv
 amendment and the gateway side, issue 10), and each non-match is `pending`: a new identity, a changed
 hardware fingerprint, a widened capability set or model ids, a proof-only credential, no matching pre-stop
 plan, the standing grant off or revoked, the rate limit exceeded; join
-`pending` and approval via a real approval flow whenever a condition
-fails. Test join and approval timeout in the original swap and again
+`pending` and manual approval via a real approval flow only for an
+eligible operator-enrolled claim. For a proof-only claim, attempt and
+refuse approval, verify zero capacity and no assignments, then enroll
+separately and require a new authenticated registration and first manual
+approval. Test authentication rejection separately. Test join and approval timeout in the original swap and again
 in recovery. An original timeout initiates the single recovery attempt.
 A recovery timeout is terminal. Report `rolled_back` only after verified
 recovery, and require the deferred evidence procedure when no reporter

@@ -71,6 +71,14 @@ class TestRejoinDraft(unittest.TestCase):
         self.assertNotIn("each go to FAILED, roll back", node)
         self.assertIn("recovery timeout is terminal", node)
 
+    def test_manual_approval_does_not_enroll(self):
+        node = " ".join(spec(70).split())
+        self.assertIn("proof-only claims require separate operator enrollment", node)
+        self.assertIn("new authenticated registration", node)
+        self.assertNotIn(
+            "approval via a real approval flow whenever a condition fails", node
+        )
+
     def test_proof_and_activation_remain_gated(self):
         record = "2026-12-29-gateway-inferred-rejoin.md"
         decision = (ROOT / "decisions" / record).read_text()
