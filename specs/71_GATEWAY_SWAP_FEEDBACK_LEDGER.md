@@ -66,7 +66,7 @@ All enums are closed and fixed; JSON values are exactly these spellings. Member 
 - `SwapState` (fixed enum): `ACTIVE` (a tenant is running and serving; which one is the separate
   `activeModel`, a `ModelKey`), `STOPPING` (stopping the old tenant), `GPU_DRAIN_WAIT` (waiting for GPU
   memory to free), `STARTING` (starting the new tenant), `JOINING` (join handshake plus gateway admission
-  probe), `AWAITING_APPROVAL` (joined `pending`, waiting for an operator; not a swap in progress; RARE since decision D6 of spec 70: the re-join of the same identity auto-approves, so only a non-matching identity reaches it),
+  probe), `AWAITING_APPROVAL` (joined `pending`, waiting for an operator; not a swap in progress; RARE since decision D6 of spec 70: the re-join of the same identity auto-approves, so any unmet approval condition can require it),
   `FAILED` (swap failed; rollback follows). `STOPPING`, `GPU_DRAIN_WAIT`, `STARTING`, `JOINING`,
   `AWAITING_APPROVAL` carry `from` and `to` (`ModelKey`s). The state never depends on profile keys.
 - `SwapPhase`: `stop`, `gpu_drain`, `start`, `warmup`, `join` (node-measured) and `probe` (gateway-measured).
@@ -104,17 +104,19 @@ All enums are closed and fixed; JSON values are exactly these spellings. Member 
   `requestedModelId` to a `ModelKey` through its `ids` lists and ignores an id in no list.
 - `swap` is absent on a proof-only credential: spec 70 discards it there and the node MUST NOT negotiate
   `iw.node-swap/1` on one, so the gateway treats such a connection as a plain node and sends no `swapInputs`.
-- **Controller swap report and auto-approval (spec 70, section 6.4, D6).** A re-join of the SAME node
-  identity auto-approves when: same node id and key; the operator-enrolled credential (never proof-only);
-  advertised ids and capabilities equal the last operator-approved record; hardware unchanged; a matching
-  controller swap report (`swap.state` `STARTING` or `JOINING` with `to` equal to this tenant) less than
-  1440 s old; the per-identity standing grant on; and at most 6 auto-approvals per identity per hour. Any
-  other join is `pending` (`AWAITING_APPROVAL`, `pending_approval`). The gateway consumes the heartbeat
-  `swap` report as input to this check, so it depends on the reporting channel of spec 70's Q2 (not this spec's Q2); without that
-  channel condition 5 cannot hold and nothing auto-approves. The rule itself is owed as a spec 47/64
-  amendment (console pending/approved state plus auto-approval), not applied (`OPEN_GATES.md`).
+- **Gateway-side inference during a swap.** Spec 47 section 6.13 supplies
+  the seven checks for spec 70 section 6.4. The source reports a planned
+  stop while authenticated. During the gap, the gateway retains evidence
+  of intent and withdrawal. It may infer a candidate join only on an
+  authenticated matching registration. Section 9 must persist the source
+  registration, target approval and grant revisions, term, allocation
+  generation, timestamps, verified receipt marker, withdrawal fence and consumption record under
+  the event ID. Do not estimate missing measurements into the ledger or
+  expose private credentials. All amendments remain drafts.
 - Substrate (spec 70, D5): the tenants of a swappable node are Docker Compose services and the controller
-  drives `docker compose`; the gateway is unaffected and sees only the heartbeat `swap` object.
+  drives `docker compose`. The gateway remains independent of Docker. It
+  observes the negotiated `swap` heartbeat and verifies the source receipt
+  on authenticated withdrawal as required by spec 47 section 6.13.
 - Capability `iw.node-swap/1` must be in both the node's offered and the gateway's returned
   `capabilities` arrays before either side sends `swap` or `swapInputs`.
 
@@ -130,11 +132,10 @@ All enums are closed and fixed; JSON values are exactly these spellings. Member 
 - **D4 Auto-approval of same-identity re-joins (owner decision 2026-12-09, spec 70 D6).** The normal swap
   path has no approval wait: the re-joining node of the same identity auto-approves under the rule of
   spec 70 section 6.4 (section 2.1). The gateway evaluates the rule at `node join`, using the controller
-  swap report as input, and records `approval_mode` (`auto` or `operator`) on the ledger row (section 9).
-  `AWAITING_APPROVAL` and `pending_approval` therefore occur only for a non-matching identity (new
-  identity, changed hardware or ids, proof-only credential, no matching swap report, grant off or rate
-  limit exceeded) and are rare. Each auto-approval also writes an audit event, owned by spec 70 and the
-  owed spec 47 amendment, not by this spec.
+  pre-stop evidence and the gateway's withdrawal fence. Record the decision
+  and `approval_mode` with the audit and rate entry in the same transaction.
+  A non-match waits for manual approval. A restart without a plan cannot
+  authorize a swap. An inferred phase is never a measured timing sample.
 - **D5 Compose substrate (spec 70, D5).** Tenants are Docker Compose services; nothing in this spec
   addresses a bare-host unit.
 
@@ -203,7 +204,41 @@ Appendix A):
   every input whatever the evaluation order (section 11 asserts this both ways). "legal" means `(S, O, R)`
   is a tuple of the legality table below; R0 is "not legal". Inputs:
   - `S`, `O`, `R`: the swappable node's `swap.state`, `swap.outcome` (absent allowed) and
-    `swap.deferredReason` (absent allowed), as last heartbeated.
+    `swap.deferredReason` (absent allowed), normally as last heartbeated.
+    Under the draft inference rule, a pending claim takes precedence over
+    the previous tenant's heartbeat. For a valid authenticated target
+    matching the gateway's open event, consult the authoritative admission
+    record from spec 47 section 6.13 on every decision. While it is pending
+    use (`AWAITING_APPROVAL`, `in_progress`, `pending_approval`) with the
+    event's source and target, no served IDs, and `L` false. This produces
+    R6 only when `Alt` = `none` and `C` holds. Apply R3 for saturated alternatives
+    and R2 for an admissible alternative. Start the wait clock at
+    the first pending decision. Repeated claims cannot extend it.
+    A pending rollback uses the same pending tuple and decision guards.
+    Bind it to a distinct recovery attempt under spec 70 section 6.2.
+    Without a prior plan, only explicit operator correlation can establish
+    the association for feedback. It cannot authorize automatic approval.
+    Rejection ends eligibility, but terminal failure still requires
+    confirmation from the controller.
+    After approval, use (`JOINING`, `in_progress`, absent) until the current
+    registration proves readiness. Keep `L` false through qualification.
+    Operator rejection, revocation or expiry ends the wait and withdraws
+    eligibility. During an evidenced rollback still in `FAILED`, supply
+    (`FAILED`, `in_progress`, absent). The tuples in this paragraph are
+    inputs to the existing table. For both rollback outcomes apply
+    R7 only when `Alt` = `none` and `C` holds, with a legal tuple and
+    `L` false. R2, R3 and R4 retain precedence under their existing guards. Publish (`FAILED`, `failed`, absent)
+    only on confirmed rollback failure. A verified and qualified return
+    to the default gives (`ACTIVE`, `rolled_back`, absent) under R9 when
+    its other guards hold. An unknown rollback outcome cannot supply a
+    terminal decision. With no evidence that rollback began, expose only
+    ordinary unavailability and reconcile before claiming a phase. If the mapping or authority
+    cannot be verified, do not select a claim by guesswork. Withdraw the
+    affected route, expose no inferred phase and use ordinary unavailable
+    handling until reconciliation. Never map arbitrary unassociated joins
+    to swaps. These are gateway decisions for routing, status and hold
+    release only. Preserve their inferred origin separately from reported
+    fields and do not enter them as observed phase timings.
   - `L`: the request's `ModelId` is in `swap.servedModelIds` and `S` is `ACTIVE` (the model is loaded and
     serving). During a swap `activeModel` is only the last tenant, so `L` is false in every other state.
   - `Alt`: `alternatives(requestedModelId)` (section 5.2) is `none` (empty), `admissible` (some member can
@@ -220,7 +255,7 @@ Appendix A):
   | R3 | legal, not `L`, `Alt` = `saturated` | 503 `NO_CONTEXT_CAPACITY`, F3 reason in `message` | same | `IW-ACT-RETRY-ALTERNATE` (in force) |
   | R4 | legal, not `L`, `Alt` = `none`, not `C` | 503 `NO_CONTEXT_CAPACITY`, F3 reason (`NO_DEPLOYMENT`, `ALL_DRAINING`, ...) | same | `IW-ACT-RETRY-ALTERNATE` (in force) |
   | R5 | legal, not `L`, `Alt` = `none`, `C`, `S` in `STOPPING`, `GPU_DRAIN_WAIT`, `STARTING`, `JOINING` | 503 `MODEL_SWAPPING`, `swap.stage` `in_progress` | 503 `NO_CONTEXT_CAPACITY`, `NO_DEPLOYMENT` in `message` | `IW-ACT-BACKOFF` (proposed); `IW-ACT-RETRY-ALTERNATE` (interim) |
-  | R6 | legal, not `L`, `Alt` = `none`, `C`, `S` = `AWAITING_APPROVAL` | 503 `MODEL_SWAP_DEFERRED`, `swap.deferredReason` `pending_approval`, `swap.state` `AWAITING_APPROVAL` (rare: a non-matching identity only) | as R5 interim | as R5 |
+  | R6 | legal, not `L`, `Alt` = `none`, `C`, `S` = `AWAITING_APPROVAL` | 503 `MODEL_SWAP_DEFERRED`, `swap.deferredReason` `pending_approval`, `swap.state` `AWAITING_APPROVAL` (rare: a when any approval condition fails) | as R5 interim | as R5 |
   | R7 | legal, not `L`, `Alt` = `none`, `C`, `S` = `FAILED` (`O` is `in_progress` while the rollback runs, or `failed`) | 503 `MODEL_SWAP_DEFERRED`, `swap.outcome` set to `O` | as R5 interim | as R5 |
   | R8 | legal, not `L`, `Alt` = `none`, `C`, `S` = `ACTIVE`, `R` in `min_dwell`, `swap_away_cooldown`, `swap_away_rate_limit`, `below_watermark` | 503 `MODEL_SWAP_DEFERRED` (PROPOSED condition, A.1; open question Q3), `swap.deferredReason` = `R` | as R5 interim | as R5 |
   | R9 | legal, not `L`, `Alt` = `none`, `C`, `S` = `ACTIVE`, `R` not in the R8 list, `O` = `rolled_back` | 503 `MODEL_SWAP_DEFERRED`, `swap.outcome` `rolled_back` | as R5 interim | as R5 |
@@ -243,15 +278,20 @@ Appendix A):
   | `AWAITING_APPROVAL` | `in_progress` | `pending_approval` |
   | `FAILED` | `in_progress` (rollback running), `failed` | absent |
 
-  `ACTIVE` never carries `in_progress` (a completed swap), and `FAILED` is left only by the rollback result
-  (`ACTIVE` with `rolled_back`, or `FAILED` with `failed`; spec 70, section 6.2), so `FAILED` never
-  carries `ok`, `forced` or `rolled_back`. `pending_approval` occurs only with `AWAITING_APPROVAL`, `draining` and `in_flight_work` only with `STOPPING` (where they take precedence over `lock_held`), and the five section 7.4 values only with `ACTIVE`. Legal tuples: 24 `ACTIVE` (4 `O` x 6 `R`), 4 `STOPPING`, 6 (2 each) `GPU_DRAIN_WAIT`/`STARTING`/`JOINING`, 1 `AWAITING_APPROVAL`, 2 `FAILED`, 37 in all.
+  `ACTIVE` never carries `in_progress`. Under spec 70 section 6.2 a
+  nonterminal `FAILED` can enter recovery `JOINING`, then
+  `AWAITING_APPROVAL` and back to `JOINING` when a manual decision is
+  required. Use the existing legality rows throughout. A successful
+  recovery ends in `ACTIVE` with `rolled_back`. A confirmed recovery
+  failure ends in terminal `FAILED` with `failed`. No second recovery
+  begins automatically. `FAILED` never carries `ok`, `forced` or
+  `rolled_back`. `pending_approval` occurs only with `AWAITING_APPROVAL`, `draining` and `in_flight_work` only with `STOPPING` (where they take precedence over `lock_held`), and the five section 7.4 values only with `ACTIVE`. Legal tuples: 24 `ACTIVE` (4 `O` x 6 `R`), 4 `STOPPING`, 6 (2 each) `GPU_DRAIN_WAIT`/`STARTING`/`JOINING`, 1 `AWAITING_APPROVAL`, 2 `FAILED`, 37 in all.
   `swap.stage` is present only on `MODEL_SWAPPING` (`pending` for R10, `in_progress` for R5).
 
   Rationale: on a single swappable node there is no alternate, so `IW-ACT-RETRY-ALTERNATE` would send the
   caller nowhere; the same route is the one that will serve. From the moment demand is accepted and the
   swap is wanted, `MODEL_SWAPPING` (`stage` `pending`) tells the caller to back off and retry that route.
-  A swap blocked by policy (cooldown, watermark) or by an operator approval wait (rare, non-matching identity only) will not start within an ETA, so it is not
+  A swap blocked by policy (cooldown, watermark) or by an operator approval wait (rare, when any approval condition fails) will not start within an ETA, so it is not
   reported as swapping; `MODEL_SWAP_DEFERRED` has the same backoff action but names the blocker.
   `Retry-After` for `MODEL_SWAP_DEFERRED` is the remaining cooldown when known, else 30, bounded 5..600.
   For `AWAITING_APPROVAL` (now rare, see D4) this spec PROPOSES `MODEL_SWAP_DEFERRED` rather than a new `PENDING_APPROVAL`
@@ -373,7 +413,7 @@ the remaining phases of the median of the last N (ASSUMPTION N=10) `ok` ledger r
 decision time next to the later actual total. Before any measurement exists the ETA is published as
 `null` with `etaBasis:"none"`, never a guess; once measured, `etaBasis:"measured"` and the p50/p90 are
 exposed. ETA is not a promise; it is re-evaluated on every heartbeat. The ETA budget of a normal swap is 1440 s
-(spec 70 section 6.1: auto-approved re-join, no approval wait); only a non-matching identity that must wait
+(spec 70 section 6.1: auto-approved re-join, no approval wait); any registration requiring an operator decision may wait
 for an operator can take up to 2700 s, and that ETA is published as `null` (`etaBasis` `none`) while
 `AWAITING_APPROVAL` because the wait is unbounded by the measurements. `Retry-After` stays bounded to 5..600
 in either case. Rows with `approval_mode = operator` include the operator wait in `total_s`; the estimator
@@ -462,7 +502,7 @@ user or key ids and request ids MUST NOT be labels.
 - `iw_model_keep_warm_remaining_seconds{node,model}` gauge
 - `iw_swap_eta_error_seconds{node}` histogram (`eta_actual_s` minus `eta_estimated_s`, both ledger columns)
 - Alert (proposal): flaps above 1 per hour, or swaps above 4 per hour per node (ordinary default-wins
-  image windows stay well below this), a swap `failed`, or a node in `AWAITING_APPROVAL` more than 10 min (rare since auto-approval, D4; it signals a non-matching identity needing an operator), or more than 6 auto-approvals per identity per hour (`approval_mode = auto`).
+  image windows stay well below this), a swap `failed`, or a node in `AWAITING_APPROVAL` more than 10 min (rare since auto-approval, D4; it signals an unmet admission condition needing an operator), or more than 6 auto-approvals per identity per hour (`approval_mode = auto`).
 
 Logs: each swap decision with reason and demand counters. Receipts (spec 09) for requests record
 `queued_for_swap_secs` when nonzero.
@@ -488,7 +528,7 @@ once. With `alternative_serves` the request is routed to the alternative and ser
 gives `NO_CONTEXT_CAPACITY` with `IW-ACT-RETRY-ALTERNATE` only when every alternative is saturated or not
 admissible (R3). Interim mode asserts R5 to R10 give 503 `NO_CONTEXT_CAPACITY`, `IW-ACT-RETRY-ALTERNATE`,
 `NO_DEPLOYMENT` in `message`; proposed mode asserts the result column of section 4; `swapInputs` computation incl. `alternatives(modelId)` and `requestedAltServes` true/false with `requestedModelId` set in both cases and the `ModelKey`/`ModelId` split (the image tenant: two ids, one key); `from`/`to` presence per state (present in `GPU_DRAIN_WAIT` as in the other four carrying states, absent in `ACTIVE`); a `DeferredReason` legality assertion (no value is emitted outside its spec 70 legal states, and no consumer assumes a value means the swap has not started); a wire-name conformance test that the gateway parses a spec 70 `swap` example (`contracts/node-swap.example.json`) and emits a `swapInputs` example with exactly the camelCase names above;
-auto-approval check inputs (the seven conditions of spec 70 section 6.4 as evaluated by the gateway at `node join` against a real controller swap report; no report means no auto-approval; each non-match joins `pending`) and the `approval_mode` marker on the ledger row (`auto` versus `operator`); ETA estimator from recorded timing series (a `forced` row in the series does not change the median or `eta_sample_count`); ledger row mapping (`forced` outcome with `forcedInFlight`, `warmup_timeout`, camelCase-to-column mapping), flap definition and retention window
+auto-approval check inputs (the seven conditions of spec 70 section 6.4 as evaluated by the gateway at `node join` against real pre-stop evidence and a fenced withdrawal, with no automatic approval when evidence is missing; each non-match joins `pending`) and the `approval_mode` marker on the ledger row (`auto` versus `operator`); ETA estimator from recorded timing series (a `forced` row in the series does not change the median or `eta_sample_count`); ledger row mapping (`forced` outcome with `forcedInFlight`, `warmup_timeout`, camelCase-to-column mapping), flap definition and retention window
 computation.
 
 **Integration** (real processes, real HTTP): a real gateway with the real node-side controller of
@@ -575,7 +615,7 @@ Open questions:
   an operator approval wait (`AWAITING_APPROVAL`) or policy (cooldown, rate limit, watermark)?
   Option A (current proposal of this spec, not decided): a new transient condition `MODEL_SWAP_DEFERRED`
   (503, `IW-ACT-BACKOFF`), no new capacity reason; adds a second spec 06 condition and validator entry.
-  Note: since D4 the approval wait is rare (non-matching identity only), which lowers the stakes of
+  Note: since D4 the approval wait is rare (when any approval condition fails), which lowers the stakes of
   this choice; the policy deferrals (cooldown, rate limit, watermark) and failed or rolled-back swaps
   still need an answer.
   Option B: keep `NO_CONTEXT_CAPACITY` and add a `PENDING_APPROVAL` capacity reason with a changed

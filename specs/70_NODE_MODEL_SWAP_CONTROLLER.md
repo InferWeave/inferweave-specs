@@ -81,8 +81,8 @@ Everything below is a proposal in another unaccepted spec; if it changes, this s
   non-default request does not preempt a running default request, and a text request does not force a
   swap-back while an image job runs (never preempt a running request wins over every timer, section 7.3). Start order: stop the running tenant, confirm GPU empty, start the
   other, wait for its endpoint, then `node join`; reverse on teardown. The re-joining node is approved
-  automatically only when it is the same identity under the rule of section 6.4 (D6); any other node
-  joins `pending` until console approval.
+  automatically only when it is the same identity under the rule of section 6.4 (D6); other authenticated claims
+  stay pending subject to the enrollment rules of section 6.4.
 - **D2 Keep-warm.** With no alternative node, a loaded non-default model stays loaded 10 minutes after
   its last request (each request resets the timer). If an alternative node exists, do not hold warm.
 - **D3 Anti-flapping.** After a swap, other healthy nodes are preferred for default-model work (proposed
@@ -102,7 +102,7 @@ Everything below is a proposal in another unaccepted spec; if it changes, this s
   (section 11), not performed by this spec.
 - **D6 Same-identity re-join auto-approves (owner decision 2026-12-09, Q1 DECIDED).** A re-join of the
   same node identity after a controller-initiated swap is approved without an operator, under the exact
-  rule and limits of section 6.4. Every other join stays `pending` until an operator approves it. The
+  rule and limits of section 6.4. Other authenticated claims stay pending under the enrollment rules below. The
   rule needs a spec 47/64 amendment that is owed and not applied (section 9.3, `OPEN_GATES.md`).
 
 ## 4. Architecture
@@ -266,6 +266,8 @@ live in the gateway configuration (proposed spec 71), not here.
 ### 6.2 State machine
 
 States are those of `SwapState` (section 5). Let X be the running tenant and Y the target.
+The first table governs the original swap only. After failure, the recovery
+table below is exclusive. Never run the original timeout handlers recursively.
 
 | From | Trigger | To | Guard |
 |------|---------|----|-------|
@@ -285,19 +287,75 @@ failed swap away from the default rolls back to the default, which is also the p
 swap away from a non-default tenant X (X to default) is itself the return, so it is retried once toward
 the default; a failed return to the default is likewise retried once. If the default cannot be started
 (the retry fails or `gpu_not_empty`), the node stays in `FAILED` with outcome `failed` and an alert, no
-further automatic swap starts, and the heartbeat reports the `failureReason` until an operator acts. The
-node never rolls back to a non-default tenant.
+further automatic swap starts, and the controller durably records and alerts
+the failure locally. The node never rolls back to a non-default tenant.
 
-A `FAILED` state is left only by the rollback result: `ACTIVE` (default) with outcome `rolled_back`, or
-staying `FAILED` with outcome `failed`.
+**When neither tenant can report**, the controller retains a bounded,
+durable deferred failure record for the resource across controller restarts.
+Use a durable controller-local attempt ID scoped to the resource and
+allocation generation, plus the source, target, observed outcome, reason
+and measured timings. Include the original gateway event ID only if the
+controller received a durable acknowledgment binding that exact attempt
+to a plan before shutdown. It
+contains no prompts, credentials or recordings. Failure to persist the
+record requires a local alert and manual reconciliation. Keep the GPU
+fenced and block further automatic swaps. A restart must reconcile actual
+engine and device state without erasing an unresolved failure.
 
-Approval policy (Q1, DECIDED by D6): the normal swap path has no approval wait; the re-join of the same
-identity is auto-approved under section 6.4. A node that joins `pending` because its identity does not
-match (a new identity, a changed hardware fingerprint, a capability set beyond the declared model keys,
-or a credential that is not operator-enrolled) is NOT auto-approved: the swap does not complete until an
-operator approves it, and there is no self-approval of such a node (the Slurm self-approve rule, F4, does
-not extend to it). The default tenant stays down during `AWAITING_APPROVAL`; on `approval_timeout_secs`
-expiry the controller rolls back to the default.
+If no binding was acknowledged, including a lost acknowledgment, mark
+this an **unbound failure**. The controller must never fabricate a gateway
+event ID, guess a matching plan by time, or attach evidence to the next
+join. Keep the resource blocked and show the attempt ID and reason to
+the local operator. The operator must inspect the actual workload, device
+and ownership, reconcile any uncertain ledger entry with the current
+gateway authority, invalidate any outstanding authorization and record
+the disposition in the operator audit. If no gateway event exists, keep
+the evidence under the local attempt ID in that audit. Require an
+operator reconciliation receipt naming the attempt and allocation before
+clearing the local record. An unavailable audit store leaves the block in
+place. This path cannot grant automatic approval, count as a measured swap,
+or mark a gateway event successful. The same manual path applies if a
+previously acknowledged event cannot be safely matched after a takeover.
+
+The gateway withdraws capacity and flags the missing observation for
+operators. Until it receives authenticated evidence, the terminal outcome
+remains unknown under spec 71 section 4. No timeout, absent heartbeat or
+approval decision proves rollback failure. After operator recovery, deliver
+a bound deferred failure on the first subsequent authorized heartbeat with
+the capability negotiated, separately from the current state. Require a
+matching resource, event and allocation, current authority and a durable,
+idempotent ledger acknowledgment before clearing the record. A late
+record can complete historical evidence only. It cannot alter a newer
+registration, revive a grant or restore capacity. If no compatible
+connection is available, use the manual reconciliation path above.
+The deferred-report wire contract and acknowledgment are owed. This
+draft does not add fields to a live heartbeat.
+
+**Bounded rollback approval wait.** Mark the single rollback attempt
+durably before starting recovery. Preserve its original failure and set
+`trigger = failure`. The recovery target is always the default. A return
+without an independent plan meeting all seven checks requires a fresh
+manual decision on the exact claim. The failed swap's plan cannot authorize
+its own reversal. Ordinary credential rejection still applies.
+
+| Recovery state | Event | Next state and effect |
+|---|---|---|
+| `FAILED` with `in_progress` | Default is safely started and warmed | `JOINING` with `in_progress`. Start the bounded join timer. |
+| `JOINING` during rollback | Authenticated default is pending | `AWAITING_APPROVAL` with `in_progress` and `pending_approval`. Keep the default running but fenced, with zero routable capacity. |
+| `AWAITING_APPROVAL` during rollback | Operator approves the current claim before `approval_timeout_secs` | `JOINING` with a fresh probe deadline under `join_timeout_secs`. Consume the approval once. |
+| `JOINING` during rollback | Current approved registration, link and probe all pass | `ACTIVE` on the default with `rolled_back`. Record the approval mode. |
+| Any recovery state | Rejection, revocation, failed safety check, error or expired deadline | Terminal `FAILED` with `failed`. Withdraw, fence, alert and require operator recovery. There is no second rollback. |
+
+Only the controller can confirm a terminal recovery failure. While the
+controller is unreachable, the gateway follows spec 71 section 4. A
+restarted process cannot renew the approval deadline, retry a consumed
+attempt or clear a failure latch. A changed claim requires reconciliation.
+Never self-approve. Neither approval nor a running container substitutes
+for readiness. Keep the swap lock through recovery, honor owner stops
+and retain watchdog supervision. For an original pending swap, the old
+tenant stays down. For a pending recovery, the default is the new,
+unroutable tenant. Test both directions, including a lost source before
+rollback, expired approval and a gateway restart during the wait.
 
 ### 6.3 Order, lock and guards
 
@@ -328,13 +386,21 @@ expiry the controller rolls back to the default.
 
 ### 6.4 Same-identity re-join auto-approval (Q1, DECIDED 2026-12-09)
 
-**Owner decision (2026-12-09):** a re-join of the SAME node identity auto-approves. Nothing in this
-section is implemented, and none of it is in specs 03, 47 or 64: spec 47 and spec 64 define no console
-approval state (it appears only in operator notes, F4, and spec 03 states that enrollment has no approval
-step), so the rule needs an amendment of spec 47 (admission rules, section 6) and spec 64 (its
-operator-enrolled credential and re-registration rules) that DEFINES the pending/approved state it
-modifies. That amendment is OWED, tracked in `OPEN_GATES.md`, and not applied. Until it lands every join
-of a swapped tenant is `pending` and the section 6.1 budget of 2700 s applies.
+**Owner decisions.** D6 permits automatic reapproval only for a verified
+same-identity rejoin. On 2026-12-29 the owner selected gateway-side inference
+for the interval without a heartbeat. The amendments to spec 47 section 6.13
+and spec 64 section 4.1 are drafts. Until accepted and qualified, swapped
+tenants still require manual approval under the section 6.1 manual budget.
+Ordinary enrollment under spec 03 is unchanged.
+
+Authentication and eligibility precede admission. In all sections of
+this proposal, proof-only claims require separate operator enrollment
+and a new authenticated registration before they are eligible for
+manual approval. Their pending record can express a request only.
+No console action on that record can grant capacity, mint a credential
+or promote the proof. Reject invalid, expired or revoked credentials
+under existing authentication rules. Manual approval can authorize
+only an eligible operator-enrolled claim.
 
 The gateway auto-approves a join only when ALL of the following hold, evaluated at `node join`:
 
@@ -350,32 +416,32 @@ The gateway auto-approves a join only when ALL of the following hold, evaluated 
    the config are therefore a non-match until an operator approves once more.
 4. **Hardware fingerprint unchanged.** The hardware facts of the registration (spec 47 section 3) equal
    those recorded at the last approval (GPU model, count and VRAM total; the exact comparison is defined by
-   the owed amendment).
-5. **Controller-initiated swap only.** The gateway holds a `swap` report for this host (section 9.1, via
-   the reporting channel of Q2) in state `STARTING` or `JOINING` with `to` equal to this tenant's `ModelKey`,
-   started less than 1440 s ago (the section 6.1 budget). A join without such a report (an arbitrary join, a
-   restart outside a swap) is not auto-approved. When the report channel does not exist (Q2 unresolved) this
-   condition cannot hold and nothing is auto-approved.
+   draft amendment in spec 47 section 6.13).
+5. **Planned swap only.** Apply R5 of spec 47 section 6.13. Before stopping,
+   the current operator-enrolled source must report the transition and the
+   gateway must bind it to a durable, single-use plan. Only a fenced source
+   withdrawal followed by an authenticated matching target join can justify
+   inferred `JOINING`. Never infer intent, GPU release or success from silence.
 6. **Standing grant.** An operator has switched auto-approval on for this identity (off by default, set
    at the identity's first operator approval or later) and has not switched it off.
 7. **Rate limit.** At most 6 auto-approvals per identity per rolling hour (ASSUMPTION, gateway
    configuration; the controller itself is limited to at most 4 swaps away per hour by
    `swap_away_rate_limit_secs`). A join over the limit is `pending`.
 
-The rule covers both directions, including the return to and the rollback onto the default tenant (otherwise
-a rollback would wait for an operator). The FIRST join of any identity is always operator-approved; that
+The rule covers both directions. Each return or rollback needs an independent plan
+or the manual approval path in section 6.2. The FIRST join of any identity is always operator-approved; that
 approval is what records the identity, credential, capability set and hardware facts that conditions 1-4
 compare against.
 
 **Not auto-approved (joins `pending`, state `AWAITING_APPROVAL`, 2700 s worst case):** a new identity (new
 key or id); a changed hardware fingerprint; a capability set or advertised model ids beyond (or other than)
-the declared set; a credential that is not operator-enrolled (proof-only); a join with no matching swap
-report; a join with the standing grant off or the rate limit exceeded.
+the declared set; a credential that is not operator-enrolled (proof-only); a join with no matching pre-stop
+plan; a join with the standing grant off or the rate limit exceeded.
 
 **Security considerations.** Auto-approval only widens availability of what an operator already approved,
 never what is routable for a stranger: the identity, the credential and the model set must all match.
 Each auto-approval writes an audit event (identity, credential id, swap `startedAt`, the matched approval
-record) and the swap ledger row of proposed spec 71 records `approval = auto` versus `operator`. The operator
+record) and the swap ledger row of proposed spec 71 records `approval_mode = auto` versus `operator`. The operator
 can revoke it at any time by switching the standing grant off (effective at the next join) or by revoking the
 credential. It is not a general join policy: arbitrary joins and joins that follow no
 controller-initiated swap stay `pending`. The remaining risks are a stolen enrolled credential used during
@@ -465,8 +531,9 @@ returns to default first (D4) and `N` is served only if all six conditions pass 
 
 - Each swappable node has exactly one default model, `default_model` in `swap-controller.toml` (a
   `ModelKey`), advertised as `swap.defaultModel`. Bender: the Qwen4 text node.
-- The controller starts in the default model after boot and after any `FAILED` rollback. This is
-  also the single rollback target (section 6.2). A boot
+- The default is the boot target and the only rollback target. The
+  section 6.2 failure latch and reconciliation rules take precedence on
+  every boot. Never restart a failed rollback automatically. A boot
   reconcile that finds the non-default tenant active starts `T_warm`, then returns to default.
 - Consistency with D3: "the default model is not reloaded early unless no other node can serve it and
   there is demand" governs only the *early* (pre-expiry) swap-back; at `T_warm` expiry (or at once when
@@ -479,9 +546,20 @@ returns to default first (D4) and `N` is served only if all six conditions pass 
 
 A small supervisor (language per repo convention; ASSUMPTION Rust, in `iw-node` or a sibling binary)
 that reads `swap-controller.toml`; takes the inputs of section 9.2; runs the state machine of section 6;
-measures each phase; and reports `swap` in every heartbeat of an operator-enrolled connection that negotiated `iw.node-swap/1` (section 9.3), including during the swap, by a lightweight
-keep-alive channel that does not depend on the stopping node's own heartbeat (ASSUMPTION: the controller
-registers as a sidecar identity; open question Q2). It MUST be idempotent and crash-safe: on start it
+measures each phase and reports `swap` through the current operator-enrolled
+connection while `iw.node-swap/1` is in force. Before stopping it submits
+the transition under spec 47 section 6.13. If the source cannot report
+the transition, or cannot confirm a durable plan, automatic reapproval is
+unavailable. After recording a valid plan acknowledgment, the source
+echoes its receipt on the final authenticated withdrawal as specified
+in spec 47 section 6.13. A missing or mismatched echo disqualifies the
+attempt. The controller must not wait for any exchange to complete in
+order to honor an owner stop or the GPU watchdog. The gateway uses only
+its recorded evidence during the gap.
+The gateway derives pending feedback from its own admission record under
+spec 71 section 4, even if the target cannot yet send a heartbeat. The newly
+registered tenant reports actual results once authorized.
+It MUST be idempotent and crash-safe: on start it
 determines the actual running tenant from Docker (`docker compose ps` and `docker inspect` of the configured services) and the GPU, not from a state file, and reconciles.
 
 ## 9. Protocol changes
@@ -517,7 +595,7 @@ the node does not swap; consumers treat absence as exactly today's behavior.
 
 The heartbeat response gains an optional, additive `swapInputs` object (camelCase) (absent = no input; the
 controller then makes no demand-driven swap). The controller resolves `requestedModelId` to a `ModelKey`
-through the `ids` lists of section 6.1 (the gateway never needs to know `ModelKey`s):
+through the `ids` lists of section 6.1 (the gateway must pin the approved tenant mapping for R5, but does not choose a tenant for the controller):
 
 ```
 swapInputs: { requestedModelId: Option<ModelId>,   // canonical id of the non-default model with waiting demand, if any (N > 0)
@@ -581,10 +659,17 @@ exit is awaited with `docker inspect`; services outside the configured set are u
 tenant is not restarted by Docker's restart policy); a re-join of the same identity against a real gateway
 is auto-approved with no `AWAITING_APPROVAL`, an audit event and a ledger approval marker (needs the owed
 amendment and the gateway side, issue 10), and each non-match is `pending`: a new identity, a changed
-hardware fingerprint, a widened capability set or model ids, a proof-only credential, no matching swap
-report, the standing grant off or revoked, the rate limit exceeded; join
-`pending` and approval via a real approval flow (non-matching identities only); `join_timeout_secs` and `approval_timeout_secs` expiry
-each go to FAILED, roll back to the default and report `rolled_back`; idempotent reconcile after killing
+hardware fingerprint, a widened capability set or model ids, a proof-only credential, no matching pre-stop
+plan, the standing grant off or revoked, the rate limit exceeded; join
+`pending` and manual approval via a real approval flow only for an
+eligible operator-enrolled claim. For a proof-only claim, attempt and
+refuse approval, verify zero capacity and no assignments, then enroll
+separately and require a new authenticated registration and first manual
+approval. Test authentication rejection separately. Test join and approval timeout in the original swap and again
+in recovery. An original timeout initiates the single recovery attempt.
+A recovery timeout is terminal. Report `rolled_back` only after verified
+recovery, and require the deferred evidence procedure when no reporter
+is available. Test idempotent reconcile after killing
 the controller mid-swap; default-wins return at keep-warm expiry and non-preemption of a running default
 request with short real timers; the section 7.3 precedence (a request still running at `T_warm`
 expiry: state `STOPPING`, `deferredReason` `draining` then, past `drain_timeout_secs`, `in_flight_work`, the service is not stopped, and only with `force_after_drain_max = true` at `drain_max_secs` the outcome is
@@ -597,7 +682,17 @@ exercises it); no `nvidia-smi` substitute or fake probe exists anywhere.
 default `ModelKey` (`text`).
 
 **E2E**: controller plus a real gateway (proposed spec 71 test harness): demand drives a swap and back
-at short timers; the heartbeat state sequence matches the transition table.
+at short timers. Check the local transition sequence against the table,
+then compare only the observable phases with authorized heartbeats. Force
+a rollback where neither tenant can report. Verify the local alert, durable
+record, gateway uncertainty, zero capacity and restart block. Exercise
+recovery with a lost acknowledgment, duplicate delivery and stale generation.
+Test lost plan acknowledgment, wrong receipt, replay on another connection,
+loss of the withdrawal and loss of its response after commit. Only the last
+case with a verified committed echo can pass R5. Also lose the original plan acknowledgment, force failure before either
+tenant can register, and verify only the operator reconciliation receipt
+can clear the unbound failure. No test may require a heartbeat from a
+stopped tenant.
 
 **Real-GPU Bender swap round trip (manual/gated, section 11):** Qwen4 active (as a Compose service) -> inputs request the
 image model -> stop, GPU empty, start, join (auto-approved re-join; the first-ever join of the image
@@ -647,8 +742,11 @@ Each issue: its own branch, TDD (failing test first), real deps, acceptance list
    real `docker compose` (stop, `up --no-deps` of one service, container exit via `docker inspect`), touching
    no service outside the configured set, never killing a foreign pid; lock, GPU-empty
    gate (no compute apps AND used VRAM < `gpu_empty_vram_mib`, section 6.3), rollback on failure, idempotent reconcile on restart; `AWAITING_APPROVAL` distinct from
-   `JOINING` and reached only for a non-matching identity (the matching re-join goes `JOINING` to `ACTIVE`); `join_timeout_secs` and `approval_timeout_secs` expiry each go to FAILED, roll back to the
-   default and report `rolled_back`; tested with a real Docker Compose project and a real approval flow.
+   `JOINING` on both the original and recovery paths. Test all seven
+   approval checks. Each original join or approval timeout initiates
+   recovery once. Each recovery timeout is terminal with no recursive retry.
+   Require evidence of successful return before reporting `rolled_back`.
+   Use a real Docker Compose project and a real approval flow.
 5. **[inferweave] Keep-warm, return and leaving-default decision function.** Accept: one test per row 1-8
    of section 7.3 (each with `Ad` true and false where the row says so, and with `W` elapsed and not
    elapsed); a running request at `T_warm` expiry is never preempted (section 7.3 precedence, including
@@ -711,8 +809,9 @@ Open questions:
 - Q1. DECIDED (owner decision 2026-12-09, D6): a re-join of the same node identity is auto-approved under
   the exact rule of section 6.4; everything else joins `pending`. Residual: the owed spec 47/64
   amendment, and the numeric rate limit (ASSUMPTION).
-- Q2. How the controller reports state while its node is stopped (sidecar identity versus gateway-side
-  inference).
+- Q2. DECIDED for the draft on 2026-12-29. Use gateway-side inference under
+  spec 47 section 6.13 and spec 64 section 4.1. No sidecar identity or
+  synthetic heartbeat. Implementation and activation remain blocked.
 - Q3. Coordination with spec 36 watchdog and spec 43 hot-swap (this swap is a host-level runtime swap;
   whether it should be modeled as spec 43 placement is unresolved). The controller MUST NOT conflict
   with the watchdog.

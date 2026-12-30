@@ -4,6 +4,12 @@ This file records the InferWeave Protocol release history and compatibility-rele
 Version numbers are semantic and match the `VERSION` file. See `specs/45_PROTOCOL_V1.md` for the
 versioning rules and the protocol change workflow.
 
+## Proposed gateway inference for planned swaps (2026-12-29)
+
+- IW-SWAP-001 and IW-SWAP-002 now draft the pending and approved states
+  in specs 47 and 64. The gateway uses recorded pre-stop evidence while
+  the node is absent. Runtime approval and wire changes remain gated.
+
 ## Proposed speech placement (2026-12-29)
 
 - IW-SPEECH-003 defines verification, safe handoff and removal handling in

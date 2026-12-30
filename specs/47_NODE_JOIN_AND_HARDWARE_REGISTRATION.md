@@ -628,6 +628,135 @@ hardware-only registration's heartbeat body more tightly than other beats raises
 
 Heartbeat and telemetry bodies SHOULD be size-capped before parsing (Rust: 1 MiB).
 
+### 6.13 Planned swap rejoining (draft, inactive)
+
+This proposed amendment concerns only the two operator-enrolled tenants of
+a managed swap under spec 70. The owner selected **gateway-side inference**
+for the interval when the node cannot report. Until independent acceptance,
+a swapped tenant still needs manual approval. Sections 6.1–6.12 and their
+authentication failures take precedence. An invalid credential is rejected,
+never converted into a pending claim.
+
+**Approval record.** Authentication establishes who joined. Admission
+determines whether that exact registration may proceed to qualification.
+A valid new swap claim starts `pending` with no routing, capacity, assignments
+or authority to evict another tenant. An operator approves an exact claim
+revision or rejects it. Approval stores the gateway and host identity,
+allocation and stable card IDs, tenant key, node ID, public key, credential
+record ID and generation, canonical model IDs, capability ceiling, hardware
+facts, approver, approval epoch and time. Store no bearer value, key material
+other than the public key, inference payload or voice recording. Pending
+claims expire under the ordinary bounds. Approval is separate from enrollment
+and cannot promote a proof-only identity. The first approval is always manual.
+
+**Evidence before shutdown.** While the source is still authenticated,
+approved and in its current registration, the gateway must durably record
+a negotiated `iw.node-swap/1` transition into `STOPPING` with exactly one
+source and destination. Match the controller's final pre-stop report to a
+gateway-authorized plan in the swap ledger. Pin the event ID, gateway term,
+host, allocation generation, source registration, destination's existing
+approval epoch and grant revision, model keys, controller start time and
+gateway receipt time. The tenant mapping must already be operator-approved
+and unambiguous. Only one open transition may exist for that resource.
+Duplicate reports cannot refresh its age or create another authorization.
+No receipt before disconnection means no automatic path. Never reconstruct
+an intent from silence, demand, an expired heartbeat, a new claim or a peer
+advertisement.
+
+**Proof of receipt.** Creating or sending a plan acknowledgment cannot make
+a plan eligible. After committing the plan the gateway returns its event
+ID, the controller attempt ID, a one-use unpredictable receipt and a digest
+of the immutable plan fields. The source checks the identity, scope, target
+and current term against its local attempt and durably records the binding
+before sending a confirmation with its authenticated withdrawal. The
+confirmation must echo the event and attempt IDs, digest and receipt from
+the same negotiated source registration. Verify the exact values and
+current authority before accepting the echo. Persist the verified receipt
+marker, consume the receipt and fence the withdrawn source atomically.
+Store only a verifier for the receipt and never log its value. A repeated
+withdrawal of that exact event is idempotent and cannot extend eligibility.
+A missing or incorrect echo cannot prevent ordinary withdrawal or safety
+shutdown. It permanently excludes this attempt from automatic approval.
+If the gateway loses the withdrawal or the write fails, no marker exists.
+If only the response to the withdrawal is lost, the committed marker
+remains authoritative. There is no second confirmation requirement.
+The capability and message fields for this exchange require independent
+wire-contract acceptance before deployment.
+
+**While stopped.** Once the old registration has explicitly withdrawn and
+its route and dispatch authority are fenced, the gateway may mark the plan
+as awaiting the named target. Only receipt of that authenticated target's
+registration permits the gateway to infer a candidate `JOINING` phase. This
+is an internal eligibility decision. Do not synthesize a heartbeat, GPU
+release, engine start, measured duration or readiness. If either withdrawal
+or fencing is uncertain, require manual reconciliation. A controller on the
+host must still verify GPU release and enforce the watchdog and owner rules.
+
+**Seven checks at admission.** Evaluate all of the following against the
+stored approval and the current registration in one serialized decision.
+A missing fact is a failed check.
+
+1. **R1 Identity.** Match the exact persistent key and node ID for the
+   destination tenant. A peer or the other tenant's key cannot stand in.
+2. **R2 Credential.** Match the same active operator-issued credential ID
+   and generation bound to that identity. Replacement, expiry or revocation
+   prevents reuse. Do not bypass ordinary credential rejection.
+3. **R3 Scope.** Compare canonical model IDs as exact sets, reject duplicate
+   or ambiguous IDs, and allow only a subset of previously approved
+   capabilities. Both parties must negotiate `iw.node-swap/1`. Aliases and
+   wider capabilities cannot prove equality.
+4. **R4 Hardware.** Require the same host and allocation generation. Compare
+   the sorted set of stable GPU IDs with the approved mapping, matching
+   the physical serial from spec 64 section 4, vendor, model and physical
+   VRAM bytes per ID and total GPU count. Compare each approved ID to its
+   own serial. A changed, absent or duplicated serial fails even when the
+   GPU model and capacity match. Reject an ambiguous device mapping. Missing
+   IDs, duplicates, a replacement card, or changed sizes fail. Device order
+   and instantaneous free memory are not identity. Never substitute a PCI
+   ordinal, a worker name or an IP address.
+5. **R5 Planned transition.** Require a durable receipt echo and the single-use plan above in the
+   current gateway term, with matching destination, no conflicting state
+   and age strictly below the spec 70 section 6.1 normal budget (1,440 s).
+   Use the older of the two start and receipt timestamps. Reject future
+   timestamps, clock uncertainty and elapsed-time regression. An unexpected
+   restart, rollback, cancelled plan, failed probe, new owner, intervening
+   conflicting join or lost term cannot reuse it. A return or rollback
+   requires its own independently evidenced plan.
+6. **R6 Standing grant.** The operator explicitly enabled the grant for
+   this tenant and approval revision. Default off. Grant creation, removal
+   and replacement are operator-only, audited and scoped to one identity.
+   Revoking the grant invalidates unspent plans immediately. Revoking a
+   credential also fences any affected active route.
+7. **R7 Rate.** Count committed automatic decisions per identity across
+   replicas in the rolling hour ending at the decision. Exclude the exact
+   lower boundary. The proposed ceiling is six, subject to a lower configured
+   cap. Count an idempotent retry only once. Missing history or an exhausted
+   budget leaves the claim pending. The ceiling is a policy assumption from
+   spec 70, not a measured safe operating rate.
+
+**Commit and recovery.** Lock the current authority, resource, event,
+approval, credential, grant and rate records in a consistent order. Recheck
+all versions and conditions at commit. Atomically consume the plan, bind
+approval to this registration, reserve the rate entry, append the audit event
+and set `swap_events.approval_mode` to `auto`. Use the event and registration
+as the idempotency key. A duplicate can return the recorded decision only
+while that same registration remains current and authorized. A different
+registration cannot spend the same plan. A failed commit or an uncertain
+acknowledgment publishes no capacity. Recover by reading the committed
+decision before allowing another attempt. On takeover, discard unfinished
+plans from prior terms and fence prior routes. A store outage never enables
+an in-memory approval shortcut.
+
+An authenticated non-match remains `pending` with a bounded, operator-only
+reason and no automatic retry loop. A later explicit approval checks the
+current claim, closes obsolete plans, records `operator` and leaves the
+standing grant off unless separately granted. Approval alone never publishes
+a model. Require a current bound link, a successful probe, the normal
+placement and ownership checks and, for speech, all voice verification and
+independent release conditions in spec 72. This proposal adds no route or
+credential and does not authorize a live move.
+
+
 ## 7. Compatibility
 
 - Additive and capability-free: an older node never sends `hardware`; an older gateway that

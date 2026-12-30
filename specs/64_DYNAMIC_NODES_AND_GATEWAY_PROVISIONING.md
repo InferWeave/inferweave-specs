@@ -148,6 +148,40 @@ hardware-only or routable. Rules:
    releases the node's holdings. A re-registration of the same `nodeId` that has all of them
    replaces the stored facts and keeps the node's holdings (section 7 rule 7).
 
+### 4.1 Rejoining after a planned swap (draft, inactive)
+
+For an operator-managed swap, spec 47 section 6.13 would add an admission
+check after credential authentication and before assignment or routing.
+This is a proposed exception to section 4 rule 4 and section 7 rule 7.
+A matching node ID alone never preserves approval across a swap.
+
+The gateway records an operator-approved mapping of resource, tenant,
+identity, credential generation and claim revision. A credential rotation
+or key replacement invalidates the old mapping and unspent plans. Ordinary
+renewal without an identity or generation change does not create a grant.
+The console must display the approved scope, its revision, grant state and
+last decision. Only an authenticated operator may approve the current
+revision, opt in or revoke. A grant cannot be inherited by another
+deployment or host.
+
+During the gap, retain the evidence separately from connection state.
+Withdraw capacity immediately and fence all previous assignment generations.
+Do not infer that hardware has been released. Keep existing claims on
+the resource isolated until the controller verifies safe release. Never
+reassign a card to a competing owner merely because its tenant stopped.
+A pending registration cannot receive launch instructions, restore previous
+holdings, claim active capacity or renew an old lease. On successful
+admission, issue fresh assignment generations under the normal ownership
+rules and revalidate the runtime before routing. Losing the capability or
+enrollment still invokes the existing withdrawal rules.
+
+The proposed inference requires no heartbeat from a stopped process.
+Hardware-only and proof-only connections gain no new reporting or execution
+rights. A pre-stop report cannot be counted as current provisioning
+evidence. A gateway without the accepted durable plan and fencing contract
+leaves the claim pending. The existing behavior outside planned swaps is
+unchanged.
+
 ## 5. Assignments
 
 `schemas/v1/requests/node-assignment.json`. The register response's `assignments` and the
