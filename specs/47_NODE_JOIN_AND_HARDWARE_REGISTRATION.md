@@ -663,6 +663,26 @@ No receipt before disconnection means no automatic path. Never reconstruct
 an intent from silence, demand, an expired heartbeat, a new claim or a peer
 advertisement.
 
+**Proof of receipt.** Creating or sending a plan acknowledgment cannot make
+a plan eligible. After committing the plan the gateway returns its event
+ID, the controller attempt ID, a one-use unpredictable receipt and a digest
+of the immutable plan fields. The source checks the identity, scope, target
+and current term against its local attempt and durably records the binding
+before sending a confirmation with its authenticated withdrawal. The
+confirmation must echo the event and attempt IDs, digest and receipt from
+the same negotiated source registration. Verify the exact values and
+current authority before accepting the echo. Persist the verified receipt
+marker, consume the receipt and fence the withdrawn source atomically.
+Store only a verifier for the receipt and never log its value. A repeated
+withdrawal of that exact event is idempotent and cannot extend eligibility.
+A missing or incorrect echo cannot prevent ordinary withdrawal or safety
+shutdown. It permanently excludes this attempt from automatic approval.
+If the gateway loses the withdrawal or the write fails, no marker exists.
+If only the response to the withdrawal is lost, the committed marker
+remains authoritative. There is no second confirmation requirement.
+The capability and message fields for this exchange require independent
+wire-contract acceptance before deployment.
+
 **While stopped.** Once the old registration has explicitly withdrawn and
 its route and dispatch authority are fenced, the gateway may mark the plan
 as awaiting the named target. Only receipt of that authenticated target's
@@ -694,7 +714,7 @@ A missing fact is a failed check.
    IDs, duplicates, a replacement card, or changed sizes fail. Device order
    and instantaneous free memory are not identity. Never substitute a PCI
    ordinal, a worker name or an IP address.
-5. **R5 Planned transition.** Require the single-use plan above in the
+5. **R5 Planned transition.** Require a durable receipt echo and the single-use plan above in the
    current gateway term, with matching destination, no conflicting state
    and age strictly below the spec 70 section 6.1 normal budget (1,440 s).
    Use the older of the two start and receipt timestamps. Reject future

@@ -21,6 +21,9 @@ class TestRejoinDraft(unittest.TestCase):
         self.assertIn("R6 only when `Alt` = `none`", " ".join(spec(71).split()))
         self.assertIn("R3 for saturated alternatives", " ".join(spec(71).split()))
         self.assertIn("approval_mode", admission)
+        self.assertIn("durable receipt echo", admission)
+        self.assertIn("authenticated withdrawal", admission)
+        self.assertIn("missing or mismatched echo", " ".join(spec(70).split()))
         for condition in range(1, 8):
             self.assertIn(f"**R{condition} ", admission)
         for number in (64, 70, 71):

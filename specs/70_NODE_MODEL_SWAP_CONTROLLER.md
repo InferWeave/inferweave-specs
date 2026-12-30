@@ -523,7 +523,12 @@ measures each phase and reports `swap` through the current operator-enrolled
 connection while `iw.node-swap/1` is in force. Before stopping it submits
 the transition under spec 47 section 6.13. If the source cannot report
 the transition, or cannot confirm a durable plan, automatic reapproval is
-unavailable. The gateway uses only its recorded evidence during the gap.
+unavailable. After recording a valid plan acknowledgment, the source
+echoes its receipt on the final authenticated withdrawal as specified
+in spec 47 section 6.13. A missing or mismatched echo disqualifies the
+attempt. The controller must not wait for any exchange to complete in
+order to honor an owner stop or the GPU watchdog. The gateway uses only
+its recorded evidence during the gap.
 The gateway derives pending feedback from its own admission record under
 spec 71 section 4, even if the target cannot yet send a heartbeat. The newly
 registered tenant reports actual results once authorized.
@@ -648,7 +653,9 @@ then compare only the observable phases with authorized heartbeats. Force
 a rollback where neither tenant can report. Verify the local alert, durable
 record, gateway uncertainty, zero capacity and restart block. Exercise
 recovery with a lost acknowledgment, duplicate delivery and stale generation.
-Also lose the original plan acknowledgment, force failure before either
+Test lost plan acknowledgment, wrong receipt, replay on another connection,
+loss of the withdrawal and loss of its response after commit. Only the last
+case with a verified committed echo can pass R5. Also lose the original plan acknowledgment, force failure before either
 tenant can register, and verify only the operator reconciliation receipt
 can clear the unbound failure. No test may require a heartbeat from a
 stopped tenant.

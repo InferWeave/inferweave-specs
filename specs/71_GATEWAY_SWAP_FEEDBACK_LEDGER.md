@@ -110,7 +110,7 @@ All enums are closed and fixed; JSON values are exactly these spellings. Member 
   of intent and withdrawal. It may infer a candidate join only on an
   authenticated matching registration. Section 9 must persist the source
   registration, target approval and grant revisions, term, allocation
-  generation, timestamps, withdrawal fence and consumption record under
+  generation, timestamps, verified receipt marker, withdrawal fence and consumption record under
   the event ID. Do not estimate missing measurements into the ledger or
   expose private credentials. All amendments remain drafts.
 - Substrate (spec 70, D5): the tenants of a swappable node are Docker Compose services and the controller
