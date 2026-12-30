@@ -132,7 +132,7 @@ whether the characters of the input are counted beside it; they are not here.
 - The on-demand swap controller (proposed specs 70 and 71) accepts token engines only. A speech model is resident on
   the card it is given. Including it needs an occupancy probe (`requests_active` in `/health`) and a warm-up rule in
   spec 70. Until then an operator starts speech on another machine, and the library's voices follow
-  (`InferWeave/inferweave#1898`).
+  (`InferWeave/inferweave#1898`). Section 9 proposes a gated handoff. It is not active.
 - The `upstream` link role (spec 63) has a closed feature list without this capability, so it carries no speech.
 - One synthesis at a time per runtime; streamed output is refused.
 
@@ -390,3 +390,106 @@ person's -- its `epoch` changes, and the following gateway drops its assignments
 whether it did. A credential the store does not know is 401 and removes nothing: it can be a mistake in the settings.
 
 **The page** shows for every voice which version each gateway and each of its machines has, what is behind, and which gateway was not heard of.
+
+## 9. Verified automatic placement proposal
+
+**IW-SPEECH-003, P4-T21. Disabled.** The owner authorized this design on
+2026-12-29 in response to [#1898](https://github.com/InferWeave/inferweave/issues/1898).
+The [decision](../decisions/2026-12-29-verified-speech-placement.md) and
+`OPEN_GATES.md` govern activation. Section 6 remains the deployed behavior.
+
+### Preconditions
+
+An operator enables a particular deployment and a set of eligible nodes.
+Both ends must explicitly support the proposed placement behavior, the current
+speech transport and the library capability. An older peer can continue to
+serve existing speech but cannot initiate or accept a move. A node must be
+independently authorized to hold the recordings under section 8.4 before it
+receives any. A test run uses an isolated library containing only approved
+test voices. It must never synchronize a production library as a side effect.
+
+### Verification and handoff
+
+1. Reserve destination capacity under specs 70 and 71. Fence the plan by
+   gateway term, source and destination identities, their registration
+   generations, deployment fingerprint and a unique attempt ID. Only the
+   current coordinator can commit. Concurrent moves of the same source or
+   reservations of the same device must serialize. A repeated command resumes
+   its own attempt, never a second instance. All coordinators that share a
+   serving pool must use a single durable authority for per-voice availability.
+   Without a common authority, automatic movement across that boundary is forbidden.
+2. Read a complete snapshot of the current library and applicable policy.
+   Enumerate every voice the source must preserve, including names known only
+   to its local runtime and the references to current recordings. Refuse a
+   partial inventory, an unresolved name collision, an unqualified pattern
+   or a last runtime-only copy. A prior operator-approved import with recorded
+   rights can remove the last-copy blocker. The move cannot perform the import.
+3. Start and warm the exact engine. Confirm a healthy runtime and a fresh,
+   bound transport for the current registration. The destination remains
+   excluded from client traffic. Use section 8.4's bounded sync, removals
+   first. Require a fresh runtime report after load, with source `library`,
+   state `ready` and the exact current digest for every required library
+   voice. A cached file, an old report, an empty inventory, a heartbeat or
+   the absence of an error cannot establish readiness.
+4. Verify synthesis and the audio return path through a destination-pinned
+   internal probe using an authorized test voice and a non-sensitive test line.
+   Validate the actual audio format, duration and non-silence. A successful
+   synthesis does not substitute for exact digest checks. Verify allowed and
+   denied access using the serving gateway's own assignments. Never probe a
+   real person's voice without separate consent. Never send a recording or
+   caller text in a probe.
+5. Immediately before switching, compare the term, both registrations, bound
+   transport, deployment, library revision, name epochs, active digests and
+   assignment revision against the plan. Any change invalidates its evidence.
+   Serialize the comparison and route switch with policy changes. Recheck
+   authorization at dispatch for every request, including queued requests.
+   In the same transaction reserve the withdrawal of the source for every
+   affected voice and access scope, keyed by name epoch and active digest.
+   Serialize overlapping reservations in a stable order. Count only distinct
+   healthy eligible replicas that will remain after all outstanding withdrawals,
+   including this attempt. A destination must have passed verification and
+   cannot itself be departing. Reject the entire switch if any voice would fall
+   below its floor or lose its last eligible copy. The reservation survives a
+   coordinator change. Section 8.3 always wins, including during rollback.
+6. Route new eligible requests to the verified destination and drain the
+   source under spec 70. Preserve in-flight calls. Stop the source only after
+   the destination is still verified, the availability floor is satisfied,
+   and the source reports zero active requests behind the admission fence.
+   Revalidate the full per-voice reservation under the same authority just
+   before authorizing the fenced stop. A concurrent withdrawal, stale lease or
+   new failure that invalidates the floor aborts the stop. Keep reservations
+   until the stop is acknowledged or the source has rejoined as eligible.
+   Never free capacity solely because a timer or coordinator term expired.
+   Reconcile any ambiguous stop against the actual runtime before releasing
+   reservations. Record the outcome. Retain only policy-permitted
+   caches. An explicit removal applies even while an engine is stopped.
+
+### Recovery and audit
+
+Bound every stage by an operator-configured deadline and the attempt by an
+overall deadline. Without measured limits for this deployment the move stays
+disabled. Use existing retry, quarantine and owner-priority rules. A failed
+verification leaves the current route intact. On a post-switch failure, roll
+back only to a still-qualified source with the current policy and digests.
+Otherwise fail closed. A new coordinator reconciles the durable attempt and
+the actual serving state before sending commands. It never trusts a prior
+term's verification. Reconcile orphaned reservations and cleanup after a
+restart. Record reasons, timestamps and opaque attempt references in the
+restricted ledger. Public metrics contain no voice names, recordings, text,
+digests, permissions, user identifiers or host addresses.
+
+### Required evidence before live activation
+
+| Exercise | Expected result | Proof |
+|---|---|---|
+| Both gateways, real node and runtime, then a real card with an approved test library | New destination speaks the authorized test voice through a bound link before source shutdown. Verify audio and exact versions. | owed |
+| Missing, corrupt, stale and incomplete reports across multiple sync batches | No early admission or source shutdown. Retry stays bounded. | owed |
+| Grant, revoke, rotate, remove and recreate a name between verification and commit | Stale evidence is discarded. Denied and absent voices remain indistinguishable. | owed |
+| Reconnect in both registration orders, lose the link or fail over the coordinator during each stage | No stale delivery, duplicate engine or double release. | owed |
+| Concurrent withdrawals of the last two eligible replicas, then coordinator failure before stop acknowledgement | Both cannot commit. A replacement coordinator preserves outstanding reservations and rechecks every floor. | owed |
+| Long sentence during drain, missing occupancy, last local copy, GPU owner reclamation | No planned preemption of the sentence or removal of the last eligible copy. No substituted voice. | owed |
+| Stop an engine, revoke a recording, restart offline and reconnect | Deletion is acknowledged by digest or shown as outstanding. No revoked recording is served. | owed |
+| Reject unauthorized commands and document all fields on the wire | An ordinary credential cannot initiate a move or obtain a recording. Older peers remain manual. | owed |
+
+No live voice may move until all rows have reproducible evidence, an independent
+reviewer has accepted it, and the operator has released the specific deployment.

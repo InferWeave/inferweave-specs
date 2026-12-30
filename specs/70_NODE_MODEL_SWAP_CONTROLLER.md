@@ -774,3 +774,23 @@ reports used memory of the whole GPU, so it is the tenant's footprint only if no
 no compute-apps query was run (outside the two commands authorized). `start-iw-node.sh` was not read, so
 the engine, model, quantization and `node join` flags remain unmeasured. The unit's Description names
 "Qwen4-35B-A3B (llama.cpp)"; that is a label, not a measurement of what runs.
+
+## Proposed extension for verified speech placement
+
+IW-SPEECH-003 is disabled pending spec 72 section 9. A speech destination must
+use a locally approved immutable runtime profile, pinned weights, stable GPU
+identity, measured peak memory and a private shared voice directory. Use Docker
+Compose for persistent services or Apptainer within an authorized allocation.
+Do not invent a token context or KV charge. Enforce one synthesis per runtime.
+Qualify memory with the actual co-tenants. Require a completed warm-up line
+and fresh runtime health. Keep the candidate out of client selection until the
+gateway commits verified readiness.
+
+For a planned departure, fence new admissions at the source before polling
+`requests_active` on its local health route. Wait for both the gateway's
+in-flight requests and the runtime's active count to reach zero. Missing,
+malformed or stale readings prevent shutdown. A drain deadline defers the
+move and restores eligible routing. Forced drain is forbidden for a speech
+move. Apply D-003 independently if the device owner reclaims it. Keep a
+removal-capable library agent running while the node retains cached files.
+An offline node must reconcile removals before becoming eligible again.

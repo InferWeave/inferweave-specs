@@ -1745,6 +1745,17 @@ Rules:
 - Run the voice library rows of spec 72 section 7 against both gateways, with a real gateway process, node and runtime.
 - Prove that an ordinary key is refused on every voice-changing route and that a damaged recording never speaks.
 
+### P4-T21 — Verify a speech destination before releasing the source
+
+**Depends on:** P4-T17, P4-T19
+
+**Outcome:** A gateway can plan a speech move without losing an active sentence or exposing an unauthorized, missing or stale voice. Live movement remains blocked until the verification gate passes.
+
+**Required tests:**
+- Run every case in spec 72 section 9 with real gateways and runtimes in an isolated test library. Include revocation during handoff, restart, incomplete inventory, stale links and offline deletion.
+- Repeat on a real GPU with consented test voices. Demonstrate an interrupted move preserves the last qualified route or fails closed, and a successful move preserves the current voice, version and access rules.
+- Prove the disabled path cannot change a live placement or copy a production recording. Obtain independent review and explicit operator approval before enabling any live movement.
+
 ## Phase 5 — Regional / Federated Production
 
 ### P5-T01 — Sharding by model across gateway pairs

@@ -2,8 +2,8 @@
 
 Version: **12.0**
 Specifications: **73**
-Tracked features: **117**
-Canonical tasks: **185**
+Tracked features: **118**
+Canonical tasks: **186**
 Deployment: **Docker Compose persistent / Apptainer Slurm**
 GPU watchdog/rescue: **required**
 
@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,760,596 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,765,070 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -26,14 +26,14 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `.woodpecker/protocol.yml` — `01ee2c568b5e` — ~135t
 - `AGENTS.md` — `62b52b92bd18` — ~1,253t
 - `CANONICAL_IMPLEMENTATION_HANDOFF.md` — `fce9fb0109d4` — ~407t
-- `CHANGELOG.md` — `ff0acc824137` — ~6,743t
+- `CHANGELOG.md` — `893c5deaf32a` — ~6,791t
 - `CONTRIBUTING.md` — `afbd4102ee4c` — ~405t
 - `FEATURE_GAPS_AND_CONFLICT_RESOLUTIONS.md` — `750ece083a57` — ~641t
 - `FEATURE_PRESERVATION_MATRIX.md` — `fe04be99b1a2` — ~980t
 - `GETTING_STARTED.md` — `2d786173fd79` — ~580t
 - `INFERWEAVE_DYNAMIC_ALIASES_MASTER_SPEC.md` — `29ba2583c13f` — ~11,826t
 - `Makefile` — `4ac16eb54065` — ~113t
-- `OPEN_GATES.md` — `a667af03fe42` — ~33,370t
+- `OPEN_GATES.md` — `19557f71eca7` — ~33,517t
 - `README.md` — `bfdb06ecbcf4` — ~898t
 - `SOURCE_AUDIT.md` — `655a39d50187` — ~387t
 - `SOURCE_NOTES_CURRENT.md` — `be95fa740a29` — ~441t
@@ -96,7 +96,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `contracts/benchmark-continuation-policy.json` — `350ad477a88d` — ~256t
 - `contracts/benchmark-speed-execution.json` — `32e40f1d5397` — ~422t
 - `contracts/benchmark-trust-controls.json` — `92c3b2eaf479` — ~991t
-- `contracts/canonical-task-graph.json` — `5fffa619a7ca` — ~47,859t
+- `contracts/canonical-task-graph.json` — `d02418d801a3` — ~48,229t
 - `contracts/capability-bench-vocabulary-v1.json` — `3372ab1ac6c2` — ~461t
 - `contracts/capability-bench-vocabulary-v2.json` — `d209ff1d103b` — ~523t
 - `contracts/capacity-grant.example.json` — `732cb0334476` — ~813t
@@ -104,7 +104,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `contracts/deployment-manifest.image.example.yaml` — `94c2bd1e9061` — ~577t
 - `contracts/dynamic-alias-acceptance.json` — `bb8b1516edf3` — ~3,803t
 - `contracts/error.example.json` — `fa977ed47913` — ~111t
-- `contracts/feature-registry.json` — `05e119b9aeae` — ~9,493t
+- `contracts/feature-registry.json` — `90e9a72f3a27` — ~9,566t
 - `contracts/gateway-term.json` — `22cd98d3c0b3` — ~3,202t
 - `contracts/gpu-memory/01-b200-primary-whisper-pack.fleet.json` — `b41b6dd4151c` — ~4,130t
 - `contracts/gpu-memory/02-a100x4-vllm-tp4-slurm.fleet.json` — `699cb3543660` — ~6,637t
@@ -180,6 +180,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `decisions/2026-12-25-proposed-speech-hosting.md` — `436fcd812c92` — ~679t
 - `decisions/2026-12-26-proposed-central-voice-library.md` — `2327c67f7c96` — ~932t
 - `decisions/2026-12-27-proposed-voice-store.md` — `2fe65406fa6d` — ~594t
+- `decisions/2026-12-29-verified-speech-placement.md` — `7add911aec7d` — ~528t
 - `decisions/ADR_TEMPLATE.md` — `377f554a7e0f` — ~399t
 - `decisions/DECISIONS_REQUIRED.md` — `a144f22f0a4c` — ~4,320t
 - `dev/LOCAL_DEV_STACK.md` — `c3d7b7b8b1ab` — ~266t
@@ -819,17 +820,17 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `fixtures/valid/runtime-observation-report.json` — `a2e472f63798` — ~281t
 - `fixtures/valid/seat.json` — `226b3cc299f9` — ~19t
 - `implementation/ACCEPTANCE_TEST_MATRIX.md` — `13f720f8b4f5` — ~3,633t
-- `implementation/CANONICAL_IMPLEMENTATION_SEQUENCE.md` — `c5683e2b3b3b` — ~35,421t
-- `implementation/CANONICAL_TASK_INDEX.md` — `8ceabe872822` — ~4,165t
+- `implementation/CANONICAL_IMPLEMENTATION_SEQUENCE.md` — `0d5d7e8cee72` — ~35,650t
+- `implementation/CANONICAL_TASK_INDEX.md` — `b1a7807c5db1` — ~4,189t
 - `implementation/CONTEXT_50_100K_STRATEGY.md` — `aae72e9e1bc5` — ~1,638t
 - `implementation/DATA_MODEL.md` — `5728f5509454` — ~649t
 - `implementation/ERROR_SEMANTICS.md` — `353b4a250389` — ~598t
-- `implementation/FEATURE_TASK_COVERAGE.md` — `bd45f68f669b` — ~4,387t
+- `implementation/FEATURE_TASK_COVERAGE.md` — `997ddbd37f9e` — ~4,417t
 - `implementation/IMPLEMENTATION_ORDER.md` — `1a48655f5ecc` — ~221t
 - `implementation/MILESTONES.md` — `84f77749cf80` — ~481t
 - `implementation/MONOREPO_BOOTSTRAP.md` — `7d729410dacd` — ~367t
 - `implementation/PHASE_GATES.md` — `b821ccf27648` — ~672t
-- `implementation/SPEC_TASK_COVERAGE.md` — `10dd2ce5c10a` — ~2,256t
+- `implementation/SPEC_TASK_COVERAGE.md` — `226ce104e9db` — ~2,329t
 - `implementation/TEST_STRATEGY.md` — `5ded1d51fb57` — ~1,301t
 - `implementation/TOPOLOGICAL_ORDER.md` — `db63d2e0bd70` — ~367t
 - `openapi/README.md` — `cf57f06194cb` — ~318t
@@ -1070,9 +1071,9 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/67_SITE_ATTESTATION.md` — `2e5b6c17895d` — ~2,197t
 - `specs/68_MAC_STUDIO_ON_DEMAND_SERVING.md` — `d5b78ce4f582` — ~6,488t
 - `specs/69_QWEN_IMAGE_EDITS_AND_PROFILES.md` — `a7421d9b960e` — ~11,915t
-- `specs/70_NODE_MODEL_SWAP_CONTROLLER.md` — `e094e6040f2c` — ~15,355t
-- `specs/71_GATEWAY_SWAP_FEEDBACK_LEDGER.md` — `f2959cb8d69f` — ~13,434t
-- `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `85d17f5a055a` — ~8,656t
+- `specs/70_NODE_MODEL_SWAP_CONTROLLER.md` — `8270529e93cd` — ~15,662t
+- `specs/71_GATEWAY_SWAP_FEEDBACK_LEDGER.md` — `2549812cbef6` — ~13,748t
+- `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `a02d201df078` — ~10,538t
 - `state-machines/README.md` — `3d080bd39b4d` — ~144t
 - `state-machines/allocation.md` — `28e3db0859d8` — ~470t
 - `state-machines/job.md` — `99f922c820cb` — ~544t
@@ -1209,6 +1210,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `tasks/phase-4/P4-T17.md` — `e6558f00dadc` — ~272t
 - `tasks/phase-4/P4-T18.md` — `1e9143dc4d41` — ~320t
 - `tasks/phase-4/P4-T19.md` — `c81141f66ed5` — ~356t
+- `tasks/phase-4/P4-T21.md` — `40beb6088767` — ~449t
 - `tasks/phase-5/P5-T01.md` — `bd94744eb883` — ~240t
 - `tasks/phase-5/P5-T02.md` — `850c5ed54f82` — ~208t
 - `tasks/phase-5/P5-T03.md` — `6c5f8ea10441` — ~216t
