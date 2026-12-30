@@ -16,15 +16,12 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,768,441 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,768,370 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
 - `.gitignore` — `46f401dc200c` — ~33t
 - `.gitleaks.toml` — `61bce6cd69b3` — ~130t
-- `.ruff_cache/.gitignore` — `9e3a60f1e6ec` — ~9t
-- `.ruff_cache/0.17.8/9883258963860958414` — `ceb5d5f7e879` — ~51t
-- `.ruff_cache/CACHEDIR.TAG` — `5953156d7e0c` — ~11t
 - `.semgrepignore` — `81c5def09b50` — ~86t
 - `.woodpecker/protocol.yml` — `d817b055346f` — ~141t
 - `AGENTS.md` — `62b52b92bd18` — ~1,253t
