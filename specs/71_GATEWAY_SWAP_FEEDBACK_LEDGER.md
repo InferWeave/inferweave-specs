@@ -215,8 +215,11 @@ Appendix A):
     After approval, use (`JOINING`, `in_progress`, absent) until the current
     registration proves readiness. Keep `L` false through qualification.
     Operator rejection, revocation or expiry ends the wait and withdraws
-    eligibility. During an evidenced rollback apply R7 with
-    (`FAILED`, `in_progress`, absent). Publish (`FAILED`, `failed`, absent)
+    eligibility. During an evidenced rollback supply
+    (`FAILED`, `in_progress`, absent). The tuples in this paragraph are
+    inputs to the existing table. For both rollback outcomes apply
+    R7 only when `Alt` = `none` and `C` holds, with a legal tuple and
+    `L` false. R2, R3 and R4 retain precedence under their existing guards. Publish (`FAILED`, `failed`, absent)
     only on confirmed rollback failure. A verified and qualified return
     to the default gives (`ACTIVE`, `rolled_back`, absent) under R9 when
     its other guards hold. An unknown rollback outcome cannot supply a

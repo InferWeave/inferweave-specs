@@ -39,6 +39,8 @@ class TestRejoinDraft(unittest.TestCase):
         self.assertIn("only on confirmed rollback failure", inputs)
         self.assertIn("(`ACTIVE`, `rolled_back`, absent)", inputs)
         self.assertIn("unknown rollback outcome", inputs)
+        self.assertIn("R7 only when `Alt` = `none` and `C` holds", inputs)
+        self.assertIn("R2, R3 and R4 retain precedence", inputs)
 
     def test_proof_and_activation_remain_gated(self):
         record = "2026-12-29-gateway-inferred-rejoin.md"
