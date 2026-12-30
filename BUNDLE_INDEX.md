@@ -16,14 +16,14 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,760,415 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,760,596 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
-- `.github/workflows/protocol-ci.yml` — `4e4a8b44a516` — ~194t
 - `.gitignore` — `46f401dc200c` — ~33t
 - `.gitleaks.toml` — `61bce6cd69b3` — ~130t
 - `.semgrepignore` — `81c5def09b50` — ~86t
+- `.woodpecker/protocol.yml` — `01ee2c568b5e` — ~135t
 - `AGENTS.md` — `62b52b92bd18` — ~1,253t
 - `CANONICAL_IMPLEMENTATION_HANDOFF.md` — `fce9fb0109d4` — ~407t
 - `CHANGELOG.md` — `ff0acc824137` — ~6,743t
@@ -994,6 +994,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `scripts/generate_bundle_metadata.py` — `03c432ffabab` — ~620t
 - `scripts/test_benchmark_continuation_policy.py` — `de9eedf1ad2d` — ~1,074t
 - `scripts/test_benchmark_speed_contract.py` — `a5beccffadc7` — ~592t
+- `scripts/test_ci_contract.py` — `5d80dd043584` — ~240t
 - `scripts/test_native_control_plane.py` — `fd4e33413e1c` — ~842t
 - `scripts/test_recording_outcomes.py` — `cffe5914f9f7` — ~1,071t
 - `scripts/test_validate_specs.py` — `45b7fd4b5ecc` — ~6,695t
