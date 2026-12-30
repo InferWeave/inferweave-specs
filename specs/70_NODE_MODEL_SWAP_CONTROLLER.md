@@ -652,8 +652,12 @@ is auto-approved with no `AWAITING_APPROVAL`, an audit event and a ledger approv
 amendment and the gateway side, issue 10), and each non-match is `pending`: a new identity, a changed
 hardware fingerprint, a widened capability set or model ids, a proof-only credential, no matching pre-stop
 plan, the standing grant off or revoked, the rate limit exceeded; join
-`pending` and approval via a real approval flow (non-matching identities only); `join_timeout_secs` and `approval_timeout_secs` expiry
-each go to FAILED, roll back to the default and report `rolled_back`; idempotent reconcile after killing
+`pending` and approval via a real approval flow whenever a condition
+fails. Test join and approval timeout in the original swap and again
+in recovery. An original timeout initiates the single recovery attempt.
+A recovery timeout is terminal. Report `rolled_back` only after verified
+recovery, and require the deferred evidence procedure when no reporter
+is available. Test idempotent reconcile after killing
 the controller mid-swap; default-wins return at keep-warm expiry and non-preemption of a running default
 request with short real timers; the section 7.3 precedence (a request still running at `T_warm`
 expiry: state `STOPPING`, `deferredReason` `draining` then, past `drain_timeout_secs`, `in_flight_work`, the service is not stopped, and only with `force_after_drain_max = true` at `drain_max_secs` the outcome is
@@ -726,8 +730,11 @@ Each issue: its own branch, TDD (failing test first), real deps, acceptance list
    real `docker compose` (stop, `up --no-deps` of one service, container exit via `docker inspect`), touching
    no service outside the configured set, never killing a foreign pid; lock, GPU-empty
    gate (no compute apps AND used VRAM < `gpu_empty_vram_mib`, section 6.3), rollback on failure, idempotent reconcile on restart; `AWAITING_APPROVAL` distinct from
-   `JOINING` and reached only for a non-matching identity (the matching re-join goes `JOINING` to `ACTIVE`); `join_timeout_secs` and `approval_timeout_secs` expiry each go to FAILED, roll back to the
-   default and report `rolled_back`; tested with a real Docker Compose project and a real approval flow.
+   `JOINING` on both the original and recovery paths. Test all seven
+   approval checks. Each original join or approval timeout initiates
+   recovery once. Each recovery timeout is terminal with no recursive retry.
+   Require evidence of successful return before reporting `rolled_back`.
+   Use a real Docker Compose project and a real approval flow.
 5. **[inferweave] Keep-warm, return and leaving-default decision function.** Accept: one test per row 1-8
    of section 7.3 (each with `Ad` true and false where the row says so, and with `W` elapsed and not
    elapsed); a running request at `T_warm` expiry is never preempted (section 7.3 precedence, including

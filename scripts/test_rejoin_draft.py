@@ -67,6 +67,9 @@ class TestRejoinDraft(unittest.TestCase):
         self.assertIn("independent plan", node)
         self.assertNotIn("a rollback would wait for an operator", node)
         self.assertIn("pending rollback", spec(71))
+        self.assertNotIn("left only by the rollback result", spec(71))
+        self.assertNotIn("each go to FAILED, roll back", node)
+        self.assertIn("recovery timeout is terminal", node)
 
     def test_proof_and_activation_remain_gated(self):
         record = "2026-12-29-gateway-inferred-rejoin.md"
