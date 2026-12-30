@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,764,712 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,765,070 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -821,11 +821,11 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `fixtures/valid/seat.json` — `226b3cc299f9` — ~19t
 - `implementation/ACCEPTANCE_TEST_MATRIX.md` — `13f720f8b4f5` — ~3,633t
 - `implementation/CANONICAL_IMPLEMENTATION_SEQUENCE.md` — `0d5d7e8cee72` — ~35,650t
-- `implementation/CANONICAL_TASK_INDEX.md` — `b48d5bf1ba92` — ~4,189t
+- `implementation/CANONICAL_TASK_INDEX.md` — `b1a7807c5db1` — ~4,189t
 - `implementation/CONTEXT_50_100K_STRATEGY.md` — `aae72e9e1bc5` — ~1,638t
 - `implementation/DATA_MODEL.md` — `5728f5509454` — ~649t
 - `implementation/ERROR_SEMANTICS.md` — `353b4a250389` — ~598t
-- `implementation/FEATURE_TASK_COVERAGE.md` — `dcfdc8af4485` — ~4,417t
+- `implementation/FEATURE_TASK_COVERAGE.md` — `997ddbd37f9e` — ~4,417t
 - `implementation/IMPLEMENTATION_ORDER.md` — `1a48655f5ecc` — ~221t
 - `implementation/MILESTONES.md` — `84f77749cf80` — ~481t
 - `implementation/MONOREPO_BOOTSTRAP.md` — `7d729410dacd` — ~367t
@@ -1073,7 +1073,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/69_QWEN_IMAGE_EDITS_AND_PROFILES.md` — `a7421d9b960e` — ~11,915t
 - `specs/70_NODE_MODEL_SWAP_CONTROLLER.md` — `8270529e93cd` — ~15,662t
 - `specs/71_GATEWAY_SWAP_FEEDBACK_LEDGER.md` — `2549812cbef6` — ~13,748t
-- `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `85aaa3ecdd99` — ~10,180t
+- `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `a02d201df078` — ~10,538t
 - `state-machines/README.md` — `3d080bd39b4d` — ~144t
 - `state-machines/allocation.md` — `28e3db0859d8` — ~470t
 - `state-machines/job.md` — `99f922c820cb` — ~544t

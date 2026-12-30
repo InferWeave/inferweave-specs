@@ -1,6 +1,6 @@
 # Canonical Task Index
 
-Total tasks: **168**
+Total tasks: **186**
 
 | Task | Phase | Context | Depends | Title |
 |---|---:|---:|---|---|

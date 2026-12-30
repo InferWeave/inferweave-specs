@@ -1,6 +1,6 @@
 # Feature → Canonical Task Coverage
 
-Features: **92**
+Features: **118**
 
 | Feature | Priority | Phase | Owner component | Canonical tasks |
 |---|---|---|---|---|

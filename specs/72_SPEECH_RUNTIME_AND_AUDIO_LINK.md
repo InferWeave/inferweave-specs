@@ -415,7 +415,9 @@ test voices. It must never synchronize a production library as a side effect.
    generations, deployment fingerprint and a unique attempt ID. Only the
    current coordinator can commit. Concurrent moves of the same source or
    reservations of the same device must serialize. A repeated command resumes
-   its own attempt, never a second instance.
+   its own attempt, never a second instance. All coordinators that share a
+   serving pool must use a single durable authority for per-voice availability.
+   Without a common authority, automatic movement across that boundary is forbidden.
 2. Read a complete snapshot of the current library and applicable policy.
    Enumerate every voice the source must preserve, including names known only
    to its local runtime and the references to current recordings. Refuse a
@@ -441,12 +443,25 @@ test voices. It must never synchronize a production library as a side effect.
    assignment revision against the plan. Any change invalidates its evidence.
    Serialize the comparison and route switch with policy changes. Recheck
    authorization at dispatch for every request, including queued requests.
-   Section 8.3 always wins, including during rollback.
+   In the same transaction reserve the withdrawal of the source for every
+   affected voice and access scope, keyed by name epoch and active digest.
+   Serialize overlapping reservations in a stable order. Count only distinct
+   healthy eligible replicas that will remain after all outstanding withdrawals,
+   including this attempt. A destination must have passed verification and
+   cannot itself be departing. Reject the entire switch if any voice would fall
+   below its floor or lose its last eligible copy. The reservation survives a
+   coordinator change. Section 8.3 always wins, including during rollback.
 6. Route new eligible requests to the verified destination and drain the
    source under spec 70. Preserve in-flight calls. Stop the source only after
    the destination is still verified, the availability floor is satisfied,
    and the source reports zero active requests behind the admission fence.
-   Release reservations and record the outcome. Retain only policy-permitted
+   Revalidate the full per-voice reservation under the same authority just
+   before authorizing the fenced stop. A concurrent withdrawal, stale lease or
+   new failure that invalidates the floor aborts the stop. Keep reservations
+   until the stop is acknowledged or the source has rejoined as eligible.
+   Never free capacity solely because a timer or coordinator term expired.
+   Reconcile any ambiguous stop against the actual runtime before releasing
+   reservations. Record the outcome. Retain only policy-permitted
    caches. An explicit removal applies even while an engine is stopped.
 
 ### Recovery and audit
@@ -471,6 +486,7 @@ digests, permissions, user identifiers or host addresses.
 | Missing, corrupt, stale and incomplete reports across multiple sync batches | No early admission or source shutdown. Retry stays bounded. | owed |
 | Grant, revoke, rotate, remove and recreate a name between verification and commit | Stale evidence is discarded. Denied and absent voices remain indistinguishable. | owed |
 | Reconnect in both registration orders, lose the link or fail over the coordinator during each stage | No stale delivery, duplicate engine or double release. | owed |
+| Concurrent withdrawals of the last two eligible replicas, then coordinator failure before stop acknowledgement | Both cannot commit. A replacement coordinator preserves outstanding reservations and rechecks every floor. | owed |
 | Long sentence during drain, missing occupancy, last local copy, GPU owner reclamation | No planned preemption of the sentence or removal of the last eligible copy. No substituted voice. | owed |
 | Stop an engine, revoke a recording, restart offline and reconnect | Deletion is acknowledged by digest or shown as outstanding. No revoked recording is served. | owed |
 | Reject unauthorized commands and document all fields on the wire | An ordinary credential cannot initiate a move or obtain a recording. Older peers remain manual. | owed |
