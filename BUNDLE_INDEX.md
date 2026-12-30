@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,769,213 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,769,818 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -33,7 +33,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `GETTING_STARTED.md` — `2d786173fd79` — ~580t
 - `INFERWEAVE_DYNAMIC_ALIASES_MASTER_SPEC.md` — `29ba2583c13f` — ~11,826t
 - `Makefile` — `4ac16eb54065` — ~113t
-- `OPEN_GATES.md` — `2a775c4f7d78` — ~33,328t
+- `OPEN_GATES.md` — `4b7be96569eb` — ~33,349t
 - `README.md` — `bfdb06ecbcf4` — ~898t
 - `SOURCE_AUDIT.md` — `655a39d50187` — ~387t
 - `SOURCE_NOTES_CURRENT.md` — `be95fa740a29` — ~441t
@@ -999,7 +999,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `scripts/test_ci_contract.py` — `5d80dd043584` — ~240t
 - `scripts/test_native_control_plane.py` — `fd4e33413e1c` — ~842t
 - `scripts/test_recording_outcomes.py` — `cffe5914f9f7` — ~1,071t
-- `scripts/test_rejoin_draft.py` — `6131e4c3b867` — ~659t
+- `scripts/test_rejoin_draft.py` — `ce45d9077004` — ~789t
 - `scripts/test_validate_specs.py` — `45b7fd4b5ecc` — ~6,695t
 - `scripts/validate_specs.py` — `2f44d15e291a` — ~12,583t
 - `solana/DEVNET_ONLY.md` — `1a8ea96fcc58` — ~136t
@@ -1073,7 +1073,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/67_SITE_ATTESTATION.md` — `2e5b6c17895d` — ~2,197t
 - `specs/68_MAC_STUDIO_ON_DEMAND_SERVING.md` — `d5b78ce4f582` — ~6,488t
 - `specs/69_QWEN_IMAGE_EDITS_AND_PROFILES.md` — `a7421d9b960e` — ~11,915t
-- `specs/70_NODE_MODEL_SWAP_CONTROLLER.md` — `6ae16f21efb3` — ~15,677t
+- `specs/70_NODE_MODEL_SWAP_CONTROLLER.md` — `68d28087102b` — ~16,131t
 - `specs/71_GATEWAY_SWAP_FEEDBACK_LEDGER.md` — `77b5263d5e9d` — ~14,157t
 - `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `a02d201df078` — ~10,538t
 - `state-machines/README.md` — `3d080bd39b4d` — ~144t

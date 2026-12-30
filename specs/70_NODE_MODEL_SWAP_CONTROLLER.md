@@ -285,8 +285,31 @@ failed swap away from the default rolls back to the default, which is also the p
 swap away from a non-default tenant X (X to default) is itself the return, so it is retried once toward
 the default; a failed return to the default is likewise retried once. If the default cannot be started
 (the retry fails or `gpu_not_empty`), the node stays in `FAILED` with outcome `failed` and an alert, no
-further automatic swap starts, and the heartbeat reports the `failureReason` until an operator acts. The
-node never rolls back to a non-default tenant.
+further automatic swap starts, and the controller durably records and alerts
+the failure locally. The node never rolls back to a non-default tenant.
+
+**When neither tenant can report**, the controller retains a bounded,
+durable deferred failure record for the resource across controller restarts.
+It includes the original event ID, resource and allocation generation,
+source and target, observed outcome, reason and measured timings. It
+contains no prompts, credentials or recordings. Failure to persist the
+record requires a local alert and manual reconciliation. Keep the GPU
+fenced and block further automatic swaps. A restart must reconcile actual
+engine and device state without erasing an unresolved failure.
+
+The gateway withdraws capacity and flags the missing observation for
+operators. Until it receives authenticated evidence, the terminal outcome
+remains unknown under spec 71 section 4. No timeout, absent heartbeat or
+approval decision proves rollback failure. After operator recovery, deliver
+the deferred failure on the first subsequent authorized heartbeat with
+the capability negotiated, separately from the current state. Require a
+matching resource, event and allocation, current authority and a durable,
+idempotent ledger acknowledgment before clearing the record. A late
+record can complete historical evidence only. It cannot alter a newer
+registration, revive a grant or restore capacity. If no compatible
+connection is available, an operator must reconcile the evidence manually.
+The deferred-report wire contract and acknowledgment are owed. This
+draft does not add fields to a live heartbeat.
 
 A `FAILED` state is left only by the rollback result: `ACTIVE` (default) with outcome `rolled_back`, or
 staying `FAILED` with outcome `failed`.
@@ -602,7 +625,12 @@ exercises it); no `nvidia-smi` substitute or fake probe exists anywhere.
 default `ModelKey` (`text`).
 
 **E2E**: controller plus a real gateway (proposed spec 71 test harness): demand drives a swap and back
-at short timers; the heartbeat state sequence matches the transition table.
+at short timers. Check the local transition sequence against the table,
+then compare only the observable phases with authorized heartbeats. Force
+a rollback where neither tenant can report. Verify the local alert, durable
+record, gateway uncertainty, zero capacity and restart block. Exercise
+recovery with a lost acknowledgment, duplicate delivery and stale generation.
+No test may require a heartbeat from a stopped tenant.
 
 **Real-GPU Bender swap round trip (manual/gated, section 11):** Qwen4 active (as a Compose service) -> inputs request the
 image model -> stop, GPU empty, start, join (auto-approved re-join; the first-ever join of the image

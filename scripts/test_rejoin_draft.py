@@ -42,6 +42,18 @@ class TestRejoinDraft(unittest.TestCase):
         self.assertIn("R7 only when `Alt` = `none` and `C` holds", inputs)
         self.assertIn("R2, R3 and R4 retain precedence", inputs)
 
+    def test_no_reporter_preserves_unknown_outcomes(self):
+        node = " ".join(spec(70).split())
+        self.assertIn("neither tenant can report", node)
+        self.assertIn("deferred failure record", node)
+        self.assertIn("first subsequent authorized heartbeat", node)
+        self.assertNotIn(
+            "the heartbeat state sequence matches the transition table", node
+        )
+        self.assertNotIn(
+            "the heartbeat reports the `failureReason` until an operator acts", node
+        )
+
     def test_proof_and_activation_remain_gated(self):
         record = "2026-12-29-gateway-inferred-rejoin.md"
         decision = (ROOT / "decisions" / record).read_text()

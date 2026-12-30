@@ -1644,7 +1644,8 @@ The owner selected gateway-side inference for Q2. The
 [draft decision](decisions/2026-12-29-gateway-inferred-rejoin.md), spec 47
 section 6.13 and spec 64 section 4.1 describe a planned swap, the seven
 checks and the operator grant. Acceptance, negotiated retention of pre-stop
-evidence, a durable plan acknowledgment, binding to a ledger event, revocation,
+evidence, a durable plan acknowledgment, a bounded deferred failure record and its
+acknowledgment after operator recovery, binding to a ledger event, revocation,
 atomic decisions, storage migration, rate limits, rollback and independent
 real-host proof are all owed. None of these controls may be relied upon.
 Until accepted and qualified, every swapped tenant remains pending.
