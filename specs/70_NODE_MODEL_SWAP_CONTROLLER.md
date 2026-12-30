@@ -266,6 +266,8 @@ live in the gateway configuration (proposed spec 71), not here.
 ### 6.2 State machine
 
 States are those of `SwapState` (section 5). Let X be the running tenant and Y the target.
+The first table governs the original swap only. After failure, the recovery
+table below is exclusive. Never run the original timeout handlers recursively.
 
 | From | Trigger | To | Guard |
 |------|---------|----|-------|
@@ -329,16 +331,31 @@ connection is available, use the manual reconciliation path above.
 The deferred-report wire contract and acknowledgment are owed. This
 draft does not add fields to a live heartbeat.
 
-A `FAILED` state is left only by the rollback result: `ACTIVE` (default) with outcome `rolled_back`, or
-staying `FAILED` with outcome `failed`.
+**Bounded rollback approval wait.** Mark the single rollback attempt
+durably before starting recovery. Preserve its original failure and set
+`trigger = failure`. The recovery target is always the default. A return
+without an independent plan meeting all seven checks requires a fresh
+manual decision on the exact claim. The failed swap's plan cannot authorize
+its own reversal. Ordinary credential rejection still applies.
 
-Approval policy (Q1, DECIDED by D6): the normal swap path has no approval wait; the re-join of the same
-identity is auto-approved under section 6.4. A node that joins `pending` because its identity does not
-match (a new identity, a changed hardware fingerprint, a capability set beyond the declared model keys,
-or a credential that is not operator-enrolled) is NOT auto-approved: the swap does not complete until an
-operator approves it, and there is no self-approval of such a node (the Slurm self-approve rule, F4, does
-not extend to it). The default tenant stays down during `AWAITING_APPROVAL`; on `approval_timeout_secs`
-expiry the controller rolls back to the default.
+| Recovery state | Event | Next state and effect |
+|---|---|---|
+| `FAILED` with `in_progress` | Default is safely started and warmed | `JOINING` with `in_progress`. Start the bounded join timer. |
+| `JOINING` during rollback | Authenticated default is pending | `AWAITING_APPROVAL` with `in_progress` and `pending_approval`. Keep the default running but fenced, with zero routable capacity. |
+| `AWAITING_APPROVAL` during rollback | Operator approves the current claim before `approval_timeout_secs` | `JOINING` with a fresh probe deadline under `join_timeout_secs`. Consume the approval once. |
+| `JOINING` during rollback | Current approved registration, link and probe all pass | `ACTIVE` on the default with `rolled_back`. Record the approval mode. |
+| Any recovery state | Rejection, revocation, failed safety check, error or expired deadline | Terminal `FAILED` with `failed`. Withdraw, fence, alert and require operator recovery. There is no second rollback. |
+
+Only the controller can confirm a terminal recovery failure. While the
+controller is unreachable, the gateway follows spec 71 section 4. A
+restarted process cannot renew the approval deadline, retry a consumed
+attempt or clear a failure latch. A changed claim requires reconciliation.
+Never self-approve. Neither approval nor a running container substitutes
+for readiness. Keep the swap lock through recovery, honor owner stops
+and retain watchdog supervision. For an original pending swap, the old
+tenant stays down. For a pending recovery, the default is the new,
+unroutable tenant. Test both directions, including a lost source before
+rollback, expired approval and a gateway restart during the wait.
 
 ### 6.3 Order, lock and guards
 
@@ -402,8 +419,8 @@ The gateway auto-approves a join only when ALL of the following hold, evaluated 
    configuration; the controller itself is limited to at most 4 swaps away per hour by
    `swap_away_rate_limit_secs`). A join over the limit is `pending`.
 
-The rule covers both directions, including the return to and the rollback onto the default tenant (otherwise
-a rollback would wait for an operator). The FIRST join of any identity is always operator-approved; that
+The rule covers both directions. Each return or rollback needs an independent plan
+or the manual approval path in section 6.2. The FIRST join of any identity is always operator-approved; that
 approval is what records the identity, credential, capability set and hardware facts that conditions 1-4
 compare against.
 
@@ -505,8 +522,9 @@ returns to default first (D4) and `N` is served only if all six conditions pass 
 
 - Each swappable node has exactly one default model, `default_model` in `swap-controller.toml` (a
   `ModelKey`), advertised as `swap.defaultModel`. Bender: the Qwen4 text node.
-- The controller starts in the default model after boot and after any `FAILED` rollback. This is
-  also the single rollback target (section 6.2). A boot
+- The default is the boot target and the only rollback target. The
+  section 6.2 failure latch and reconciliation rules take precedence on
+  every boot. Never restart a failed rollback automatically. A boot
   reconcile that finds the non-default tenant active starts `T_warm`, then returns to default.
 - Consistency with D3: "the default model is not reloaded early unless no other node can serve it and
   there is demand" governs only the *early* (pre-expiry) swap-back; at `T_warm` expiry (or at once when

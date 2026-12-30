@@ -60,6 +60,14 @@ class TestRejoinDraft(unittest.TestCase):
             "the heartbeat reports the `failureReason` until an operator acts", node
         )
 
+    def test_rollback_wait_is_bounded_and_nonrecursive(self):
+        node = " ".join(spec(70).split())
+        self.assertIn("rollback approval wait", node)
+        self.assertIn("no second rollback", node)
+        self.assertIn("independent plan", node)
+        self.assertNotIn("a rollback would wait for an operator", node)
+        self.assertIn("pending rollback", spec(71))
+
     def test_proof_and_activation_remain_gated(self):
         record = "2026-12-29-gateway-inferred-rejoin.md"
         decision = (ROOT / "decisions" / record).read_text()

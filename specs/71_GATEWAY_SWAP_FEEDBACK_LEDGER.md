@@ -214,10 +214,16 @@ Appendix A):
     R6 only when `Alt` = `none` and `C` holds. Apply R3 for saturated alternatives
     and R2 for an admissible alternative. Start the wait clock at
     the first pending decision. Repeated claims cannot extend it.
+    A pending rollback uses the same pending tuple and decision guards.
+    Bind it to a distinct recovery attempt under spec 70 section 6.2.
+    Without a prior plan, only explicit operator correlation can establish
+    the association for feedback. It cannot authorize automatic approval.
+    Rejection ends eligibility, but terminal failure still requires
+    confirmation from the controller.
     After approval, use (`JOINING`, `in_progress`, absent) until the current
     registration proves readiness. Keep `L` false through qualification.
     Operator rejection, revocation or expiry ends the wait and withdraws
-    eligibility. During an evidenced rollback supply
+    eligibility. During an evidenced rollback still in `FAILED`, supply
     (`FAILED`, `in_progress`, absent). The tuples in this paragraph are
     inputs to the existing table. For both rollback outcomes apply
     R7 only when `Alt` = `none` and `C` holds, with a legal tuple and
