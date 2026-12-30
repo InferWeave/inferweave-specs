@@ -46,6 +46,9 @@ class TestRejoinDraft(unittest.TestCase):
         node = " ".join(spec(70).split())
         self.assertIn("neither tenant can report", node)
         self.assertIn("deferred failure record", node)
+        self.assertIn("unbound failure", node)
+        self.assertIn("never fabricate a gateway event ID", node)
+        self.assertIn("operator reconciliation receipt", node)
         self.assertIn("first subsequent authorized heartbeat", node)
         self.assertNotIn(
             "the heartbeat state sequence matches the transition table", node

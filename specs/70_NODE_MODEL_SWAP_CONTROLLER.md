@@ -290,24 +290,42 @@ the failure locally. The node never rolls back to a non-default tenant.
 
 **When neither tenant can report**, the controller retains a bounded,
 durable deferred failure record for the resource across controller restarts.
-It includes the original event ID, resource and allocation generation,
-source and target, observed outcome, reason and measured timings. It
+Use a durable controller-local attempt ID scoped to the resource and
+allocation generation, plus the source, target, observed outcome, reason
+and measured timings. Include the original gateway event ID only if the
+controller received a durable acknowledgment binding that exact attempt
+to a plan before shutdown. It
 contains no prompts, credentials or recordings. Failure to persist the
 record requires a local alert and manual reconciliation. Keep the GPU
 fenced and block further automatic swaps. A restart must reconcile actual
 engine and device state without erasing an unresolved failure.
 
+If no binding was acknowledged, including a lost acknowledgment, mark
+this an **unbound failure**. The controller must never fabricate a gateway
+event ID, guess a matching plan by time, or attach evidence to the next
+join. Keep the resource blocked and show the attempt ID and reason to
+the local operator. The operator must inspect the actual workload, device
+and ownership, reconcile any uncertain ledger entry with the current
+gateway authority, invalidate any outstanding authorization and record
+the disposition in the operator audit. If no gateway event exists, keep
+the evidence under the local attempt ID in that audit. Require an
+operator reconciliation receipt naming the attempt and allocation before
+clearing the local record. An unavailable audit store leaves the block in
+place. This path cannot grant automatic approval, count as a measured swap,
+or mark a gateway event successful. The same manual path applies if a
+previously acknowledged event cannot be safely matched after a takeover.
+
 The gateway withdraws capacity and flags the missing observation for
 operators. Until it receives authenticated evidence, the terminal outcome
 remains unknown under spec 71 section 4. No timeout, absent heartbeat or
 approval decision proves rollback failure. After operator recovery, deliver
-the deferred failure on the first subsequent authorized heartbeat with
+a bound deferred failure on the first subsequent authorized heartbeat with
 the capability negotiated, separately from the current state. Require a
 matching resource, event and allocation, current authority and a durable,
 idempotent ledger acknowledgment before clearing the record. A late
 record can complete historical evidence only. It cannot alter a newer
 registration, revive a grant or restore capacity. If no compatible
-connection is available, an operator must reconcile the evidence manually.
+connection is available, use the manual reconciliation path above.
 The deferred-report wire contract and acknowledgment are owed. This
 draft does not add fields to a live heartbeat.
 
@@ -630,7 +648,10 @@ then compare only the observable phases with authorized heartbeats. Force
 a rollback where neither tenant can report. Verify the local alert, durable
 record, gateway uncertainty, zero capacity and restart block. Exercise
 recovery with a lost acknowledgment, duplicate delivery and stale generation.
-No test may require a heartbeat from a stopped tenant.
+Also lose the original plan acknowledgment, force failure before either
+tenant can register, and verify only the operator reconciliation receipt
+can clear the unbound failure. No test may require a heartbeat from a
+stopped tenant.
 
 **Real-GPU Bender swap round trip (manual/gated, section 11):** Qwen4 active (as a Compose service) -> inputs request the
 image model -> stop, GPU empty, start, join (auto-approved re-join; the first-ever join of the image

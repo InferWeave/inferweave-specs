@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,769,818 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,770,201 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -999,7 +999,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `scripts/test_ci_contract.py` — `5d80dd043584` — ~240t
 - `scripts/test_native_control_plane.py` — `fd4e33413e1c` — ~842t
 - `scripts/test_recording_outcomes.py` — `cffe5914f9f7` — ~1,071t
-- `scripts/test_rejoin_draft.py` — `ce45d9077004` — ~789t
+- `scripts/test_rejoin_draft.py` — `4d699aa26665` — ~833t
 - `scripts/test_validate_specs.py` — `45b7fd4b5ecc` — ~6,695t
 - `scripts/validate_specs.py` — `2f44d15e291a` — ~12,583t
 - `solana/DEVNET_ONLY.md` — `1a8ea96fcc58` — ~136t
@@ -1073,7 +1073,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/67_SITE_ATTESTATION.md` — `2e5b6c17895d` — ~2,197t
 - `specs/68_MAC_STUDIO_ON_DEMAND_SERVING.md` — `d5b78ce4f582` — ~6,488t
 - `specs/69_QWEN_IMAGE_EDITS_AND_PROFILES.md` — `a7421d9b960e` — ~11,915t
-- `specs/70_NODE_MODEL_SWAP_CONTROLLER.md` — `68d28087102b` — ~16,131t
+- `specs/70_NODE_MODEL_SWAP_CONTROLLER.md` — `4762fd7a4790` — ~16,470t
 - `specs/71_GATEWAY_SWAP_FEEDBACK_LEDGER.md` — `77b5263d5e9d` — ~14,157t
 - `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `a02d201df078` — ~10,538t
 - `state-machines/README.md` — `3d080bd39b4d` — ~144t
