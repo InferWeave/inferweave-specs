@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,770,737 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,770,767 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -1074,7 +1074,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/68_MAC_STUDIO_ON_DEMAND_SERVING.md` — `d5b78ce4f582` — ~6,488t
 - `specs/69_QWEN_IMAGE_EDITS_AND_PROFILES.md` — `a7421d9b960e` — ~11,915t
 - `specs/70_NODE_MODEL_SWAP_CONTROLLER.md` — `a94b35575acb` — ~16,599t
-- `specs/71_GATEWAY_SWAP_FEEDBACK_LEDGER.md` — `6e4f8a1ac511` — ~14,163t
+- `specs/71_GATEWAY_SWAP_FEEDBACK_LEDGER.md` — `41efe6002df7` — ~14,193t
 - `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `a02d201df078` — ~10,538t
 - `state-machines/README.md` — `3d080bd39b4d` — ~144t
 - `state-machines/allocation.md` — `28e3db0859d8` — ~470t

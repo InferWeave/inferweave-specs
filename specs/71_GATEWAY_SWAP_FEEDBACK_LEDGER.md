@@ -114,7 +114,9 @@ All enums are closed and fixed; JSON values are exactly these spellings. Member 
   the event ID. Do not estimate missing measurements into the ledger or
   expose private credentials. All amendments remain drafts.
 - Substrate (spec 70, D5): the tenants of a swappable node are Docker Compose services and the controller
-  drives `docker compose`; the gateway is unaffected and sees only the heartbeat `swap` object.
+  drives `docker compose`. The gateway remains independent of Docker. It
+  observes the negotiated `swap` heartbeat and verifies the source receipt
+  on authenticated withdrawal as required by spec 47 section 6.13.
 - Capability `iw.node-swap/1` must be in both the node's offered and the gateway's returned
   `capabilities` arrays before either side sends `swap` or `swapInputs`.
 
