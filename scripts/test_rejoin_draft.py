@@ -16,6 +16,8 @@ class TestRejoinDraft(unittest.TestCase):
         admission = spec(47).split("### 6.13", 1)[-1].split("## 7.", 1)[0]
         self.assertIn("gateway-side inference", admission)
         self.assertIn("single-use", admission)
+        self.assertIn("physical serial", admission)
+        self.assertIn("pending claim takes precedence", spec(71))
         self.assertIn("approval_mode", admission)
         for condition in range(1, 8):
             self.assertIn(f"**R{condition} ", admission)

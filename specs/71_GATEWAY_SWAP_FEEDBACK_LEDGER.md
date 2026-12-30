@@ -202,7 +202,25 @@ Appendix A):
   every input whatever the evaluation order (section 11 asserts this both ways). "legal" means `(S, O, R)`
   is a tuple of the legality table below; R0 is "not legal". Inputs:
   - `S`, `O`, `R`: the swappable node's `swap.state`, `swap.outcome` (absent allowed) and
-    `swap.deferredReason` (absent allowed), as last heartbeated.
+    `swap.deferredReason` (absent allowed), normally as last heartbeated.
+    Under the draft inference rule, a pending claim takes precedence over
+    the previous tenant's heartbeat. For a valid authenticated target
+    matching the gateway's open event, consult the authoritative admission
+    record from spec 47 section 6.13 on every decision. While it is pending
+    use (`AWAITING_APPROVAL`, `in_progress`, `pending_approval`) with the
+    event's source and target, no served IDs, and `L` false. This produces
+    R6 when no alternative can serve and `C` holds. Start the wait clock at
+    the first pending decision. Repeated claims cannot extend it.
+    After approval, use (`JOINING`, `in_progress`, absent) until the current
+    registration proves readiness. Keep `L` false through qualification.
+    Operator rejection, revocation or expiry ends the wait and takes
+    (`FAILED`, `failed`, absent) for that event. If the mapping or authority
+    cannot be verified, do not select a claim by guesswork. Withdraw the
+    affected route, expose no inferred phase and use ordinary unavailable
+    handling until reconciliation. Never map arbitrary unassociated joins
+    to swaps. These are gateway decisions for routing, status and hold
+    release only. Preserve their inferred origin separately from reported
+    fields and do not enter them as observed phase timings.
   - `L`: the request's `ModelId` is in `swap.servedModelIds` and `S` is `ACTIVE` (the model is loaded and
     serving). During a swap `activeModel` is only the last tenant, so `L` is false in every other state.
   - `Alt`: `alternatives(requestedModelId)` (section 5.2) is `none` (empty), `admissible` (some member can

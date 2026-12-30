@@ -687,7 +687,10 @@ A missing fact is a failed check.
    wider capabilities cannot prove equality.
 4. **R4 Hardware.** Require the same host and allocation generation. Compare
    the sorted set of stable GPU IDs with the approved mapping, matching
-   vendor, model and physical VRAM bytes per ID and total GPU count. Missing
+   the physical serial from spec 64 section 4, vendor, model and physical
+   VRAM bytes per ID and total GPU count. Compare each approved ID to its
+   own serial. A changed, absent or duplicated serial fails even when the
+   GPU model and capacity match. Reject an ambiguous device mapping. Missing
    IDs, duplicates, a replacement card, or changed sizes fail. Device order
    and instantaneous free memory are not identity. Never substitute a PCI
    ordinal, a worker name or an IP address.

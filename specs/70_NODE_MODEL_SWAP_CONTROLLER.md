@@ -483,7 +483,9 @@ connection while `iw.node-swap/1` is in force. Before stopping it submits
 the transition under spec 47 section 6.13. If the source cannot report
 the transition, or cannot confirm a durable plan, automatic reapproval is
 unavailable. The gateway uses only its recorded evidence during the gap.
-The newly registered tenant reports actual results once authorized.
+The gateway derives pending feedback from its own admission record under
+spec 71 section 4, even if the target cannot yet send a heartbeat. The newly
+registered tenant reports actual results once authorized.
 It MUST be idempotent and crash-safe: on start it
 determines the actual running tenant from Docker (`docker compose ps` and `docker inspect` of the configured services) and the GPU, not from a state file, and reconciles.
 

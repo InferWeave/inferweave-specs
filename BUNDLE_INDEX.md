@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,768,370 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,768,818 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -999,7 +999,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `scripts/test_ci_contract.py` — `5d80dd043584` — ~240t
 - `scripts/test_native_control_plane.py` — `fd4e33413e1c` — ~842t
 - `scripts/test_recording_outcomes.py` — `cffe5914f9f7` — ~1,071t
-- `scripts/test_rejoin_draft.py` — `1962b54fa29c` — ~425t
+- `scripts/test_rejoin_draft.py` — `7b24d4eb27d6` — ~454t
 - `scripts/test_validate_specs.py` — `45b7fd4b5ecc` — ~6,695t
 - `scripts/validate_specs.py` — `2f44d15e291a` — ~12,583t
 - `solana/DEVNET_ONLY.md` — `1a8ea96fcc58` — ~136t
@@ -1050,7 +1050,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/44_CORE_PROTOCOL.md` — `ef12f6112a93` — ~12,397t
 - `specs/45_PROTOCOL_V1.md` — `e5c92740ad0b` — ~11,352t
 - `specs/46_GPU_MEMORY_INTELLIGENCE.md` — `e26904a4867b` — ~13,514t
-- `specs/47_NODE_JOIN_AND_HARDWARE_REGISTRATION.md` — `cc4b1357c940` — ~13,074t
+- `specs/47_NODE_JOIN_AND_HARDWARE_REGISTRATION.md` — `04f4ddf3aa26` — ~13,129t
 - `specs/48_RUNTIME_FAMILIES_AND_CAPABILITIES.md` — `2aa5adcdfdd8` — ~4,290t
 - `specs/49_NATIVE_CONTROL_PLANE_ENDPOINTS.md` — `387132ce71c0` — ~2,005t
 - `specs/50_TRANSACTIONAL_RUNTIME_LIFECYCLE.md` — `24d9f61452a1` — ~3,315t
@@ -1073,8 +1073,8 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `specs/67_SITE_ATTESTATION.md` — `2e5b6c17895d` — ~2,197t
 - `specs/68_MAC_STUDIO_ON_DEMAND_SERVING.md` — `d5b78ce4f582` — ~6,488t
 - `specs/69_QWEN_IMAGE_EDITS_AND_PROFILES.md` — `a7421d9b960e` — ~11,915t
-- `specs/70_NODE_MODEL_SWAP_CONTROLLER.md` — `c5720a991ab1` — ~15,642t
-- `specs/71_GATEWAY_SWAP_FEEDBACK_LEDGER.md` — `36db12fab212` — ~13,638t
+- `specs/70_NODE_MODEL_SWAP_CONTROLLER.md` — `6ae16f21efb3` — ~15,677t
+- `specs/71_GATEWAY_SWAP_FEEDBACK_LEDGER.md` — `9c79466e0911` — ~13,967t
 - `specs/72_SPEECH_RUNTIME_AND_AUDIO_LINK.md` — `a02d201df078` — ~10,538t
 - `state-machines/README.md` — `3d080bd39b4d` — ~144t
 - `state-machines/allocation.md` — `28e3db0859d8` — ~470t
