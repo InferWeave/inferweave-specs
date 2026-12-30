@@ -1697,3 +1697,13 @@ No deployment, enrollment or fleet change is authorized.
 - a real model with a library voice: not run.
 
 No deployment, enrollment or fleet change is authorized.
+
+## Verified automatic speech placement — 2026-12-29
+
+**BLOCKED for implementation and live activation.** The owner authorized design
+of IW-SPEECH-003 only. Specs 70 and 71 are still proposals. P4-T21 owes every
+test in spec 72 section 9, including real GPU verification with an isolated
+library, consented test recordings, loss of the bound transport, policy
+changes mid-move, deletion while stopped and rollback. Require approved wire
+contracts, independent review and explicit operator release of the verified
+deployment. Do not transfer or move any live voice under this design.

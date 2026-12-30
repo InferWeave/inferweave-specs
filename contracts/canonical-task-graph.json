@@ -4904,6 +4904,33 @@
       "proof_owed_by": "P4-T19"
     },
     {
+      "id": "P4-T21",
+      "phase": 4,
+      "title": "Verify a speech destination before releasing the source",
+      "depends_on": [
+        "P4-T17",
+        "P4-T19"
+      ],
+      "specs": [
+        "70_NODE_MODEL_SWAP_CONTROLLER",
+        "71_GATEWAY_SWAP_FEEDBACK_LEDGER",
+        "72_SPEECH_RUNTIME_AND_AUDIO_LINK"
+      ],
+      "features": [
+        "IW-SPEECH-003"
+      ],
+      "context_class": "C85",
+      "outcome": "A gateway can plan a speech move without losing an active sentence or exposing an unauthorized, missing or stale voice. Live movement remains blocked until the verification gate passes.",
+      "required_tests": [
+        "Run every case in spec 72 section 9 with real gateways and runtimes in an isolated test library. Include revocation during handoff, restart, incomplete inventory, stale links and offline deletion.",
+        "Repeat on a real GPU with consented test voices. Demonstrate an interrupted move preserves the last qualified route or fails closed, and a successful move preserves the current voice, version and access rules.",
+        "Prove the disabled path cannot change a live placement or copy a production recording. Obtain independent review and explicit operator approval before enabling any live movement."
+      ],
+      "notes": "Design only, authorized 2026-12-29. Implementation, protocol activation and live moves require separate approval.",
+      "proof_status": "owed",
+      "proof_owed_by": "P4-T21"
+    },
+    {
       "id": "P5-T40",
       "phase": 5,
       "title": "Active/standby pair: roles, promotion, node fencing and cold start in the Rust gateway and node",

@@ -1450,6 +1450,17 @@
       ]
     },
     {
+      "id": "IW-SPEECH-003",
+      "name": "Verify a speech destination before releasing the source",
+      "phase": 4,
+      "priority": "P1",
+      "status": "required_later",
+      "owner_component": "gateway+node+runtime",
+      "canonical_tasks": [
+        "P4-T21"
+      ]
+    },
+    {
       "id": "IW-SCALE-002",
       "name": "Active/standby gateway pair",
       "phase": 5,

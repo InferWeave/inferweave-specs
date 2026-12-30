@@ -4,6 +4,11 @@ This file records the InferWeave Protocol release history and compatibility-rele
 Version numbers are semantic and match the `VERSION` file. See `specs/45_PROTOCOL_V1.md` for the
 versioning rules and the protocol change workflow.
 
+## Proposed speech placement (2026-12-29)
+
+- IW-SPEECH-003 defines verification, safe handoff and removal handling in
+  specs 70, 71 and 72. All live activation and wire changes remain blocked.
+
 ## 1.1.0 — GPU memory accounting (in progress)
 
 - Spec 17, active/standby pair: `iw.gateway-term/1` (additive). Registration response members `gatewayInstanceId` and

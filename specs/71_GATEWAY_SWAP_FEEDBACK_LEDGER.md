@@ -670,3 +670,23 @@ is not 429. The spec 06 condition table rows of A.1 must match `^| `X` | 503 | `
 > wanted, unblocked swap is pending (rules R5 and R10); otherwise the request is served by an alternative node, or
 > `MODEL_SWAP_DEFERRED` or `NO_CONTEXT_CAPACITY` applies (spec 71
 > section 4, first matching rule).
+
+## Proposed extension for verified speech placement
+
+IW-SPEECH-003 follows spec 72 section 9. Retain the existing owner, hardware,
+placement and access constraints. Count authorized demand for an unavailable
+voice toward the speech model, once per logical request. Never count a denied
+or nonexistent voice as placement demand. Prefer already verified destinations
+with the current recordings over candidates requiring synchronization. Do not
+expose cache membership to clients. Verify spare capacity, co-residency,
+health, version and policy before scheduling a switch. Never use CPU fallback
+in place of a required GPU deployment without an approved alternative.
+
+Apply section 8.3 of spec 72 before exposing availability. An authorized
+library voice that has no eligible destination gets 503 `voice_not_ready`
+and `Retry-After`. The existing unreadable-library refusal still applies.
+Preserve the access rules of each following gateway. Never infer permission
+from another gateway's grant or the presence of a file. Use the existing
+restricted swap ledger for attempts, bounded phases, denials, evidence
+invalidation and rollback. Public reporting is aggregate only. New fields
+and any negotiation require approved wire contracts before implementation.
