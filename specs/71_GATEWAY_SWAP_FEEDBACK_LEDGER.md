@@ -213,8 +213,14 @@ Appendix A):
     the first pending decision. Repeated claims cannot extend it.
     After approval, use (`JOINING`, `in_progress`, absent) until the current
     registration proves readiness. Keep `L` false through qualification.
-    Operator rejection, revocation or expiry ends the wait and takes
-    (`FAILED`, `failed`, absent) for that event. If the mapping or authority
+    Operator rejection, revocation or expiry ends the wait and withdraws
+    eligibility. During an evidenced rollback apply R7 with
+    (`FAILED`, `in_progress`, absent). Publish (`FAILED`, `failed`, absent)
+    only on confirmed rollback failure. A verified and qualified return
+    to the default gives (`ACTIVE`, `rolled_back`, absent) under R9 when
+    its other guards hold. An unknown rollback outcome cannot supply a
+    terminal decision. With no evidence that rollback began, expose only
+    ordinary unavailability and reconcile before claiming a phase. If the mapping or authority
     cannot be verified, do not select a claim by guesswork. Withdraw the
     affected route, expose no inferred phase and use ordinary unavailable
     handling until reconciliation. Never map arbitrary unassociated joins

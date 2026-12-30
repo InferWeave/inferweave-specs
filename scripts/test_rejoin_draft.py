@@ -28,6 +28,16 @@ class TestRejoinDraft(unittest.TestCase):
             "controller registers as a sidecar identity", " ".join(spec(70).split())
         )
 
+    def test_inference_never_reports_a_terminal_rollback_prematurely(self):
+        feedback = " ".join(spec(71).split())
+        inputs = feedback.split("Operator rejection, revocation or expiry", 1)[1].split(
+            "If the mapping", 1
+        )[0]
+        self.assertIn("(`FAILED`, `in_progress`, absent)", inputs)
+        self.assertIn("only on confirmed rollback failure", inputs)
+        self.assertIn("(`ACTIVE`, `rolled_back`, absent)", inputs)
+        self.assertIn("unknown rollback outcome", inputs)
+
     def test_proof_and_activation_remain_gated(self):
         record = "2026-12-29-gateway-inferred-rejoin.md"
         decision = (ROOT / "decisions" / record).read_text()
