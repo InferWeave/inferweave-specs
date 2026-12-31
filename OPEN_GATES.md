@@ -569,7 +569,8 @@ Three schemas and their fixtures are checked by `python3 conformance/runner.py`.
   scripted-gateway tests for every rule of the specification, **and a dynamic node has fetched
   real weights, launched a real profile through docker and served real inference through its
   gateway** (2026-10-16, host `beast`, 2× R9700 — `evidence/dynamic-nodes-r9700-2026-10-16/`); a
-  separate adversarial review remains a follow-up;
+  separate adversarial review ran the same day and found no Critical, High or Medium defect
+  (`ADVERSARIAL_REVIEW.md`, same directory);
 - the two deployments the operator asked for (`qwen3.8-27b-modality-vision-quant-q8_k_xl` on two
   cards and `qwen3.8-flash_next-modality-vision-quant-q8_0` on eight, plain `q8_0` because the
   upstream repository publishes no `UD-Q8_K_XL` build (decision record); 120k to 260k context,
@@ -577,7 +578,8 @@ Three schemas and their fixtures are checked by `python3 conformance/runner.py`.
   configuration lists them as measurement candidates, so the first assignment on a real host is a
   `measure`, and the draft it yields has no quality block. Serving from a draft is permitted by
   the reference only where the desired model does not require a quality suite; a draft was
-  produced on real hardware and is serving (the 27B, host `beast`, 2026-10-16); the 8-card
+  produced on real hardware and served there during the proof (the 27B, host `beast`, 2026-10-16;
+  the host's production engine was restored afterwards); the 8-card
   Flash-Next still needs an 8-card R9700 host to produce its own draft;
 - the Go gateway (`metabolomics-us/inferweave-gateway`) does not implement specs/64; a dynamic
   node registered to it is recorded hardware-only and assigned nothing;
@@ -587,9 +589,10 @@ Three schemas and their fixtures are checked by `python3 conformance/runner.py`.
   `http(s)://` only; the site-connector cache tiers of specs/27 are not consulted;
 - the node behaviours recorded in specs/64 section 5 (the `file://` source root, the HTTP source
   restrictions, the content store, read-only confined `$ARTIFACTS` mounts, a `stop` that cancels
-  an in-flight assignment, the node's own trimming of its report) come from the node branch of the
-  reference implementation, which is not merged; they were not read against that code when this
-  specification was last revised, and no test drives them against this specification;
+  an in-flight assignment, the node's own trimming of its report) are implemented by the node,
+  merged 2026-10-16 (`InferWeave/inferweave` PR #1016). The adversarial review read the mount and
+  content-store confinement and the fetch in that code; it does not record a reading of the
+  others, and no test drives any of them against this specification;
 - `conformance/node_join.py` still answers `assignments: []` for every registration, which
   remains correct for a registration that does not negotiate the capability; no vector drives a
   negotiated registration against a running gateway.

@@ -16,7 +16,7 @@ GPU watchdog/rescue: **required**
 
 ## Files
 
-Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,771,799 tokens**.
+Digest and approximate token cost at four characters per token, so a context pack can be budgeted before it is assembled. Whole bundle: **~1,771,888 tokens**.
 
 - `.github/ISSUE_TEMPLATE/spec-change.md` — `df8eed06a443` — ~72t
 - `.github/PULL_REQUEST_TEMPLATE.md` — `d50237598fa3` — ~91t
@@ -33,7 +33,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `GETTING_STARTED.md` — `2d786173fd79` — ~580t
 - `INFERWEAVE_DYNAMIC_ALIASES_MASTER_SPEC.md` — `29ba2583c13f` — ~11,826t
 - `Makefile` — `4ac16eb54065` — ~113t
-- `OPEN_GATES.md` — `41f415aaf5b8` — ~33,355t
+- `OPEN_GATES.md` — `26dc2904ce76` — ~33,413t
 - `README.md` — `bfdb06ecbcf4` — ~898t
 - `SOURCE_AUDIT.md` — `655a39d50187` — ~387t
 - `SOURCE_NOTES_CURRENT.md` — `be95fa740a29` — ~441t
@@ -269,7 +269,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `evidence/dynamic-nodes-r9700-2026-10-16/50-recovery.json` — `0da157045a78` — ~976t
 - `evidence/dynamic-nodes-r9700-2026-10-16/60-recovered.json` — `48a955e281e2` — ~989t
 - `evidence/dynamic-nodes-r9700-2026-10-16/70-final.json` — `05572534196b` — ~989t
-- `evidence/dynamic-nodes-r9700-2026-10-16/ADVERSARIAL_REVIEW.md` — `7780d885eaf4` — ~2,387t
+- `evidence/dynamic-nodes-r9700-2026-10-16/ADVERSARIAL_REVIEW.md` — `273f8f7693c7` — ~2,391t
 - `evidence/dynamic-nodes-r9700-2026-10-16/REPORT.md` — `66316fd98de2` — ~2,014t
 - `evidence/inference-stream-reliability-2026-10-20/README.md` — `a40f70bffc65` — ~5,872t
 - `evidence/inference-stream-reliability-2026-10-20/release-review.md` — `6aed284301ff` — ~912t
@@ -1247,7 +1247,7 @@ Digest and approximate token cost at four characters per token, so a context pac
 - `tasks/phase-5/P5-T32.md` — `3de5b5ea1e18` — ~579t
 - `tasks/phase-5/P5-T33.md` — `3b69e5031fde` — ~635t
 - `tasks/phase-5/P5-T34.md` — `7491e8f30dae` — ~642t
-- `tasks/phase-5/P5-T35.md` — `d847d8371bb9` — ~2,048t
+- `tasks/phase-5/P5-T35.md` — `8b6fbf8e75ac` — ~2,075t
 - `tasks/phase-5/P5-T36.md` — `39c59cfa3901` — ~1,580t
 - `tasks/phase-5/P5-T37.md` — `bc6d5565fea4` — ~792t
 - `tasks/phase-5/P5-T38.md` — `b0478f8d24de` — ~1,184t
