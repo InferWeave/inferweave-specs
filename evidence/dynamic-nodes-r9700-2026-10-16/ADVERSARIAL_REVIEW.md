@@ -1,8 +1,8 @@
 # Adversarial review — dynamic nodes (spec 64), Rust reference implementation
 
 - **Date:** 2026-10-16
-- **Reviewer:** autonomous review, separate from the authoring (PR #918) and from the
-  hardware proof (`REPORT.md`, same directory)
+- **Reviewer:** autonomous review, separate from the authoring (PRs #1014, #1015 and #1016) and
+  from the hardware proof (`REPORT.md`, same directory)
 - **Target:** `InferWeave/inferweave @ origin/main (5199f8c0)` — the merged
   `iw.dynamic-node/1` implementation
 
